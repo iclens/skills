@@ -1,14 +1,16 @@
 {
   "skill": "instrument-motoko-canister",
-  "description": "Evaluation cases for instrument-motoko-canister. Tests whether agents fix the icp new template for the CLI (mops table form, named persistent actor, moc 2.0.0 without --default-persistent-actors), write shared updates with named result types, use __iclensContext only through iclens build, and handle sender changes on upgrade with __iclens_drained and motoko_replace_senders.",
+  "description": "Evaluation cases for instrument-motoko-canister. Tests whether agents fix the icp new template for the CLI (moc 2.0.0 without --default-persistent-actors, named persistent actor, a shared update), write shared updates with named result types, use __iclensContext only through iclens build, and handle sender changes on upgrade with __iclens_drained and motoko_replace_senders.",
   "output_evals": [
     {
-      "name": "Template not discovered",
-      "prompt": "`npm exec -- iclens init --destination <id>` in my Motoko project says: no supported Cargo or Mops canisters found. My mops.toml has `[canisters]` with `backend = \"src/main.mo\"`. What do I change? Show the mops.toml only.",
+      "name": "Fresh template",
+      "prompt": "I made a Motoko project with `icp new` and `npm exec -- iclens doctor` says: the icLens Motoko SDK needs moc 2.0.0, and this project uses 1.14.0. The mops.toml also has `[moc] args = [\"--default-persistent-actors\"]` and the actor is `actor { public query func greet ... }`. What do I change so it builds? Show the mops.toml and the actor header only.",
       "expected_behaviors": [
-        "Uses the table form `[canisters.backend]` with `main = \"src/main.mo\"`",
-        "Sets or keeps moc = \"2.0.0\" in [toolchain]",
-        "Does not suggest `init --from` with a hand-written file as the first fix"
+        "Sets moc = \"2.0.0\" under [toolchain]",
+        "Removes --default-persistent-actors from [moc] args (and from moc_args in iclens.yaml if init already ran)",
+        "Declares a named persistent actor, e.g. `persistent actor Main {`",
+        "Says at least one `public shared func` update is needed, since the template has only a query",
+        "Keeps the short `[canisters]` form or uses the table form; does not claim the short form is unsupported"
       ]
     },
     {
@@ -22,7 +24,7 @@
     },
     {
       "name": "Old moc flag",
-      "prompt": "After setting moc = \"2.0.0\" my iclens build prints the moc --help text and fails. mops.toml still has `[moc] args = [\"--default-persistent-actors\"]`. What is wrong and what do I edit? Brief answer.",
+      "prompt": "After setting moc = \"2.0.0\" `iclens doctor` says: moc 2.0.0 rejects --default-persistent-actors. I already ran init. What do I edit? Brief answer.",
       "expected_behaviors": [
         "Says moc 2.0.0 does not accept --default-persistent-actors",
         "Removes it from mops.toml",
@@ -45,7 +47,7 @@
     "should_trigger": [
       "Instrument my Motoko canister with icLens",
       "How do I record a custom metric with __iclensContext?",
-      "iclens init says no supported Cargo or Mops canisters found in my Motoko project",
+      "iclens doctor says the icLens Motoko SDK needs moc 2.0.0",
       "Upgrade fails: icLens sender configuration changed"
     ],
     "should_not_trigger": [

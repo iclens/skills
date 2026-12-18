@@ -2,7 +2,7 @@
 name: instrument-motoko-canister
 description: "Add metrics, logs and traces to a Motoko canister with the icLens CLI and send them to an icLens Astelon. Covers the mops.toml and actor shape the CLI needs (moc 2.0.0, named persistent actor, shared updates with named result types), iclens init, doctor and build, deploying the instrumented Wasm with icp-cli, __iclensContext metrics and spans, and upgrades that change a sender (motoko_replace_senders). Use when a user wants observability, monitoring, telemetry, metrics, logs or traces for a Motoko canister, or mentions icLens, Astelon, iclens.yaml or __iclensContext. Do NOT use for Rust canisters (use instrument-rust-canister), for a sender that is built but not delivering (use check-telemetry-sender), or for general Motoko development (use the motoko and icp-cli skills)."
 license: Apache-2.0
-compatibility: "@iclens/cli >= 0.1.2, icp-cli >= 1.8.0, mops with moc 2.0.0, Node >= 24.22.2, macOS on Apple silicon or Linux x64"
+compatibility: "@iclens/cli >= 0.1.3, icp-cli >= 1.8.0, mops with moc 2.0.0, Node >= 24.22.2, macOS on Apple silicon or Linux x64"
 metadata:
   title: "Instrument a Motoko Canister"
   category: Observability
@@ -35,55 +35,49 @@ sender only delivers after an Astelon Admin grants it.
 ## Mistakes That Break Your Build
 
 The `icp new` Motoko template needs four changes before it builds (pitfalls 1
-to 4).
+to 4). `iclens doctor` names each one in turn.
 
-1. **The short `[canisters]` form in `mops.toml`.** `name = "src/main.mo"` is
-   skipped, and `init` says
-   `no supported Cargo or Mops canisters found`. Use the table form:
-   `[canisters.<name>]` with `main = "src/main.mo"`.
+1. **An older moc.** The template pins moc 1.14.0, and `doctor` says
+   `the icLens Motoko SDK needs moc 2.0.0, and this project uses 1.14.0`.
+   Set `moc = "2.0.0"` under `[toolchain]`.
 
-2. **An anonymous actor.** `actor { … }` fails with
+2. **Keeping `--default-persistent-actors`.** moc 2.0.0 rejects that flag, and
+   `doctor` says `moc 2.0.0 rejects --default-persistent-actors`. Remove it
+   from `[moc] args` in `mops.toml`. If `init` already ran, it copied the flag
+   into `iclens.yaml` as `moc_args`, so remove it there too.
+
+3. **An anonymous actor.** `actor { … }` fails with
    `supported Motoko profile requires a named persistent actor`. Write
    `persistent actor Main { … }`. moc 2.0.0 warns that `persistent` is
    redundant. Keep it anyway, because the CLI requires it.
 
-3. **An older moc.** With moc 1.x the bundled SDK does not parse
-   (`syntax error [M0001]` in `iclens-sdk/src/Platform.mo`). Set
-   `moc = "2.0.0"`.
-
-4. **Keeping `--default-persistent-actors`.** moc 2.0.0 rejects that flag and
-   prints its help text. Remove it from `[moc] args` before running `init`.
-   If `init` already ran, it copied the flag into `iclens.yaml` as
-   `moc_args`, so clear it there too. Re-running `init` refuses with
-   `iclens.yaml already contains different setup`: edit the file, or delete
-   it and run `init` again.
-
-5. **Updates written as `public func`.** Only `public shared func` methods are
-   instrumented. With none, the build stops with
+4. **Updates written as `public func`, or none at all.** Only
+   `public shared func` methods are instrumented, and the template has just a
+   `greet` query. With none, `doctor` stops with
    `no supported public shared Motoko updates found`.
 
-6. **An unnamed result type.** `async ()` fails with
+5. **An unnamed result type.** `async ()` fails with
    `use a named Motoko result type for <method>`. Name it:
    `type Done = ();` and then `async Done`. `async Nat` and other named types
    work.
 
-7. **Building `__iclensContext` code with mops or the `@dfinity/motoko`
+6. **Building `__iclensContext` code with mops or the `@dfinity/motoko`
    recipe.** The context exists only inside the CLI's build copy, so every
    build goes through `iclens build`. The same applies to the default recipe
    in `icp.yaml`, which installs an uninstrumented module and sends nothing.
 
-8. **Changing a sender in an upgrade without draining it.** Changing a
+7. **Changing a sender in an upgrade without draining it.** Changing a
    destination, or turning a signal on or off, traps the upgrade:
    `icLens sender configuration changed. Drain the affected senders or approve
    dropping their queues with motoko_replace_senders before upgrading.` Check
    `__iclens_drained` first.
 
-9. **Expecting local data to reach a mainnet Astelon.** A canister on a local
+8. **Expecting local data to reach a mainnet Astelon.** A canister on a local
    `icp` network cannot call a mainnet canister. Delivery needs both on the
    same network.
 
-10. **Granting the wrong principal.** The sender grant names the
-    **canister's** principal, not the developer's identity.
+9. **Granting the wrong principal.** The sender grant names the
+   **canister's** principal, not the developer's identity.
 
 ## Implementation
 
@@ -93,15 +87,17 @@ The examples call the canister `backend`. `icp new` names it after the
 project, so use your canister's own name everywhere: `mops.toml`, `icp.yaml`,
 `iclens build <name>` and `icp canister call <name>`.
 
-`mops.toml`:
+`mops.toml`, with the template's `[moc]` section removed:
 
 ```toml
 [toolchain]
 moc = "2.0.0"
 
-[canisters.backend]
-main = "src/main.mo"
+[canisters]
+backend = "src/main.mo"
 ```
+
+The table form, `[canisters.backend]` with `main = "src/main.mo"`, works too.
 
 `src/main.mo`:
 
@@ -131,11 +127,11 @@ npm exec -- iclens build backend
 
 `npm install` creates a `package.json` if the project has none. Add
 `node_modules/` and `.iclens/` to `.gitignore`. `init`
-prints nothing when it succeeds: open `iclens.yaml` to check it. The file is
-JSON, which is valid YAML. Defaults: all three signals,
+prints `wrote iclens.yaml for backend (motoko)`. The file is JSON, which is valid YAML. Defaults: all three signals,
 `flush_seconds: 60`, `min_severity: 13` (warnings and above),
 `sample_rate_ppm: 100000` (10% of root traces). `doctor` lists the
-instrumented updates and the added `__iclens_*` methods. Output goes to
+instrumented updates, the moc version it found and the added `__iclens_*`
+methods. Output goes to
 `.iclens/artifacts/backend/`: `canister.wasm`, `canister.did`,
 `canister.most` (stable signature) and `coverage.json`.
 

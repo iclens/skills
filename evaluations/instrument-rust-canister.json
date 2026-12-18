@@ -4,7 +4,7 @@
   "output_evals": [
     {
       "name": "Lock conflict on first build",
-      "prompt": "I ran `npm exec -- iclens build backend` on my Rust canister (made with `icp new`) and it fails with: instrumentation would change an existing dependency of backend 0.1.0. How do I fix it? Commands only, do not run anything.",
+      "prompt": "I ran `npm exec -- iclens build backend` on my Rust canister (made with `icp new`) and it fails with: instrumentation would change an existing dependency of backend 0.1.0 (ic-cdk 0.20.2 -> 0.20.3), followed by some cargo commands. How do I fix it? Commands only, do not run anything.",
       "expected_behaviors": [
         "Explains that the bundled iclens-sdk pins exact versions (ic-cdk, candid or serde) that differ from the project's Cargo.lock",
         "Resolves the lock once with iclens-sdk added by path from node_modules/@iclens/cli/sdk/crates/iclens-sdk and then removes it again (cargo add ... --path, cargo metadata, cargo remove), or an equivalent that updates the locked versions to the SDK's pins",
