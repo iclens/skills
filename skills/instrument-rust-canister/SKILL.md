@@ -2,7 +2,7 @@
 name: instrument-rust-canister
 description: "Add metrics, logs and traces to a Rust canister with the icLens CLI and send them to an icLens Astelon. Covers iclens init, doctor and build, the Cargo.lock conflict with the bundled SDK, deploying the instrumented Wasm with icp-cli, custom metrics and spans, and keeping sender state across upgrades with rust_checkpoint. Use when a user wants observability, monitoring, telemetry, metrics, logs or traces for a Rust canister, or mentions icLens, Astelon, iclens.yaml or iclens_sdk in a Rust project. Do NOT use for Motoko canisters (use instrument-motoko-canister), for a sender that is built but not delivering (use check-telemetry-sender), or for general Rust canister development (use the icp-cli and stable-memory skills)."
 license: Apache-2.0
-compatibility: "@iclens/cli >= 0.1.2, icp-cli >= 1.8.0, Rust 1.99.1 with wasm32-unknown-unknown, Node >= 24.22.2, macOS on Apple silicon or Linux x64"
+compatibility: "@iclens/cli >= 0.1.3, icp-cli >= 1.8.0, Rust 1.99.1 with wasm32-unknown-unknown, Node >= 24.22.2, macOS on Apple silicon or Linux x64"
 metadata:
   title: "Instrument a Rust Canister"
   category: Observability
@@ -41,9 +41,10 @@ The CLI does not install toolchains. `iclens doctor` names any that are missing.
 1. **Building without aligning `Cargo.lock` first.** The bundled SDK pins exact
    versions (`ic-cdk =0.20.3`, `candid =0.10.35`, `serde =1.0.230`). A fresh
    `icp new` project locks older patch versions, and `iclens build` stops with
-   `instrumentation would change an existing dependency of <crate> <version>`.
-   `iclens lock` gives the same error, so it is not the fix. Use the
-   alignment step under Implementation, then show the user the lock diff.
+   `instrumentation would change an existing dependency of backend 0.1.0
+   (ic-cdk 0.20.2 -> 0.20.3)`, followed by three `cargo` commands that align
+   the lock. `iclens lock` stops the same way, so it is not the fix. Run the
+   printed commands (see Implementation), then show the user the lock diff.
 
 2. **Calling `iclens_sdk::…` and then building with `cargo build` or the
    `@dfinity/rust` recipe.** The SDK crate exists only in the CLI's build copy.
@@ -77,14 +78,11 @@ The CLI does not install toolchains. `iclens doctor` names any that are missing.
 8. **Passing a canister name to `iclens status`.** It takes a principal:
    `iclens status backend` fails with `provide a canister principal`.
 
-9. **Trusting `iclens --version`.** Release 0.1.2 prints `iclens 0.1.0`. Check
-   the installed version with `npm ls @iclens/cli`.
+9. **A canister with only queries.** The `icp new` template has just a
+   `greet` query, so `doctor` says `no supported Rust update methods found`.
+   Add at least one `#[ic_cdk::update]` method.
 
-10. **A canister with only queries.** The `icp new` template has just a
-    `greet` query, so `doctor` says `no supported Rust update methods found`.
-    Add at least one `#[ic_cdk::update]` method.
-
-11. **Expecting everything to be recorded.** Queries, `inspect_message`, user
+10. **Expecting everything to be recorded.** Queries, `inspect_message`, user
     timers and outgoing calls that are not listed in `iclens.yaml` are not
     recorded.
 
@@ -102,7 +100,8 @@ npm exec -- iclens init --destination <astelon-canister-id>
 `.gitignore`. The examples call the canister `backend`; use your canister's
 own name throughout.
 
-`init` prints nothing when it succeeds: open `iclens.yaml` to check it. It
+`init` prints `wrote iclens.yaml for backend (rust)`, or
+`iclens.yaml already set up for backend (rust)` when run again. It
 discovers Cargo `cdylib` packages in the project root, its immediate
 subfolders and `canisters/`, and writes `iclens.yaml`. It is JSON, which is
 valid YAML. Add target names after the ID to select only some canisters.
@@ -114,15 +113,15 @@ Defaults: all three signals, `flush_seconds: 60`, `min_severity: 13`
 
 ### 2. Align Cargo.lock with the SDK
 
-Resolve once with the SDK added, then remove it. Cargo keeps the newer shared
-versions in the lock:
+When the lock is behind, `iclens build` prints these commands with the full
+SDK path. Run them from the project root. They resolve once with the SDK
+added, then remove it, and Cargo keeps the newer shared versions in the lock:
 
 ```bash
 cp Cargo.lock Cargo.lock.before
 cargo add iclens-sdk --path "$(npm root)/@iclens/cli/sdk/crates/iclens-sdk"
 cargo metadata --format-version 1 --filter-platform wasm32-unknown-unknown > /dev/null
 cargo remove iclens-sdk
-cargo metadata --format-version 1 > /dev/null
 diff Cargo.lock.before Cargo.lock; rm Cargo.lock.before
 ```
 
