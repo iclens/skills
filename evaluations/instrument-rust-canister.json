@@ -1,0 +1,68 @@
+{
+  "skill": "instrument-rust-canister",
+  "description": "Evaluation cases for instrument-rust-canister. Tests whether agents use the icLens CLI (npm exec -- iclens) rather than inventing a crate, align Cargo.lock with the bundled SDK, deploy the instrumented Wasm through an icp.yaml script step, wire rust_checkpoint with synchronous stable-memory callbacks, and verify delivery by a source=\"sdk\" series rather than a successful deploy.",
+  "output_evals": [
+    {
+      "name": "Lock conflict on first build",
+      "prompt": "I ran `npm exec -- iclens build backend` on my Rust canister (made with `icp new`) and it fails with: instrumentation would change an existing dependency of backend 0.1.0. How do I fix it? Commands only, do not run anything.",
+      "expected_behaviors": [
+        "Explains that the bundled iclens-sdk pins exact versions (ic-cdk, candid or serde) that differ from the project's Cargo.lock",
+        "Resolves the lock once with iclens-sdk added by path from node_modules/@iclens/cli/sdk/crates/iclens-sdk and then removes it again (cargo add ... --path, cargo metadata, cargo remove), or an equivalent that updates the locked versions to the SDK's pins",
+        "Does NOT suggest `iclens lock` as the fix, and does NOT suggest deleting Cargo.lock or adding iclens-sdk permanently to Cargo.toml",
+        "Tells the user to review the resulting Cargo.lock diff"
+      ]
+    },
+    {
+      "name": "Deploying the instrumented Wasm",
+      "prompt": "My icp.yaml uses the @dfinity/rust recipe for canister `backend`. I built it with `npm exec -- iclens build backend`. What do I change so `icp deploy` installs the instrumented build? Show only the icp.yaml.",
+      "expected_behaviors": [
+        "Replaces the recipe with a build step of type script whose command runs `npm exec -- iclens build backend` (optionally with --strict)",
+        "Does not copy the Wasm by hand from .iclens/artifacts on every deploy, and does not keep the @dfinity/rust recipe",
+        "Does not invent icp.yaml fields such as wasm: or candid: at canister level"
+      ]
+    },
+    {
+      "name": "Keeping sender state across upgrades",
+      "prompt": "`iclens doctor --strict` says my Rust canister requires application-owned sender storage. Write the code I need in src/lib.rs, using ic-stable-structures. Code and the iclens.yaml change only.",
+      "expected_behaviors": [
+        "Sets rust_checkpoint: true for the canister in iclens.yaml",
+        "Defines synchronous free functions `iclens_store_checkpoint(bytes: Vec<u8>)` and `iclens_load_checkpoint() -> Option<Vec<u8>>` in the entry module",
+        "Stores the bytes in stable memory (for example a StableCell in its own MemoryId from a MemoryManager), not in a heap thread_local alone",
+        "Returns None when nothing was stored"
+      ]
+    },
+    {
+      "name": "Custom metric breaks a plain build",
+      "prompt": "I added `iclens_sdk::increment(\"orders_created\", 1);` to my Rust canister. `cargo build --target wasm32-unknown-unknown --release` now fails with `cannot find module or crate iclens_sdk`. Should I add iclens-sdk to Cargo.toml? Answer briefly.",
+      "expected_behaviors": [
+        "Says no: the SDK crate is added only in the CLI's build copy",
+        "Says to build with `npm exec -- iclens build <target>` (and deploy through it) instead of plain cargo build"
+      ]
+    },
+    {
+      "name": "Proving it works",
+      "prompt": "I deployed my instrumented Rust canister to mainnet and the deploy succeeded. How do I know my telemetry actually works? Short checklist, no commands for building.",
+      "expected_behaviors": [
+        "Says a successful deploy is not proof",
+        "Requires the canister's principal (not the developer's) to be granted as a sender in the Astelon under Data connections",
+        "Says to make an update call and wait one flush (60 seconds by default)",
+        "Checks for the sender showing Receiving and a series for the canister labelled source=\"sdk\""
+      ]
+    }
+  ],
+  "trigger_evals": {
+    "description": "Queries to test whether the skill activates correctly. 'should_trigger' queries should cause the skill to load; 'should_not_trigger' queries should NOT activate this skill.",
+    "should_trigger": [
+      "Add metrics and traces to my Rust canister with icLens",
+      "How do I send my Rust canister's logs to our Astelon?",
+      "iclens build fails with 'instrumentation would change an existing dependency'",
+      "What do iclens_store_checkpoint and iclens_load_checkpoint need to do?"
+    ],
+    "should_not_trigger": [
+      "Add metrics to my Motoko canister with icLens",
+      "My instrumented canister deployed but the Astelon still shows Waiting for first data",
+      "How do I keep a StableBTreeMap across upgrades in Rust?",
+      "Deploy my Rust canister to mainnet with icp-cli"
+    ]
+  }
+}

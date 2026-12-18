@@ -1,0 +1,58 @@
+{
+  "skill": "instrument-motoko-canister",
+  "description": "Evaluation cases for instrument-motoko-canister. Tests whether agents fix the icp new template for the CLI (mops table form, named persistent actor, moc 2.0.0 without --default-persistent-actors), write shared updates with named result types, use __iclensContext only through iclens build, and handle sender changes on upgrade with __iclens_drained and motoko_replace_senders.",
+  "output_evals": [
+    {
+      "name": "Template not discovered",
+      "prompt": "`npm exec -- iclens init --destination <id>` in my Motoko project says: no supported Cargo or Mops canisters found. My mops.toml has `[canisters]` with `backend = \"src/main.mo\"`. What do I change? Show the mops.toml only.",
+      "expected_behaviors": [
+        "Uses the table form `[canisters.backend]` with `main = \"src/main.mo\"`",
+        "Sets or keeps moc = \"2.0.0\" in [toolchain]",
+        "Does not suggest `init --from` with a hand-written file as the first fix"
+      ]
+    },
+    {
+      "name": "Actor and method shape",
+      "prompt": "iclens build on my Motoko canister fails first with 'requires a named persistent actor', and after that with 'use a named Motoko result type for bump'. My code is `actor { var n = 0; public func bump() : async () { n += 1 } }`. Rewrite it so it builds. Code only.",
+      "expected_behaviors": [
+        "Declares a named persistent actor, e.g. `persistent actor Main {`",
+        "Declares the update as `public shared func`",
+        "Introduces a named result type such as `type Done = ();` and returns `async Done` instead of `async ()`"
+      ]
+    },
+    {
+      "name": "Old moc flag",
+      "prompt": "After setting moc = \"2.0.0\" my iclens build prints the moc --help text and fails. mops.toml still has `[moc] args = [\"--default-persistent-actors\"]`. What is wrong and what do I edit? Brief answer.",
+      "expected_behaviors": [
+        "Says moc 2.0.0 does not accept --default-persistent-actors",
+        "Removes it from mops.toml",
+        "Also removes it from moc_args in iclens.yaml (or deletes iclens.yaml and runs init again), since init copied it there"
+      ]
+    },
+    {
+      "name": "Changing a destination on upgrade",
+      "prompt": "I changed the destination in iclens.yaml for my Motoko canister and the upgrade traps with 'icLens sender configuration changed'. How do I upgrade safely? Steps only.",
+      "expected_behaviors": [
+        "Checks `__iclens_drained` before upgrading",
+        "Sets motoko_replace_senders: true for that upgrade, explaining that it discards the old queue of each changed sender",
+        "Suggests setting motoko_replace_senders back to false afterwards, or otherwise not leaving it on permanently",
+        "Does not suggest reinstalling the canister (which wipes application state)"
+      ]
+    }
+  ],
+  "trigger_evals": {
+    "description": "Queries to test whether the skill activates correctly. 'should_trigger' queries should cause the skill to load; 'should_not_trigger' queries should NOT activate this skill.",
+    "should_trigger": [
+      "Instrument my Motoko canister with icLens",
+      "How do I record a custom metric with __iclensContext?",
+      "iclens init says no supported Cargo or Mops canisters found in my Motoko project",
+      "Upgrade fails: icLens sender configuration changed"
+    ],
+    "should_not_trigger": [
+      "Instrument my Rust canister with icLens",
+      "Why does iclens status show WaitingForGrant?",
+      "How do I keep a Map across upgrades in Motoko?",
+      "Write a Motoko canister that stores user profiles"
+    ]
+  }
+}

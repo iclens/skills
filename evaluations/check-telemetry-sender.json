@@ -1,0 +1,64 @@
+{
+  "skill": "check-telemetry-sender",
+  "description": "Evaluation cases for check-telemetry-sender. Tests whether agents check both ends (canister with iclens status and __iclens_ready, Astelon with Data connections states), read grant states correctly, know the grant names the canister's principal, and handle SeriesWriterActive, local-vs-mainnet networks and unrecorded queries.",
+  "output_evals": [
+    {
+      "name": "WaitingForGrant",
+      "prompt": "`npm exec -- iclens status <canister-id>` shows `grant: WaitingForGrant` for metrics, logs and traces. What does it mean and what is the fix? Brief.",
+      "expected_behaviors": [
+        "Says the Astelon answers but has no grant for this canister for those signals",
+        "Says an Astelon Admin adds the canister's principal (not the developer's identity) as a sender under Observability › Data connections",
+        "Does not suggest changing canister code or redeploying as the fix"
+      ]
+    },
+    {
+      "name": "Stale sender",
+      "prompt": "In our Astelon one sender used to be Receiving and is now Stale. What are the likely causes and what do I check first? Short list.",
+      "expected_behaviors": [
+        "Names at least two of: redeployed without instrumentation, out of cycles or frozen, stopped, no longer doing the work",
+        "Checks that the instrumented module is installed with `__iclens_ready` (or equivalent) and checks the cycles balance",
+        "Uses iclens status with the canister ID to read the canister side"
+      ]
+    },
+    {
+      "name": "Local canister, mainnet Astelon",
+      "prompt": "My instrumented canister runs on the local icp network and iclens.yaml points at our mainnet Astelon. Nothing ever arrives. Why? One paragraph.",
+      "expected_behaviors": [
+        "Explains that a canister on a local network cannot call a mainnet canister",
+        "Says to test delivery with the canister deployed on the Astelon's network"
+      ]
+    },
+    {
+      "name": "SeriesWriterActive",
+      "prompt": "After upgrading my Rust canister the metrics sender reports SeriesWriterActive. Is my application data broken? What do I do?",
+      "expected_behaviors": [
+        "Says it is a sender epoch problem, not application data",
+        "Recommends rust_checkpoint with iclens_store_checkpoint and iclens_load_checkpoint so upgrades keep the epoch",
+        "Mentions revoking and re-adding (rotating) the sender grant to start fresh"
+      ]
+    },
+    {
+      "name": "Testing with a query",
+      "prompt": "I called my instrumented canister's `greet` query 50 times and no metrics show up for it in the Astelon. Is the sender broken? Brief.",
+      "expected_behaviors": [
+        "Says queries are not recorded",
+        "Suggests exercising an update method and waiting one flush"
+      ]
+    }
+  ],
+  "trigger_evals": {
+    "description": "Queries to test whether the skill activates correctly. 'should_trigger' queries should cause the skill to load; 'should_not_trigger' queries should NOT activate this skill.",
+    "should_trigger": [
+      "My instrumented canister deployed but no metrics are showing in Astelon",
+      "What does WaitingForGrant mean in iclens status?",
+      "The sender shows Stale in Data connections",
+      "Is my canister's telemetry actually being delivered?"
+    ],
+    "should_not_trigger": [
+      "Add icLens instrumentation to my Rust canister",
+      "Set up a Motoko canister to send traces to Astelon",
+      "My canister returns IC0207 when I call it",
+      "How do I write a Prometheus query for my canister metrics?"
+    ]
+  }
+}
