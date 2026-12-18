@@ -80,7 +80,11 @@ The CLI does not install toolchains. `iclens doctor` names any that are missing.
 9. **Trusting `iclens --version`.** Release 0.1.2 prints `iclens 0.1.0`. Check
    the installed version with `npm ls @iclens/cli`.
 
-10. **Expecting everything to be recorded.** Queries, `inspect_message`, user
+10. **A canister with only queries.** The `icp new` template has just a
+    `greet` query, so `doctor` says `no supported Rust update methods found`.
+    Add at least one `#[ic_cdk::update]` method.
+
+11. **Expecting everything to be recorded.** Queries, `inspect_message`, user
     timers and outgoing calls that are not listed in `iclens.yaml` are not
     recorded.
 
