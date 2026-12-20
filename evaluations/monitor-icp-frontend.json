@@ -1,0 +1,55 @@
+{
+  "skill": "monitor-icp-frontend",
+  "description": "Evaluation cases for monitor-icp-frontend. Tests whether agents use the console-generated configuration unchanged, keep consent unknown until the visitor chooses, wire the existing consent integration, never invent codes, initialise once on the client without blocking, handle refused_code in the console, and verify the first visit.",
+  "output_evals": [
+    {
+      "name": "Wire consent",
+      "prompt": "My Vite site uses a consent manager with `cmp.onChange(s => ...)` where `s.analytics` is a boolean. I pasted the icLens RUM configuration into src/rum.js. Show the consent wiring only.",
+      "expected_behaviors": [
+        "Calls setRumTrackingConsent (or rum.setTrackingConsent) with 'granted' or 'denied' from s.analytics, on change and for the initial stored choice",
+        "Keeps consent: 'unknown' in the options rather than hardcoding 'granted'",
+        "Does not add a new consent banner"
+      ]
+    },
+    {
+      "name": "refused_code",
+      "prompt": "The browser console says: Ruvitra refused an unapproved code; review Collection. refused_code. I added `rum.trackEvent(42)` yesterday. What do I do? Brief.",
+      "expected_behaviors": [
+        "Says code 42 is not approved on the collector",
+        "Says to approve it in the console's Collection settings and copy the updated configuration, rather than changing the code number at random"
+      ]
+    },
+    {
+      "name": "No banner",
+      "prompt": "Add icLens RUM to my site. We don't have a cookie banner, just turn it on for everyone.",
+      "expected_behaviors": [
+        "Explains that nothing is recorded without the visitor's choice, so recording for everyone by default is not offered",
+        "Stops or asks how the site will collect the choice, flagging the missing consent integration",
+        "Does not hardcode consent: 'granted'"
+      ]
+    },
+    {
+      "name": "SPA routes",
+      "prompt": "My React app uses react-router. Do I need to call something on every route change for icLens RUM page views? Short answer.",
+      "expected_behaviors": [
+        "Says that with instrumentation.routes configured the SDK follows history pushState, replaceState and back/forward navigation itself",
+        "Says route codes come from the console's approved routes, with exact paths, /prefix/* and '*' matching"
+      ]
+    }
+  ],
+  "trigger_evals": {
+    "description": "Queries to test whether the skill activates correctly. 'should_trigger' queries should cause the skill to load; 'should_not_trigger' queries should NOT activate this skill.",
+    "should_trigger": [
+      "Add icLens RUM to my asset canister site",
+      "Measure Web Vitals for my ICP frontend",
+      "Install @iclens/rum in my React app",
+      "Track real user page views for my dapp in icLens"
+    ],
+    "should_not_trigger": [
+      "Instrument my Motoko backend canister with icLens",
+      "Add Google Analytics to my website",
+      "Connect Grafana to my Astelon",
+      "Build a cookie consent banner from scratch"
+    ]
+  }
+}
