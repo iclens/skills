@@ -126,7 +126,9 @@ per range (`90m`, not `1h30m`).
 Write the draft out plainly for **Monitor › Rules › New**: signal or
 **Use a custom query** with the PromQL, canister scope, condition, threshold
 with unit, pending duration, and which receiver. A **fixed result identity**
-pins the rule to one subject and must agree with the query's labels.
+pins the rule to one subject. It does not filter the query, and nothing checks
+that it agrees with the query's labels, so set it to the same `canister_id`
+the query selects, or leave it empty.
 
 ### 3b. Submit a structured suggestion (Read-write or Admin over ICP MCP)
 
@@ -140,7 +142,7 @@ record {
   native_query = "100 * sum by (canister_id) (rate(iclens_rpc_requests_total{canister_id=\"<id>\",rpc_outcome=\"rejected\"}[5m])) / sum by (canister_id) (rate(iclens_rpc_requests_total{canister_id=\"<id>\"}[5m]))";  // <= 4096 bytes
   comparator = variant { above };                       // below | atMost | above | atLeast | equal
   threshold = 5 : nat;
-  subject = opt "<canister-id>";                        // an active registry canister, or null
+  subject = opt "<canister-id>";                        // an active registry canister, or null; same id as the query
   every_nanos = 60_000_000_000 : nat64;
   pending_for_nanos = 300_000_000_000 : nat64;
   max_age_nanos = 600_000_000_000 : nat64;              // > 0
@@ -160,6 +162,8 @@ Refusals and what they mean:
 | `expression is not valid bounded Metra PromQL` | Fix the query (subset, labels, one window unit). |
 | `rule expressions must return a scalar or instant vector` | Wrap the range in a function such as `rate` or `max_over_time`. |
 | `Use an active registry principal` | `subject` must be a canister in the registry, or null. |
+| `rule evaluation interval and evidence age must be positive` | Set `every_nanos` and `max_age_nanos` above 0. |
+| `rule name must contain 1..160 UTF-8 bytes` | Shorten the name. |
 | `Metrics is not enabled` | Nothing to evaluate. Tell the person. |
 | `Review queue full` | 16 suggestions are pending. An Admin clears some. |
 
