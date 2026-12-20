@@ -128,7 +128,10 @@ Then, as needed, `schema` (no arguments) for the entity catalogue.
 The expression is PromQL in the Astelon's subset. It is evaluated as a range
 with about 100 points per series ((end − start) / 99). Put the canister in
 the PromQL selector, and add a `canister_id` predicate (`eq`, or `in` with up
-to 50 values) to keep only registry canisters' rows.
+to 50 values) to keep only registry canisters' rows. The predicate matches the
+result's `canister_id` label, so an aggregation must keep it:
+`sum by (canister_id, rpc_method)`, not `sum by (rpc_method)`. Without it the
+query returns no rows.
 
 ```json
 {
@@ -153,8 +156,8 @@ Useful expressions:
 | --- | --- |
 | Lowest runway | `bottomk(5, iclens_canister_estimated_freeze_seconds)` |
 | Biggest cycle burners | `topk(5, iclens_canister_idle_burn_cycles_per_day)` |
-| Rejections per method | `sum by (rpc_method) (increase(iclens_rpc_requests_total{canister_id="<id>",rpc_outcome="rejected"}[1h]))` |
-| p95 latency | `histogram_quantile(0.95, sum by (le) (rate(iclens_rpc_duration_seconds_bucket{canister_id="<id>"}[5m])))` |
+| Rejections per method | `sum by (canister_id, rpc_method) (increase(iclens_rpc_requests_total{canister_id="<id>",rpc_outcome="rejected"}[1h]))` |
+| p95 latency | `histogram_quantile(0.95, sum by (canister_id, le) (rate(iclens_rpc_duration_seconds_bucket{canister_id="<id>"}[5m])))` |
 | Memory growth | `delta(iclens_canister_memory_bytes{canister_id="<id>"}[1d])` |
 | Availability | `avg_over_time(iclens_canister_availability_up{canister_id="<id>"}[1h])` |
 
