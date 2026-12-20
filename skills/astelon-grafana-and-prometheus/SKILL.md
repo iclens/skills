@@ -40,8 +40,11 @@ Prometheus can scrape that registry directly, without the Astelon.
 ## Mistakes That Break It
 
 1. **Using the normal address.** `https://<id>.icp0.io/metrics` returns
-   **503**: the answers are not certified, so the boundary node refuses them.
-   Use `https://<id>.raw.icp0.io/metrics`.
+   **503** with `backend_response_verification`: the answers are not
+   certified, so the boundary node refuses them. Use
+   `https://<id>.raw.icp0.io/metrics`. On the raw address, 503 with
+   `Prometheus HTTP is disabled` means no credential is active: an Admin
+   issues one in **Integrations › Grafana data source**.
 
 2. **Leaving `/metrics` off the URL.** The API lives under `/metrics/`.
    Grafana appends `/api/v1/...` to the URL you give it, so the data source URL
@@ -188,8 +191,9 @@ Also implemented, but not yet advertised: `and`, `or`, `unless`, `on`,
 `time`, `timestamp`, `scalar`, `vector`, math functions, `sort`,
 `label_join`, a restricted `label_replace`, and subqueries. Prefer the
 advertised forms. Limits: 16 KiB per expression, 1,024 syntax nodes, a
-`timeout` of at most 30 s, and the query's instruction budget. Narrow
-selectors with `canister_id` before widening the time range.
+`timeout` of at most 30 s (a longer value counts as 30 s), and the query's
+instruction budget. Narrow selectors with `canister_id` before widening the
+time range.
 
 ### 4. Scrape one canister with Prometheus
 
@@ -244,8 +248,9 @@ the push and removes private reads.
 ## Verify It Works
 
 1. `curl` with the credential to `/metrics/api/v1/status/buildinfo` returns
-   HTTP 200 with JSON. 401 means a wrong or missing header. 503 means the
-   non-raw address, or Metrics not enabled.
+   HTTP 200 with JSON. 401 means a wrong or missing header. 503 with
+   `backend_response_verification` means the non-raw address; 503 with
+   `Prometheus HTTP is disabled` means no credential is active.
 2. Grafana's **Save & test** succeeds, and **Explore** returns
    `iclens_canister_balance_cycles` for a canister the Astelon watches.
 3. A canister that sends telemetry shows `source="sdk"` series, for example
