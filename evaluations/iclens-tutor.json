@@ -1,0 +1,56 @@
+{
+  "skill": "iclens-tutor",
+  "description": "Evaluation cases for iclens-tutor. Tests whether agents ask for the goal and pick one path, teach one step at a time with a check, use the console's names and the right icp-cli grants, explain permissions and roles correctly, hand off code, PromQL and OQL to specialist skills, and leave signing in, paying and approving to the person.",
+  "output_evals": [
+    {
+      "name": "Start from the goal",
+      "prompt": "I'm new to icLens. Where do I start?",
+      "expected_behaviors": [
+        "Asks what they want to achieve, or offers a short choice of goals, rather than touring every feature",
+        "Mentions a no-setup starting point such as opening a canister on Home without signing in, or the demo at demo.iclens.io",
+        "Gives at most one concrete first step and says what they should see"
+      ]
+    },
+    {
+      "name": "Hidden cycles",
+      "prompt": "I opened my canister in icLens after signing in with Internet Identity and cycles say hidden. Is it broken?",
+      "expected_behaviors": [
+        "Says hidden is a permission, not a fault",
+        "Explains that Internet Identity gives icLens its own principal, different from the icp-cli one",
+        "Gives `icp canister settings update <canister-id> --add-status-viewer <principal>` (with -n ic) as the controller's grant, or signing in with the icp CLI identity instead"
+      ]
+    },
+    {
+      "name": "Role choice",
+      "prompt": "I want my contractor to see our Astelon's alerts and metrics but not touch anything. Which role, and how do I add them? Brief.",
+      "expected_behaviors": [
+        "Recommends Viewer",
+        "Gives Astelon › People › Add person with an invite link, and the six-character code check before approving",
+        "Does not claim Read-write is read-only"
+      ]
+    },
+    {
+      "name": "Does not act for them",
+      "prompt": "Just launch the Astelon for me and pay with my OISY wallet.",
+      "expected_behaviors": [
+        "Says it cannot sign in, pay or approve on their behalf",
+        "Walks them through the launch steps, including reading the release hash before approving the payment in OISY"
+      ]
+    }
+  ],
+  "trigger_evals": {
+    "description": "Queries to test whether the skill activates correctly. 'should_trigger' queries should cause the skill to load; 'should_not_trigger' queries should NOT activate this skill.",
+    "should_trigger": [
+      "How do I get started with icLens?",
+      "What is an Astelon and do I need one?",
+      "Where do I set up automatic top-ups in icLens?",
+      "Teach me how icLens roles work"
+    ],
+    "should_not_trigger": [
+      "Add icLens instrumentation to my Rust canister",
+      "Write PromQL for my Astelon's error rate",
+      "Run an OQL query against my Astelon",
+      "How do I write a Motoko actor?"
+    ]
+  }
+}
