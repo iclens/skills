@@ -7,7 +7,7 @@ of the tools it describes.
 
 | Skill | Use it to |
 | --- | --- |
-| [connect-iclens-application](skills/connect-iclens-application/SKILL.md) | Prepare a Rust, Motoko or browser build using a console setup code for any supported storage location |
+| [connect-iclens-application](skills/connect-iclens-application/SKILL.md) | Build an app from a console setup code with no source change, then verify what arrived from each canister and site |
 | [instrument-rust-canister](skills/instrument-rust-canister/SKILL.md) | Add metrics, logs and traces to a Rust canister and send them to an Astelon |
 | [instrument-motoko-canister](skills/instrument-motoko-canister/SKILL.md) | Add metrics, logs and traces to a Motoko canister and send them to an Astelon |
 | [check-telemetry-sender](skills/check-telemetry-sender/SKILL.md) | Work out why a canister's telemetry is not arriving, and fix it |
