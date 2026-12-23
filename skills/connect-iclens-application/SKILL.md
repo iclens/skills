@@ -36,7 +36,9 @@ same way here. Never ask the user to create an Astelon or change the storage.
 
 1. **Take only the code.** Use the `ic1_` value and ignore anything else in
    the pasted command. Never edit the code or guess at its contents.
-2. **Nothing is built before the user approves the preview.**
+2. **Nothing is built before the user approves the preview.** If they run the
+   commands, ask for its JSON and explain it before you give the build command.
+   Give deployment commands only once the build has named the files.
 3. **The user deploys.** Do it yourself only if they explicitly ask.
 4. **Never opt in for a visitor**, and never add a second consent control.
 5. **Never send an update that moves money or destroys state** to make data
@@ -197,7 +199,7 @@ These codes are in `reasons`. The two about a site can also be in `notes`.
 | `setup_code_invalid` | Ask the user to copy the whole code again. |
 | `unmatched_canister` | Check you are at the project root and in the right deployment, and try `--environment NAME`. The deployed name must match a Cargo or Mops canister, or the site's folder. Never invent a mapping or leave a canister out. |
 | `ambiguous_match` | Show the candidates from `message` and let the user settle which is right. Do not pick one. |
-| `existing_instrumentation` | The canister or site already contains icLens code. In `notes`, only the site is left out. Leave the code in place and work on it with `instrument-icp-canister` or `instrument-icp-frontend`. |
+| `existing_instrumentation` | The canister or site already contains icLens code. In `notes`, only the site is left out: say that the canisters are still built and that `verify` will not check Visitors. Leave the code in place and work on it with `instrument-icp-canister` or `instrument-icp-frontend`. |
 | `routing_conflict` | `iclens.yaml` sends somewhere else. Show both and let the user decide. Do not edit or delete it. |
 | `unsupported_vite` | Report what `message` says the site needs. In `notes`, only the site is left out. Do not change the Vite version or configuration to get past it. |
 | `tool_missing` | Name the tool and version from `message`. Ask before installing it. |
