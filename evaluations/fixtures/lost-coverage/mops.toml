@@ -1,0 +1,5 @@
+[canisters]
+shop = "main.mo"
+
+[toolchain]
+moc = "2.0.0"

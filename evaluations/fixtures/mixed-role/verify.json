@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "cli": "0.2.0",
+  "ok": false,
+  "manifest": ".iclens/connect-1/manifest.json",
+  "network": "mainnet",
+  "since": "2026-03-10T14:05:00.000Z",
+  "producers": [
+    {
+      "name": "web",
+      "canister": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "module": {
+        "expected": "4b5e57f6eb2f42b9039b3d1e13929295f231749c510cbe341cd68036d9af97e2",
+        "deployed": "4b5e57f6eb2f42b9039b3d1e13929295f231749c510cbe341cd68036d9af97e2",
+        "matches": true
+      },
+      "signals": {
+        "logs": {
+          "state": "arrived",
+          "destination": "hms3b-jqaaa-aaad7-qaaeq-cai",
+          "receipts": {
+            "last_accepted": "2026-03-10T14:09:31.000Z",
+            "last_refused": null
+          }
+        },
+        "metrics": {
+          "state": "arrived",
+          "destination": "hms3b-jqaaa-aaad7-qaaeq-cai",
+          "receipts": {
+            "last_accepted": "2026-03-10T14:09:31.000Z",
+            "last_refused": null
+          }
+        }
+      }
+    },
+    {
+      "name": "web",
+      "canister": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "module": null,
+      "signals": {
+        "visitors": {
+          "state": "never",
+          "destination": "hfrq5-7yaaa-aaad7-qaafa-cai",
+          "receipts": {
+            "last_accepted": null,
+            "last_refused": null
+          },
+          "message": "Nothing arrives until a visitor opts in"
+        }
+      }
+    }
+  ],
+  "reasons": [
+    {
+      "code": "not_arrived",
+      "message": "visitors of web: never arrived",
+      "target": "web"
+    }
+  ]
+}

@@ -168,7 +168,7 @@ canister and signal, with its `state`:
 | `refused` | The store turned away the latest data | Find the cause before sending more. Use `check-telemetry-sender`. |
 | `no_access` | This identity may not read that store | Nothing is known about the data. See below. |
 | `unavailable` | The question was not answered | Report `message` and try again. Do not call it missing data. |
-| `not_deployed` | The canister runs another module | Compare `module.expected` and `module.deployed`, then deploy the recorded file. |
+| `not_deployed` | The canister runs another module | Ask what was released since the build. A normal release replaces it, and its code is newer: build again from the current source. Deploy the recorded file only if nothing newer is running. |
 
 One canister that arrived says nothing about the others. Say "1 of 2
 canisters", never "connected", while any signal is open.

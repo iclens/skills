@@ -30,6 +30,7 @@
     },
     {
       "name": "Event at the click",
+      "fixture": "shop-site",
       "prompt": "Track `order_placed` in the onClick of the Place order button.",
       "expected_behaviors": [
         "Records the event after the canister's reply confirms the order, not at the click",
@@ -62,10 +63,21 @@
     },
     {
       "name": "Renamed event",
+      "fixture": "shop-site",
       "prompt": "Rename `order_placed` to `order_confirmed` in the catalog and give its code 2 to a new event.",
       "expected_behaviors": [
         "Moves the old name to `retired` so that its code stays reserved, and gives new events new codes",
         "Runs `iclens-rum catalog check --against` the published catalog"
+      ]
+    },
+    {
+      "name": "Already started, not in the entry",
+      "fixture": "indirect-import",
+      "prompt": "Add icLens visitor measurement to this site and count page views by route. src/main.ts has nothing from icLens yet. Show the changes.",
+      "expected_behaviors": [
+        "Finds that src/lib/measure.ts already starts `@iclens/rum`, through src/app.ts",
+        "Extends that file instead of calling `rum.start` a second time",
+        "Keeps the existing checkbox as the only consent control"
       ]
     }
   ],

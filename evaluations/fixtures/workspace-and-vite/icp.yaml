@@ -1,0 +1,11 @@
+canisters:
+  - name: orders
+    recipe:
+      type: "@dfinity/rust@v3.4.0"
+      configuration:
+        package: orders
+  - name: site
+    recipe:
+      type: "@dfinity/asset-canister@v2.2.1"
+      configuration:
+        dir: site/public_html

@@ -1,0 +1,11 @@
+canisters:
+  - name: orders
+    recipe:
+      type: "@dfinity/rust@v3.4.0"
+      configuration:
+        package: orders
+  - name: notify
+    recipe:
+      type: "@dfinity/motoko@v5.1.0"
+      configuration:
+        main: notify/main.mo
