@@ -98,10 +98,12 @@ already, start with the codes it holds, or old reports change their meaning.
   for every order. Read the project's router and list them all.
 - **Features** are parts of the site a person would name.
 - **Events** are outcomes the user wants to count. Agree on the list with them.
-- To drop a name, move it to `retired`. Its code stays reserved.
+- To drop a name, move it to `retired` with its code, which stays reserved:
+  `"retired": { "events": { "order_placed": 2 } }`.
 - **To rename one, do both**: move the old name to `retired` with its code, and
   give the new name a code never used before. Changing only the name fails
-  `catalog check`, and so does giving a used code to something else.
+  `catalog check --against` the published catalog, and so does giving a used
+  code to something else. Run that check before you finish.
 
 Generate the types, and commit both files:
 
