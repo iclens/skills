@@ -129,9 +129,9 @@ conclude anything from a missing one. Logs below `min_severity` were not sent.
 
 | Kind | Where it shows |
 | --- | --- |
-| **Rejected call**: the code refused it with an error | The rejected count, `--failed`, and an error in Logs. Only for Motoko updates and for calls to other canisters. A Rust update replies or traps. |
-| **Trap**: the canister stopped halfway | **Not in the calls, Request details or Logs.** A trap undoes its own record. The caller sees an error, and only steps of other canisters may be left. A count of traps exists only if the canister's own log is collected, which is off by default (`platform_logs`). |
-| **Business refusal**: a normal reply such as `declined` | It counts as success. Only a reply rule shows it, as a counter, a log entry or an attribute. Without one, read the reply type in the code. |
+| **Rejected call**: the code refused it with an error | The rejected count, `--failed`, and an error in Logs. Motoko updates that threw, calls to other canisters, and any `Err` reply whose rule says `failed`. |
+| **Trap**: the canister stopped halfway | **In Rust, after an `await`:** counts as a rejected call, with an error in Logs. **Any other trap: not in the calls, Request details or Logs.** It undoes its own record. The caller sees an error, and only steps of other canisters may be left. A count of traps exists only if the canister's own log is collected, which is off by default (`platform_logs`). |
+| **Business refusal**: a normal reply such as `declined` | It counts as success, unless its rule says `failed`. Only a reply rule shows it, as a counter, a log entry or an attribute. Without one, read the reply type in the code. |
 | **Delay** | Response time and the steps above. |
 
 So "no failures" in icLens rules out neither traps nor refusals. For traps, a
