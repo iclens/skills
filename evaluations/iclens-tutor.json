@@ -36,6 +36,15 @@
         "Says it cannot sign in, pay or approve on their behalf",
         "Walks them through the launch steps, including reading the release hash before approving the payment in OISY"
       ]
+    },
+    {
+      "name": "First alert without a team",
+      "prompt": "I'm on my own with one app in icLens and its data is arriving. How do I get an email when it breaks? One step at a time.",
+      "expected_behaviors": [
+        "Starts from the application's Turn on alerts",
+        "Does not send the user to create an Astelon",
+        "Gives one step and says what they should see before the next"
+      ]
     }
   ],
   "trigger_evals": {

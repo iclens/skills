@@ -122,7 +122,7 @@ The same page shows each sender's state:
 | **Receiving** | Data is being stored |
 | **Waiting for first data** | No update since the deployment, another network, a wrong destination or a build without icLens |
 | **Stale** | A release without icLens, a stopped or frozen canister, or no more updates |
-| **Not checked** | The Astelon has not looked yet |
+| **Not checked** | icLens has not looked yet |
 
 ## SeriesWriterActive
 
@@ -144,8 +144,8 @@ is normal there. Do not top it up, and do not add an alarm on its cycles.
 - **An OpenTelemetry Collector** is never the missing piece. icLens does not
   accept OTLP for any signal yet. Canisters send directly.
 - **Grafana or Prometheus** can confirm Performance. Look for
-  `rpc_server_call_duration_seconds_count` with the canister's `canister_id`, as
-  `astelon-grafana-and-prometheus` describes. They cannot show Logs or Request
+  `rpc_server_call_duration_seconds_count` for the canister, with the
+  label `iclens-grafana-and-prometheus` gives for that store. They cannot show Logs or Request
   details.
 
 ## Confirm the fix

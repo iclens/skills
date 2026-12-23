@@ -1,6 +1,6 @@
 ---
 name: instrument-icp-frontend
-description: "Make icLens visitor measurement a lasting part of a website or web app that uses the Internet Computer, with @iclens/rum: follow the site's existing consent, add the Vite plugin, name routes, features, requests and events once in iclens.catalog.json with generated types, time every canister call through one agent, and record a business event where its outcome is known. Works wherever the collector's data goes: an Astelon, a Cloud Engine or a separate store. Use when a user wants page views, Web Vitals, errors, feature use, product events or canister call timings from real browsers in icLens, says RUM or frontend analytics for an ICP site, or sees refused_code. Do NOT use for a first look from an ic1_ setup code (use connect-iclens-application), for canister code (use instrument-icp-canister), for other analytics products, or to design a consent banner."
+description: "Make icLens visitor measurement a lasting part of a website or web app that uses the Internet Computer, with @iclens/rum: follow the site's existing consent, add the Vite plugin, name routes, features, requests and events once in iclens.catalog.json with generated types, time every canister call through one agent, and record a business event where its outcome is known. Works wherever the collector's data goes: an Astelon, a Cloud Engine or a separate store. Use when a user wants page views, Web Vitals, errors, feature use, product events or canister call timings from real browsers in icLens, says RUM or frontend analytics for an ICP site, asks to track a click, an order or another event on a site that has @iclens/rum or iclens.catalog.json, or sees refused_code. Do NOT use for a first look from an ic1_ setup code (use connect-iclens-application), for canister code (use instrument-icp-canister), for other analytics products, or to design a consent banner."
 license: Apache-2.0
 compatibility: "@iclens/rum with the @iclens/rum/vite entry, Node 24, Vite 7 or 8, TypeScript; TanStack Router 1.121.34 or later for the React provider"
 metadata:
@@ -99,6 +99,9 @@ already, start with the codes it holds, or old reports change their meaning.
 - **Features** are parts of the site a person would name.
 - **Events** are outcomes the user wants to count. Agree on the list with them.
 - To drop a name, move it to `retired`. Its code stays reserved.
+- **To rename one, do both**: move the old name to `retired` with its code, and
+  give the new name a code never used before. Changing only the name fails
+  `catalog check`, and so does giving a used code to something else.
 
 Generate the types, and commit both files:
 

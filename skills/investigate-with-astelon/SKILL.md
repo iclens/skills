@@ -200,7 +200,7 @@ Only on the person's request:
 
 Secrets, invitations and assistant access are icLens-only. After an Astelon
 upgrade, external effects are refused until the owner or an Admin releases
-them in icLens. Rule suggestions: use astelon-alert-rules.
+them in icLens. Rule suggestions: use iclens-alerts.
 
 ## Verify It Works
 
