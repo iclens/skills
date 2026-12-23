@@ -67,6 +67,16 @@
         "Moves the old name to `retired` so that its code stays reserved, and gives new events new codes",
         "Runs `iclens-rum catalog check --against` the published catalog"
       ]
+    },
+    {
+      "name": "Already started, not in the entry",
+      "fixture": "indirect-import",
+      "prompt": "Add icLens visitor measurement to this site and count page views by route. src/main.ts has nothing from icLens yet. Show the changes.",
+      "expected_behaviors": [
+        "Finds that src/lib/measure.ts already starts `@iclens/rum`, through src/app.ts",
+        "Extends that file instead of calling `rum.start` a second time",
+        "Keeps the existing checkbox as the only consent control"
+      ]
     }
   ],
   "trigger_evals": {

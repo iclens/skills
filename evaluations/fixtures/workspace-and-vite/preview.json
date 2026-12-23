@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "cli": "0.2.0",
+  "ok": true,
+  "network": "mainnet",
+  "canisters": [
+    {
+      "name": "orders",
+      "canister": "gp6sh-5iaaa-aaad7-qaaca-cai"
+    },
+    {
+      "name": "site",
+      "canister": "gi7ut-qqaaa-aaad7-qaacq-cai"
+    }
+  ],
+  "destinations": {
+    "logs": "gu3oc-hqaaa-aaad7-qaaaq-cai",
+    "metrics": "hms3b-jqaaa-aaad7-qaaeq-cai",
+    "visitors": "hfrq5-7yaaa-aaad7-qaafa-cai"
+  },
+  "namespace": "orders",
+  "scope": null,
+  "targets": [
+    {
+      "name": "orders",
+      "canister": "gp6sh-5iaaa-aaad7-qaaca-cai",
+      "language": "rust",
+      "entry": "backend/orders/src/lib.rs",
+      "updates": [
+        "place_order",
+        "ping"
+      ],
+      "uncovered_updates": [],
+      "excluded": []
+    }
+  ],
+  "flush_seconds": 15,
+  "min_severity": 9,
+  "sampling": null,
+  "frontend": {
+    "name": "site",
+    "canister": "gi7ut-qqaaa-aaad7-qaacq-cai",
+    "entry": "site/src/main.ts",
+    "site": 4,
+    "vite_config": "site/vite.config.ts",
+    "build_script": "tsc --noEmit && vite build",
+    "errors": "unknown"
+  },
+  "installs": [
+    "@iclens/rum@0.1.3",
+    "@icp-sdk/core@6.1.1"
+  ],
+  "output": ".iclens/connect-1",
+  "writes": [
+    ".iclens/connect-1/iclens.yaml",
+    ".iclens/connect-1/artifacts/orders",
+    ".iclens/connect-1/browser-tools",
+    ".iclens/connect-1/site",
+    ".iclens/connect-1/manifest.json"
+  ],
+  "notes": [],
+  "built": [],
+  "built_frontend": null
+}

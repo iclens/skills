@@ -23,8 +23,10 @@
     },
     {
       "name": "Business refusal without code",
-      "prompt": "`pay` returns `variant { accepted : record { total_cents : nat64 }; declined : text }`. I want to know how many payments are declined and how much was accepted. Show only the change.",
+      "fixture": "declined-payment",
+      "prompt": "Customers tell us their payments are declined, but Performance shows no failed calls to `pay`. I want to know how many payments are declined and how much was accepted. Show only the change.",
       "expected_behaviors": [
+        "Says a declined payment counts as a successful call, because the canister replied",
         "Adds reply_rules to the canister in iclens.yaml: a counter for `declined`, and a counter with `field: total_cents` for `accepted`",
         "Does not change the canister's source",
         "Does not record the text of `declined` as an attribute or log"
@@ -57,9 +59,11 @@
     },
     {
       "name": "Coverage check fails",
+      "fixture": "lost-coverage",
       "prompt": "CI fails: `failed: shop: update restock is no longer found in the source`. Can you just run iclens check --write?",
       "expected_behaviors": [
-        "Finds out whether `restock` was removed or renamed on purpose before updating the file",
+        "Finds that main.mo now has `add_stock` where iclens.coverage.json has `restock`",
+        "Asks whether the rename or removal was intended before the file is updated",
         "Runs `iclens check --write` and commits the difference only if it was intended"
       ]
     },

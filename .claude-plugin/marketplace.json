@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "iclens",
+  "description": "Skills for icLens, observability for Internet Computer applications.",
+  "owner": { "name": "icLens", "url": "https://iclens.io" },
+  "plugins": [{ "name": "iclens", "source": "./" }]
+}

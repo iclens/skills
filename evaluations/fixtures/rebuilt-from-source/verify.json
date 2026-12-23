@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "cli": "0.2.0",
+  "ok": false,
+  "manifest": ".iclens/connect-1/manifest.json",
+  "network": "mainnet",
+  "since": "2026-03-10T14:05:00.000Z",
+  "producers": [
+    {
+      "name": "shop",
+      "canister": "gu3oc-hqaaa-aaad7-qaaaq-cai",
+      "module": {
+        "expected": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
+        "deployed": "1c6e6c4c02e55178e85890fc9bbed4ce046415ec8122bf38f711b779184ae2a0",
+        "matches": false,
+        "message": "Deploy the recorded file unchanged, or verify the build that is running"
+      },
+      "signals": {
+        "logs": {
+          "state": "not_deployed",
+          "destination": "hms3b-jqaaa-aaad7-qaaeq-cai",
+          "receipts": {
+            "last_accepted": "2026-03-10T09:41:06.000Z",
+            "last_refused": null
+          }
+        },
+        "metrics": {
+          "state": "not_deployed",
+          "destination": "hms3b-jqaaa-aaad7-qaaeq-cai",
+          "receipts": {
+            "last_accepted": "2026-03-10T09:41:06.000Z",
+            "last_refused": null
+          }
+        }
+      }
+    }
+  ],
+  "reasons": [
+    {
+      "code": "not_arrived",
+      "message": "logs of shop: not deployed",
+      "target": "shop"
+    },
+    {
+      "code": "not_arrived",
+      "message": "metrics of shop: not deployed",
+      "target": "shop"
+    }
+  ]
+}

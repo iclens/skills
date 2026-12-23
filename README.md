@@ -24,6 +24,13 @@ With the [skills CLI](https://www.npmjs.com/package/skills):
 npx skills add iclens/skills
 ```
 
+In Claude Code, as one plugin:
+
+```bash
+claude plugin marketplace add iclens/skills
+claude plugin install iclens@iclens
+```
+
 Or copy a skill's folder into your agent's skills folder, for example
 `.claude/skills/instrument-icp-canister/`.
 
@@ -36,7 +43,15 @@ icp-cli, stable memory and Motoko in general.
 Each skill follows the [Agent Skills](https://agentskills.io/specification)
 format: `skills/<name>/SKILL.md`, with frontmatter that names when to use the
 skill and when not to. Test prompts for each skill are in
-`evaluations/<name>.json`.
+`evaluations/<name>.json`, and the files some of them need are in
+`evaluations/fixtures/`.
+
+Run `node evaluations/check.mjs` before every pull request. It needs Node 24
+and checks the skills, cases and plugin files without an agent.
+
+`node evaluations/run.mjs SKILL ["CASE NAME"]` has an agent answer the cases and
+a model judge them. It uses your Claude account. Run it in a terminal, because
+Claude Code asks once whether you trust this folder. The agent can only read.
 
 ## Contributing
 

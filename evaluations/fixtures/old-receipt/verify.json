@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "cli": "0.2.0",
+  "ok": false,
+  "manifest": ".iclens/connect-1/manifest.json",
+  "network": "mainnet",
+  "since": "2026-03-10T14:05:00.000Z",
+  "producers": [
+    {
+      "name": "shop",
+      "canister": "gu3oc-hqaaa-aaad7-qaaaq-cai",
+      "module": {
+        "expected": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
+        "deployed": "8d9001d32c6a703d95921a77115050f33dd823d3f1730bd35215dcbecad6dc20",
+        "matches": true
+      },
+      "signals": {
+        "logs": {
+          "state": "older_only",
+          "destination": "hms3b-jqaaa-aaad7-qaaeq-cai",
+          "receipts": {
+            "last_accepted": "2026-03-10T13:58:12.000Z",
+            "last_refused": null
+          }
+        },
+        "metrics": {
+          "state": "older_only",
+          "destination": "hms3b-jqaaa-aaad7-qaaeq-cai",
+          "receipts": {
+            "last_accepted": "2026-03-10T13:58:12.000Z",
+            "last_refused": null
+          }
+        }
+      }
+    }
+  ],
+  "reasons": [
+    {
+      "code": "not_arrived",
+      "message": "logs of shop: older data only",
+      "target": "shop"
+    },
+    {
+      "code": "not_arrived",
+      "message": "metrics of shop: older data only",
+      "target": "shop"
+    }
+  ]
+}
