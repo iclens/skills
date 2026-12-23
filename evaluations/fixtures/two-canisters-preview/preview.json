@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "cli": "0.2.0",
+  "ok": true,
+  "network": "mainnet",
+  "canisters": [
+    {
+      "name": "orders",
+      "canister": "gu3oc-hqaaa-aaad7-qaaaq-cai"
+    },
+    {
+      "name": "notify",
+      "canister": "g5yf6-ryaaa-aaad7-qaaba-cai"
+    }
+  ],
+  "destinations": {
+    "logs": "hms3b-jqaaa-aaad7-qaaeq-cai",
+    "metrics": "hms3b-jqaaa-aaad7-qaaeq-cai",
+    "traces": "hms3b-jqaaa-aaad7-qaaeq-cai"
+  },
+  "namespace": "orders",
+  "scope": 3,
+  "targets": [
+    {
+      "name": "notify",
+      "canister": "g5yf6-ryaaa-aaad7-qaaba-cai",
+      "language": "motoko",
+      "entry": "notify/main.mo",
+      "updates": [
+        "send_receipt"
+      ],
+      "uncovered_updates": [],
+      "excluded": []
+    },
+    {
+      "name": "orders",
+      "canister": "gu3oc-hqaaa-aaad7-qaaaq-cai",
+      "language": "rust",
+      "entry": "orders/src/lib.rs",
+      "updates": [
+        "place_order",
+        "cancel_order"
+      ],
+      "uncovered_updates": [
+        "import_catalog"
+      ],
+      "excluded": []
+    }
+  ],
+  "flush_seconds": 15,
+  "min_severity": 9,
+  "sampling": {
+    "sample_rate_ppm": 100000,
+    "warmup": true
+  },
+  "frontend": null,
+  "installs": [],
+  "output": ".iclens/connect-1",
+  "writes": [
+    ".iclens/connect-1/iclens.yaml",
+    ".iclens/connect-1/artifacts/notify",
+    ".iclens/connect-1/artifacts/orders",
+    ".iclens/connect-1/manifest.json"
+  ],
+  "built": [],
+  "built_frontend": null
+}
