@@ -67,7 +67,8 @@ other applications that share it. The connection's owner must choose **Allow**.
 **Say what Rejected requests misses.** It counts Motoko updates that throw and
 Rust updates that trap after an `await`. No other trap counts. A reply such as
 `Err` counts only if its reply rule says `failed`, which `instrument-icp-canister`
-sets up. A Rust canister built before CLI 0.2.0 counts no failures.
+sets up. A Rust canister built with an older CLI counts no failures
+until it is rebuilt.
 
 Write a custom rule only for something this list does not cover.
 
@@ -102,8 +103,8 @@ Rules that hold in both places:
    calls made are `rpc_client_call_duration_seconds`. Only a failed call has an
    `error_type`. `iclens_rpc_requests_total`, `rpc_kind` and `rpc_outcome` are
    due to go from CLI releases in June 2027, and a rule on them then goes quiet
-   without an error. No canister built before CLI 0.2.0 sends the new names, so
-   rebuild it first.
+   without an error. A canister built with an older CLI does not send the new
+   names, so update the CLI and rebuild it first.
 6. **Plain PromQL.** Selectors, arithmetic, comparisons, `sum min max avg count`
    with `by`, `rate`, `increase`, `delta`, the `*_over_time` functions, `absent`
    and `histogram_quantile`. One unit for a window: `90s`, not `1m30s`.

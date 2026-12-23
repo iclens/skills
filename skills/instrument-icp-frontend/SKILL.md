@@ -1,6 +1,6 @@
 ---
 name: instrument-icp-frontend
-description: "Make icLens visitor measurement a lasting part of a website or web app that uses the Internet Computer, with @iclens/rum: follow the site's existing consent, add the Vite plugin, name routes, features, requests and events once in iclens.catalog.json with generated types, time every canister call through one agent, and record a business event where its outcome is known. Works wherever the collector's data goes: an Astelon, a Cloud Engine or a separate store. Use when a user wants page views, Web Vitals, errors, feature use, product events or canister call timings from real browsers in icLens, says RUM or frontend analytics for an ICP site, asks to track a click, an order or another event on a site that has @iclens/rum or iclens.catalog.json, or sees refused_code. Do NOT use for a first look from an ic1_ setup code (use connect-iclens-application), for canister code (use instrument-icp-canister), for other analytics products, or to design a consent banner."
+description: "Make icLens visitor measurement a lasting part of a website or web app that uses the Internet Computer, with @iclens/rum: consent and a privacy setting, visitors and sessions, page views and Web Vitals, errors, features, canister call times, business events and funnels, with every name kept once in iclens.catalog.json. Works wherever the collector's data goes: an Astelon, a Cloud Engine or a separate store. Use when a user wants any of these from real browsers in icLens, asks where people drop out, says RUM or frontend analytics for an ICP site, asks to track a click, an order or another event on a site that has @iclens/rum or iclens.catalog.json, or sees refused_code. Do NOT use for a first look from an ic1_ setup code (use connect-iclens-application), for canister code (use instrument-icp-canister), for other analytics products, or for a consent banner without icLens."
 license: Apache-2.0
 compatibility: "@iclens/rum with the @iclens/rum/vite entry, Node 24, Vite 7 or 8, TypeScript; TanStack Router 1.121.34 or later for the React provider"
 metadata:
@@ -23,7 +23,8 @@ Names are sent as numbers the collector approved. The project keeps the list in
 ## Rules
 
 1. **Consent first.** Nothing is sent until the visitor agrees. Never grant for
-   them, and never add a second consent control.
+   them, and never add a second consent control. A site without one gets a
+   notice and a setting: see `references/consent.md`.
 2. **Never send content.** No URLs, search text, names, principals or amounts
    tied to a person. An event's values come from a short list or a range.
 3. **A code is permanent.** The collector stores numbers, so a reused code
@@ -37,8 +38,16 @@ Search the source, and tell the user what you found:
 - **`@iclens/rum`**: extend what is there. Never start it twice.
 - **Other analytics**: leave it alone. Its event list helps you choose names.
 - **Consent**: a consent manager, a banner or a stored choice. If the site has
-  none, stop and ask how visitors will agree. That is the owner's decision.
+  none, say so and offer the notice in `references/consent.md`. The owner
+  approves its wording before release.
 - **The agent**: every `HttpAgent.create`, `new HttpAgent` and `createActor`.
+- **The product**: every page in the router, and the journeys that matter to the
+  owner, with each step and how it can fail.
+
+**Asked for everything, or for full coverage?** Propose one list and agree on it
+before you write code: all pages, the features, the outcomes that count, the
+funnels, and visitors and sessions. At the end, go through the list and name
+anything you left out. A name in the catalog that no code records is not covered.
 
 The collector's ID and the site's number are `frontend.collector` and
 `frontend.site` in the newest `.iclens/connect-N/manifest.json`. If there is
@@ -46,15 +55,15 @@ none, ask the user to copy them from **Site settings** in the console.
 
 ## Step 2: Install and add the plugin
 
-Install `@iclens/rum` with the project's package manager. Then check that this
+Install `@iclens/rum@latest` with the project's package manager. Then check that this
 version has the Vite plugin:
 
 ```bash
 node --input-type=module -e "import('@iclens/rum/vite')"
 ```
 
-No output means it does. If it fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`, the
-version is too old. Update it, and if npm has nothing newer, say so and stop.
+No output means it does. If it fails, install `@iclens/rum@latest`. If that has
+no plugin either, say so and stop.
 
 Add the plugin to the project's own `vite.config.ts`, next to its other plugins:
 
@@ -126,6 +135,7 @@ export function startAnalytics() {
     ...settings.connection,
     ...ceilings,
     policyApproved: true,
+    accounting: { visitors: true, sessions: true }, // step 8
     consent: {
       get: () => {
         const { analytics } = consentManager.state();
@@ -148,7 +158,7 @@ Call it once in the browser's entry file, not on a server. `subscribe` returns
 the function that stops listening. If the site only stores a choice in
 `localStorage` as `granted` or `denied`, use `consent: { storageKey: 'its-key' }`.
 
-Taking consent back also asks the collector to erase the visitor's data.
+Taking consent back also asks the collector to erase the visitor's records.
 
 ## Step 5: Pages and features
 
@@ -216,9 +226,47 @@ if ('ok' in reply) track('order_placed', { method: 'card', items });
 error. Do not record in the browser what `replies` or the canister
 already counts, unless the user wants both sides.
 
-## Step 8: Let the collector accept it
+**Failures people see** are outcomes too. Record one event, such as
+`error_shown`, in the one place that shows errors, with a short code from the
+project's own list. Never send the message.
 
-The collector drops a code it did not approve and the console prints
+## Step 8: Visitors and sessions
+
+`accounting` in step 4 counts them. The browser keeps a random identifier only
+after the visitor agrees, so the consent text must mention it. Leave the line
+out if the owner does not want them. **Funnels need sessions.**
+
+The collector must allow it too. The owner opens the site in the console, then
+**Settings**, **Privacy**, and turns on **Count visitors** and **Sessions**.
+How long each is kept is set there as well.
+
+## Step 9: Funnels
+
+A funnel shows how many sessions got from one event to the next, and where they
+stopped. It is a report over events, so there is nothing to build in the site
+except the events. For each journey:
+
+1. **Write the steps in order**, for example `checkout_started`, then
+   `payment_submitted`, then `order_placed`. At least two, and no fixed maximum.
+2. **Give every step its own event**, recorded where it really happens. The
+   first is the start of the journey. Without it nobody can see who gave up.
+3. **Record failures as their own events**, such as `payment_declined`, so a
+   drop can be explained.
+4. **Check the time it takes.** All steps must fall in one session and within
+   30 minutes at most. A journey over several days does not fit: compare counts
+   of its events instead.
+
+There is no limit on how many funnels a site has, but one build sends at most 32
+kinds of event. Share events between funnels, and use an attribute instead of
+several similar events.
+
+Give the user each funnel's steps. They open **Events** for the site, choose
+**Funnels**, then **Edit funnel**. The page address keeps the steps, so it can be
+bookmarked. Nothing shows until visitors who agreed have been through it.
+
+## Step 10: Let the collector accept it
+
+The collector drops a code it did not approve and the browser console prints
 `refused_code`. Do not change the code to get past it. Write the policy files:
 
 ```bash
@@ -226,22 +274,28 @@ npm exec -- iclens-rum catalog build --policy policy --app APP --revision N
 ```
 
 APP is the site's number and N the revision the collector holds now, which can
-differ for each file. **These files replace what the collector holds.** They do
-not add to it, so compare them with the current policy first. Settings outside
-the catalog, such as visitor and session counting, error details, span
-attributes and Web Vitals by route, are lost unless you add them to the files.
+differ for each file. An owner applies them before the site is released. You do
+not. In the site's **Settings**, **Collection**, under **Approved details and
+timelines**, they choose **Edit approved policy** and paste each file:
 
-An owner applies them before the site is released. You do not:
+| File | Policy | What it does |
+| --- | --- | --- |
+| `collection.json` | **Pages, features and requests** | Adds names. Visitor, session and comparison settings stay. |
+| `events.json` | **Errors and events** | **Replaces** the whole policy |
+| `traces.json` | **Timelines** | **Replaces** the whole policy |
 
-- `events.json` and `traces.json`: in **Site settings**, under **Approved
-  details and timelines**, choose **Edit approved policy** and paste each one.
-- `collection.json`, for routes, features and requests: the console cannot
-  import it. Whoever administers the collector passes it to its
-  `apply_configuration` method.
+Before replacing one, compare it with the policy the editor shows. The catalog
+has no error details or span attributes, so copy `errors` and any attributes
+from the current policy into the new file, or they are lost. A collector's own
+`apply_configuration` method replaces everything in `collection.json` too, so
+prefer the console.
+
+If the console says a code already means something else, the site was set up with
+other names. Give yours an unused code.
 
 The policy admits only the `build` name in the catalog, so keep that name.
 
-## Step 9: Check in CI
+## Step 11: Check in CI
 
 ```bash
 npm exec -- iclens-rum catalog build --module src/iclens.catalog.ts
@@ -256,6 +310,9 @@ reused or disappeared. The last two lines need the catalog on the main branch.
 ## Confirm it
 
 Run the project's type check and build, and show the user the files changed.
+Search the source for each event in the catalog, and list any that nothing
+records.
+
 After the release they open the site and make their own choice. After a refusal,
 nothing goes to the collector. A few minutes after agreeing, the visit shows
 under **Visitors**.

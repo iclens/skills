@@ -2,7 +2,7 @@
 name: check-telemetry-sender
 description: "Find out why an icLens-instrumented canister's Performance, Logs or Request details are missing, and fix it. Asks the stores what they received with iclens verify, then reads the canister's own senders with iclens status --json, and explains every arrival state, grant and refusal, for data kept in an Astelon, on a Cloud Engine or in separate stores. Use when an instrumented canister is deployed but no data appears, verify says never, older_only or refused, a sender shows Waiting for first data or Stale, status shows WaitingForGrant or SeriesWriterActive, or a user asks whether telemetry is working. Do NOT use to set up instrumentation (use connect-iclens-application or instrument-icp-canister), for a website that sends no visits (use instrument-icp-frontend), when data arrives and an app is slow or failing (use investigate-iclens-application), or for canister errors unrelated to icLens."
 license: Apache-2.0
-compatibility: "@iclens/cli >= 0.2.0, icp-cli >= 1.8.0"
+compatibility: "The latest @iclens/cli, icp-cli >= 1.8.0"
 metadata:
   title: "Check a Telemetry Sender"
   category: Observability
@@ -37,7 +37,8 @@ Tell the user **Performance**, **Logs** and **Request details**.
 
 ## Step 1: Ask the stores
 
-`npm exec --no -- iclens --version` must print `iclens 0.2.0` or later. If
+Update an older CLI first: `npm exec --no -- iclens --version` must match
+`npm view @iclens/cli version`. If
 `.iclens/connect-N/manifest.json` exists, run:
 
 ```bash
