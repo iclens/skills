@@ -32,6 +32,7 @@
       "event_name": "checkout.declined",
       "body": null,
       "attributes": {
+        "rpc.system.name": "icp",
         "rpc.method": "checkout"
       },
       "trace_id": "a0633ca6c3271ff25645595241000001",
@@ -46,6 +47,7 @@
       "event_name": "checkout.declined",
       "body": null,
       "attributes": {
+        "rpc.system.name": "icp",
         "rpc.method": "checkout"
       },
       "trace_id": "187a4133d78996755645595241000001",

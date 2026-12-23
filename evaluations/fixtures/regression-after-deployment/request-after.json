@@ -30,9 +30,12 @@
       "start": "2026-03-10T14:02:48.385Z",
       "end": "2026-03-10T14:02:48.597Z",
       "duration_ms": 212.469,
-      "status": "ok",
+      "status": "unset",
       "status_message": "",
-      "attributes": {},
+      "attributes": {
+        "rpc.system.name": "icp",
+        "rpc.method": "reserve"
+      },
       "events": [],
       "links": []
     },
@@ -47,9 +50,12 @@
       "start": "2026-03-10T14:02:48.385Z",
       "end": "2026-03-10T14:02:49.107Z",
       "duration_ms": 721.924,
-      "status": "ok",
+      "status": "unset",
       "status_message": "",
-      "attributes": {},
+      "attributes": {
+        "rpc.system.name": "icp",
+        "rpc.method": "checkout"
+      },
       "events": [],
       "links": []
     },
@@ -64,9 +70,13 @@
       "start": "2026-03-10T14:02:48.385Z",
       "end": "2026-03-10T14:02:48.597Z",
       "duration_ms": 212.469,
-      "status": "ok",
+      "status": "unset",
       "status_message": "",
-      "attributes": {},
+      "attributes": {
+        "rpc.system.name": "icp",
+        "rpc.method": "reserve",
+        "server.address": "g5yf6-ryaaa-aaad7-qaaba-cai"
+      },
       "events": [],
       "links": []
     },
@@ -81,9 +91,13 @@
       "start": "2026-03-10T14:02:48.597Z",
       "end": "2026-03-10T14:02:48.812Z",
       "duration_ms": 214.697,
-      "status": "ok",
+      "status": "unset",
       "status_message": "",
-      "attributes": {},
+      "attributes": {
+        "rpc.system.name": "icp",
+        "rpc.method": "reserve",
+        "server.address": "g5yf6-ryaaa-aaad7-qaaba-cai"
+      },
       "events": [],
       "links": []
     },
@@ -98,9 +112,12 @@
       "start": "2026-03-10T14:02:48.597Z",
       "end": "2026-03-10T14:02:48.812Z",
       "duration_ms": 214.697,
-      "status": "ok",
+      "status": "unset",
       "status_message": "",
-      "attributes": {},
+      "attributes": {
+        "rpc.system.name": "icp",
+        "rpc.method": "reserve"
+      },
       "events": [],
       "links": []
     },
@@ -115,9 +132,13 @@
       "start": "2026-03-10T14:02:48.812Z",
       "end": "2026-03-10T14:02:49.107Z",
       "duration_ms": 294.758,
-      "status": "ok",
+      "status": "unset",
       "status_message": "",
-      "attributes": {},
+      "attributes": {
+        "rpc.system.name": "icp",
+        "rpc.method": "reserve",
+        "server.address": "g5yf6-ryaaa-aaad7-qaaba-cai"
+      },
       "events": [],
       "links": []
     },
@@ -132,9 +153,12 @@
       "start": "2026-03-10T14:02:48.812Z",
       "end": "2026-03-10T14:02:49.107Z",
       "duration_ms": 294.758,
-      "status": "ok",
+      "status": "unset",
       "status_message": "",
-      "attributes": {},
+      "attributes": {
+        "rpc.system.name": "icp",
+        "rpc.method": "reserve"
+      },
       "events": [],
       "links": []
     }

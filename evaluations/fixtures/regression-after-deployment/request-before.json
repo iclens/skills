@@ -30,9 +30,12 @@
       "start": "2026-03-10T14:00:01.041Z",
       "end": "2026-03-10T14:00:01.267Z",
       "duration_ms": 225.753,
-      "status": "ok",
+      "status": "unset",
       "status_message": "",
-      "attributes": {},
+      "attributes": {
+        "rpc.system.name": "icp",
+        "rpc.method": "reserve"
+      },
       "events": [],
       "links": []
     },
@@ -47,9 +50,13 @@
       "start": "2026-03-10T14:00:01.041Z",
       "end": "2026-03-10T14:00:01.267Z",
       "duration_ms": 225.753,
-      "status": "ok",
+      "status": "unset",
       "status_message": "",
-      "attributes": {},
+      "attributes": {
+        "rpc.system.name": "icp",
+        "rpc.method": "reserve",
+        "server.address": "g5yf6-ryaaa-aaad7-qaaba-cai"
+      },
       "events": [],
       "links": []
     },
@@ -64,9 +71,12 @@
       "start": "2026-03-10T14:00:01.041Z",
       "end": "2026-03-10T14:00:01.267Z",
       "duration_ms": 225.753,
-      "status": "ok",
+      "status": "unset",
       "status_message": "",
-      "attributes": {},
+      "attributes": {
+        "rpc.system.name": "icp",
+        "rpc.method": "checkout"
+      },
       "events": [],
       "links": []
     }

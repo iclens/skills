@@ -25,9 +25,7 @@
   "rows": [
     {
       "destination": "hms3b-jqaaa-aaad7-qaaeq-cai",
-      "labels": {
-        "rpc_outcome": "replied"
-      },
+      "labels": {},
       "samples": {
         "2026-03-10T14:00:19.537Z": 6.101679166390124,
         "2026-03-10T14:00:34.537Z": 5.04839460214053,

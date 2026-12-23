@@ -110,7 +110,8 @@ npm exec -- iclens query logs --canister CANISTER --severity warn --since TIME -
 
 The first lists the slowest requests first. `--failed` lists requests with a
 rejected step, latest first. Open a bad request and a normal one, and compare
-their steps. `parent_span_id` says which step a step belongs to:
+their steps. `status` is `error` for a step that failed and `unset` for one that
+did not. `parent_span_id` says which step a step belongs to:
 
 | What you see | Means |
 | --- | --- |
@@ -129,7 +130,7 @@ conclude anything from a missing one. Logs below `min_severity` were not sent.
 
 | Kind | Where it shows |
 | --- | --- |
-| **Rejected call**: the code refused it with an error | The rejected count, `--failed`, and an error in Logs. Motoko updates that threw, calls to other canisters, and any `Err` reply whose rule says `failed`. |
+| **Rejected call**: the code refused it with an error | The rejected count, `--failed`, and an error in Logs, or a warning for a call it made. Motoko updates that threw, calls to other canisters, and any `Err` reply whose rule says `failed`. |
 | **Trap**: the canister stopped halfway | **In Rust, after an `await`:** counts as a rejected call, with an error in Logs. **Any other trap: not in the calls, Request details or Logs.** It undoes its own record. The caller sees an error, and only steps of other canisters may be left. A count of traps exists only if the canister's own log is collected, which is off by default (`platform_logs`). |
 | **Business refusal**: a normal reply such as `declined` | It counts as success, unless its rule says `failed`. Only a reply rule shows it, as a counter, a log entry or an attribute. Without one, read the reply type in the code. |
 | **Delay** | Response time and the steps above. |
@@ -212,13 +213,22 @@ label itself. Only what an Astelon collects by itself has just `canister_id`.
 
 | Question | Expression |
 | --- | --- |
-| Calls, replied and rejected | `sum by (rpc_outcome) (increase(iclens_rpc_requests_total{metra_protected_ic_canister_id="ID",rpc_kind="server",rpc_method="METHOD"}[5m]))` |
-| Response time, 95th percentile, in seconds | `histogram_quantile(0.95, sum by (le) (increase(iclens_rpc_duration_seconds_bucket{metra_protected_ic_canister_id="ID",rpc_kind="server",rpc_method="METHOD"}[5m])))` |
-| Calls it makes to other canisters | `sum by (rpc_method, rpc_outcome) (increase(iclens_rpc_requests_total{metra_protected_ic_canister_id="ID",rpc_kind="client"}[5m]))` |
-| Instructions for each call | `sum(increase(iclens_rpc_instructions_total{metra_protected_ic_canister_id="ID",rpc_kind="server",rpc_method="METHOD"}[5m])) / sum(increase(iclens_rpc_requests_total{metra_protected_ic_canister_id="ID",rpc_kind="server",rpc_method="METHOD"}[5m]))` |
+| Calls it received. The row without `error_type` is the successful ones | `sum by (error_type) (increase(rpc_server_call_duration_seconds_count{metra_protected_ic_canister_id="ID",rpc_method="METHOD"}[5m]))` |
+| Response time, 95th percentile, in seconds | `histogram_quantile(0.95, sum by (le) (increase(rpc_server_call_duration_seconds_bucket{metra_protected_ic_canister_id="ID",rpc_method="METHOD"}[5m])))` |
+| Calls it makes to other canisters | `sum by (rpc_method, error_type) (increase(rpc_client_call_duration_seconds_count{metra_protected_ic_canister_id="ID"}[5m]))` |
+| Instructions for each call | `sum(increase(iclens_rpc_instructions_total{metra_protected_ic_canister_id="ID",rpc_kind!="client",rpc_method="METHOD"}[5m])) / sum(increase(rpc_server_call_duration_seconds_count{metra_protected_ic_canister_id="ID",rpc_method="METHOD"}[5m]))` |
 | A reply rule's counter | `COUNTER_total{metra_protected_ic_canister_id="ID"}` |
 | Traps for each minute, if collected | `iclens_canister_traps_per_minute{metra_protected_ic_canister_id="ID"} or iclens_canister_traps_per_minute{canister_id="ID"}` |
 | The installed module | `iclens_canister_module_hash_fingerprint{metra_protected_ic_canister_id="ID"}` |
 
-In Logs, `iclens.rpc.completed` and `iclens.rpc.rejected` are written for every
-call, with the method in `rpc.method`. Other names are the application's own.
+`error_type` is the reject code, such as `CANISTER_ERROR`, or the name of the
+`Err` variant that a reply rule counts as failed.
+
+**No rows for a canister that does have calls:** it was built before CLI 0.2.0 and
+sends only `iclens_rpc_requests_total` and `iclens_rpc_duration_seconds`, with
+`rpc_kind` (`server` or `client`) and `rpc_outcome` (`replied` or `rejected`).
+
+Every call also leaves a line in Logs, with the method in `rpc.method`:
+`iclens.rpc.completed`, `rpc.server.call.exception` (error) when this canister
+rejected it, or `rpc.client.call.exception` (warning) when a call it made failed.
+Other names are the application's own.
