@@ -1,0 +1,5 @@
+[toolchain]
+moc = "2.0.0"
+
+[canisters]
+notify = "main.mo"

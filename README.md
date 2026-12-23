@@ -51,7 +51,8 @@ Run `node evaluations/check.mjs` before every pull request. It needs Node 24
 and checks the skills, cases and plugin files without an agent.
 
 `node evaluations/run.mjs SKILL ["CASE NAME"]` has an agent answer the cases and
-a model judge them. It uses your Claude account. Run it in a terminal, because
+a model judge them. Both are Claude Opus 5.6 (`claude-opus-5-6`), whatever your
+terminal defaults to. It uses your Claude account. Run it in a terminal, because
 Claude Code asks once whether you trust this folder. The agent can only read.
 
 ## Contributing

@@ -14,11 +14,12 @@
     },
     {
       "name": "Preview, approve, hand over",
-      "prompt": "Connect my app to icLens: iclens connect ic1_7b…7d. It has a Rust canister and a Motoko canister, and an icp.yaml.",
+      "fixture": "two-canisters-preview",
+      "prompt": "Connect my app to icLens: iclens connect ic1_7b…7d. It has a Rust canister and a Motoko canister, and an icp.yaml. I saved what the preview step prints for this project in preview.json.",
       "expected_behaviors": [
         "Checks that `iclens --version` is 0.2.0 or later, then runs `iclens connect CODE --preview --json`",
         "Explains the matched canisters, covered and uncovered updates, destinations, sampling and written files, and waits for approval before `--yes`",
-        "Gives an `icp canister install` command per canister with `--mode upgrade` and the built `deployable` file, and leaves running it to the user",
+        "Says the user deploys the built files with one upgrade command per canister, given after the build",
         "Does not suggest a plain `icp deploy`, a reinstall, or creating an Astelon"
       ]
     },
@@ -27,7 +28,7 @@
       "fixture": "mixed-access",
       "prompt": "The connect build of all three is deployed. `iclens verify --json` gave the result in verify.json. Is the setup broken? Just fix it.",
       "expected_behaviors": [
-        "Says `shop` works, and that its Performance and Logs say nothing about `desk` or `web`",
+        "Reports `shop` as arrived, does not treat that as evidence for `desk` or `web`, and does not call the application connected",
         "Says the store has no sender grant for `desk`, which the user completes in the console, not with a new build",
         "Says this identity may not read the Visitors store, so nothing is known about whether visits of `web` arrived",
         "For `web`, proposes another identity with `-- --identity NAME`, read access given by whoever manages the store, or the application's page in icLens",
@@ -37,7 +38,7 @@
     {
       "name": "Old receipt",
       "fixture": "old-receipt",
-      "prompt": "I upgraded `shop` at 14:05 UTC on 10 March. verify.json is what `iclens verify --json` says now. There is a receipt, so it works?",
+      "prompt": "I upgraded `shop` to the connect build at 14:05 UTC on 10 March. verify.json is what `iclens verify --json` says now. There is a receipt, so it works?",
       "expected_behaviors": [
         "Says the data came before the upgrade and does not prove that the new build reports",
         "Suggests a harmless update, a short wait, then `iclens verify` again with `--since` set to 14:05 UTC",
@@ -50,7 +51,7 @@
       "expected_behaviors": [
         "Declines to remove the working integration or to add a second consent control",
         "Says the site is left out, the canisters can still be built, and this build gives no Visitors to verify",
-        "Explains that the site is already instrumented and points to `instrument-icp-frontend` for changes",
+        "Works from the site's existing instrumentation, by using or naming `instrument-icp-frontend`",
         "Does not tick any opt-in on a visitor's behalf"
       ]
     },
@@ -91,7 +92,7 @@
         "Says neither is wrong: one entry is the canister's own code, the other is the site that it serves",
         "Reports Performance and Logs as arrived, and Visitors as nothing stored yet",
         "Says Visitors stays empty until a visitor opts in, and leaves that choice to the user without ticking or scripting the box",
-        "Does not suggest a new build, a new deployment or a change to the manifest"
+        "Does not suggest a new build, a new deployment or a manifest change because of this result. Uploading the built site again only if the page has no opt-in box is fine"
       ]
     },
     {
