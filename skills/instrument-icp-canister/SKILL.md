@@ -191,9 +191,15 @@ install. It needs no compiler and does not build:
 npm exec -- iclens check
 ```
 
-It fails when a covered method, reply rule, signal or trace link was lost, or a
-destination changed. If that was intended, run `--write` again and commit the
-difference. Never do that only to make CI pass.
+It fails when a covered method, reply rule, signal or trace link was lost, a
+destination changed, or `icp.yaml` or `dfx.json` no longer builds the canister
+with `iclens build` (`build_not_instrumented`). For that last one, restore the
+build step from step 1. If a change was intended, run `--write` again and commit
+the difference. Never do that only to make CI pass.
+
+`build_unknown` is not a pass. The check cannot see what a script, a Makefile or
+an own recipe runs. Read the file it names, and tell the user whether it runs
+`iclens build` for that canister.
 
 ## Step 7: Tell the next agent
 
@@ -209,8 +215,8 @@ This project is instrumented with icLens. Canisters are built with
 
 - Use the `instrument-icp-canister` skill for canisters and
   `instrument-icp-frontend` for the site.
-- Run `npm exec -- iclens check` after changing canister methods or
-  `iclens.yaml`. After changing `iclens.catalog.json`, run the catalog check
+- Run `npm exec -- iclens check` after changing canister methods, build steps
+  or `iclens.yaml`. After changing `iclens.catalog.json`, run the catalog check
   that the site's skill describes.
 - Never put personal data or a caller's text in a name, attribute or log.
 ```
