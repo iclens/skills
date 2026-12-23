@@ -57,12 +57,11 @@
       ]
     },
     {
-      "name": "Cloud Engine alarm",
-      "prompt": "Our canister moved to a Cloud Engine and shows 0 cycles. Add an alarm for low cycles and check that it is ready.",
+      "name": "Cloud Engine readiness",
+      "prompt": "We are moving our icLens-instrumented canister to a Cloud Engine. Check that it is ready.",
       "expected_behaviors": [
-        "Says the engine pays, so a zero balance is normal and the alarm would always fire",
-        "Suggests rejected calls, response time or a business counter instead",
-        "Runs `iclens engine check` and explains its findings"
+        "Runs or gives `iclens engine check` and says what its findings mean",
+        "Says the engine pays, so a zero cycle balance there is normal"
       ]
     },
     {

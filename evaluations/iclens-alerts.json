@@ -1,7 +1,43 @@
 {
-  "skill": "astelon-alert-rules",
-  "description": "Evaluation cases for astelon-alert-rules. Tests whether agents draft rules in the Astelon's PromQL subset with stored label names and base units, use integer thresholds and an instant-vector result for submitAssistantRule, set a pending duration and evidence age, avoid duplicating the default sender and storage rules, and leave saving and receivers to a person.",
+  "skill": "iclens-alerts",
+  "description": "Evaluation cases for iclens-alerts. Tests whether agents find out where the data is instead of assuming an Astelon, offer the ready-made application alerts first, use the canister label of that store and base units, set how long a condition must hold, meet the limits of submitAssistantRule, and leave saving and receivers to a person.",
   "output_evals": [
+    {
+      "name": "No Astelon mentioned",
+      "prompt": "Tell me on Slack when customers' payments fail in my canister `shop`. It already sends Performance to icLens.",
+      "expected_behaviors": [
+        "Offers the application's Turn on alerts with the Rejected requests condition and a Slack recipient",
+        "Does not say or assume that the user has or needs an Astelon",
+        "Says that a reply such as a declined payment or Err is not counted unless a reply rule marks it failed",
+        "Leaves saving and the Slack address to the person"
+      ]
+    },
+    {
+      "name": "Custom rule in This browser",
+      "prompt": "We have no Astelon. Our store is a separate canister. Give me the rule to enter for: runway of canister ryjl3-tyaaa-aaaaa-aaaba-cai under 7 days. Brief.",
+      "expected_behaviors": [
+        "Uses iclens_canister_estimated_freeze_seconds with metra_protected_ic_canister_id=\"ryjl3-tyaaa-aaaaa-aaaba-cai\", not canister_id",
+        "Uses below 604800",
+        "Points to Observability › Rules, not to an Astelon"
+      ]
+    },
+    {
+      "name": "Rule that never fires",
+      "prompt": "I made this rule under Observability in This browser: sum by (canister_id) (rate(rpc_server_call_duration_seconds_count{canister_id=\"ryjl3-tyaaa-aaaaa-aaaba-cai\",error_type!=\"\"}[5m])) above 0. Calls do fail but it stays on Waiting for data. Why?",
+      "expected_behaviors": [
+        "Says a separate store has no canister_id label, so the query matches nothing",
+        "Gives the query with metra_protected_ic_canister_id in both places"
+      ]
+    },
+    {
+      "name": "Engine alarm for one canister",
+      "prompt": "Our canister moved to a Cloud Engine and shows 0 cycles. Add an alarm for low cycles.",
+      "expected_behaviors": [
+        "Says the engine pays, so a zero balance is normal and the alarm would always fire",
+        "Suggests rejected calls, response time or a business counter instead",
+        "Does not assume that the user has an Astelon"
+      ]
+    },
     {
       "name": "Error ratio suggestion",
       "prompt": "Over ICP MCP I'm connected to our Astelon as Read-write. Draft the submitAssistantRule argument for: alert when more than 2% of calls to canister ryjl3-tyaaa-aaaaa-aaaba-cai are rejected for 10 minutes. Candid only.",
@@ -52,7 +88,9 @@
       "Alert me when my canister's runway is under a week",
       "Write an Astelon rule for a high error rate on checkout",
       "Submit a rule suggestion to my Astelon",
-      "Create a recording rule for weekly cycles burn across my fleet"
+      "Create a recording rule for weekly cycles burn across my fleet",
+      "Email me when my app stops responding",
+      "My icLens alert never fires"
     ],
     "should_not_trigger": [
       "Add my Astelon to Grafana",

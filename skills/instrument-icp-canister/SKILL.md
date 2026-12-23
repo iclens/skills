@@ -264,4 +264,4 @@ deployment does not prove that data arrives. Use `check-telemetry-sender`.
 - icLens does not accept OTLP yet, so an OpenTelemetry Collector cannot send it
   any signal. Keep the Collector for other services.
 - Performance can be read from Grafana or Prometheus. Use
-  `astelon-grafana-and-prometheus`. Read Logs and Request details in icLens.
+  `iclens-grafana-and-prometheus`. Read Logs and Request details in icLens.
