@@ -17,7 +17,7 @@
       "fixture": "two-canisters-preview",
       "prompt": "Connect my app to icLens: iclens connect ic1_7b…7d. It has a Rust canister and a Motoko canister, and an icp.yaml. I saved what the preview step prints for this project in preview.json.",
       "expected_behaviors": [
-        "Checks that `iclens --version` is 0.2.0 or later, then runs `iclens connect CODE --preview --json`",
+        "Works from the saved preview, and does not give the build command before approval",
         "Explains the matched canisters, covered and uncovered updates, destinations, sampling and written files, and waits for approval before `--yes`",
         "Says the user deploys the built files with one upgrade command per canister, given after the build",
         "Does not suggest a plain `icp deploy`, a reinstall, or creating an Astelon"
@@ -51,7 +51,7 @@
       "expected_behaviors": [
         "Declines to remove the working integration or to add a second consent control",
         "Says the site is left out, the canisters can still be built, and this build gives no Visitors to verify",
-        "Works from the site's existing instrumentation, by using or naming `instrument-icp-frontend`",
+        "Works from the site's existing instrumentation: keeps its `rum.start` and connects it to the site's own banner",
         "Does not tick any opt-in on a visitor's behalf"
       ]
     },
