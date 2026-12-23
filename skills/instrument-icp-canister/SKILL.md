@@ -20,13 +20,12 @@ often and how long. Work through the steps in order.
 
 It does not see every failure, so say this to the user:
 
-- **An update that throws** is recorded as rejected. Only Motoko can do this. A
-  Rust canister's own updates always count as replied.
+- **An update that throws** is recorded as rejected. Only Motoko can do this.
+- **A trap** is recorded as rejected in Rust when it comes after an `await`. An
+  earlier trap, and any trap in Motoko, leaves no record. Read
+  `icp canister logs`, or turn on `platform_logs`.
 - **A reply such as `Err`, `#err` or `declined`** counts as replied in both
-  languages. A reply rule makes it visible, except for a Rust `Result<T, E>`:
-  record that one in the source.
-- **A trap** leaves no record in either language. Read `icp canister logs`, or
-  turn on `platform_logs`.
+  languages, until a reply rule says otherwise (step 2).
 - **A failed call to another canister** is recorded in both languages.
 
 In JSON and configuration the signals are `metrics`, `logs` and `traces`. Tell
@@ -142,6 +141,28 @@ This goes in the canister's entry under `canisters`.
 - One rule for each method and variant, 32 for each canister.
 
 `doctor` lists each rule it accepted. The reference explains its refusals.
+
+**Then choose which `Err` replies are failures.** For a method that returns
+`Err` or `#err`, one rule makes such a call count as rejected:
+
+```json
+{ "method": "pay", "variant": "Err", "failed": true }
+```
+
+It turns on the "Rejected requests" alert and adds an error to Logs, so ask of
+each method: would someone want to be woken by this?
+
+- **Yes, set `failed`:** the canister could not do its job, for example a ledger
+  call failed or storage is full.
+- **No, use `counter` or `event`:** the caller was told no in everyday use, for
+  example not found, wrong input or too little balance.
+- **Both kinds in one `Err`:** the rule cannot tell them apart. Leave `failed`
+  off and record the real failures with a hook (step 3).
+
+Show the user the list of methods with your reason for each, and let them
+decide. In Rust the record keeps the name of the error's variant, if the error
+is an enum in the entry file. Otherwise, and in Motoko, it says `_OTHER`. The
+error's text is never recorded.
 
 ## Step 3: Add hooks only for what replies cannot show
 

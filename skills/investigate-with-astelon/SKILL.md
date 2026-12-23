@@ -153,8 +153,9 @@ query returns no rows.
 
 Label names in the Astelon: every series has `canister_id` and `source`
 (`monitor` when polled, `sdk` when sent by the canister). Request series use
-`rpc_method`, `rpc_kind` and `rpc_outcome` (`replied` or `rejected`). A Rust
-canister's own updates are always `replied`, and a trap leaves no series.
+`rpc_method`, `rpc_kind` and `rpc_outcome` (`replied` or `rejected`). Most traps
+leave no series, a reply such as `Err` is `replied`, and a Rust canister built
+before CLI 0.2.0 never has a `rejected` update.
 Useful expressions:
 
 | Question | Expression |
