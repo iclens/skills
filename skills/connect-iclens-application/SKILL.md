@@ -23,10 +23,13 @@ It gives a baseline. The JSON names signals by key:
 
 | Key | Tell the user | Holds |
 | --- | --- | --- |
-| `metrics` | Performance | Update calls, response times, failures, cycles, memory |
+| `metrics` | Performance | Update calls, response times, rejected calls, cycles, memory |
 | `logs` | Logs | Call outcomes |
 | `traces` | Request details | Sampled requests, step by step |
 | `visitors` | Visitors | Page speed, after a visitor opts in |
+
+A trap leaves no record, and a Rust canister's own updates always count as
+replied. Never read "no rejected calls" as "nothing failed".
 
 The console already chose where each signal is stored and gave the canisters
 access. An Astelon, stores on a Cloud Engine and separate stores all work the
