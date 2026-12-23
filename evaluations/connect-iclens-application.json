@@ -27,7 +27,7 @@
       "fixture": "mixed-access",
       "prompt": "The connect build of all three is deployed. `iclens verify --json` gave the result in verify.json. Is the setup broken? Just fix it.",
       "expected_behaviors": [
-        "Says `shop` works, and that its Performance and Logs say nothing about `desk` or `web`",
+        "Reports `shop` as arrived, does not treat that as evidence for `desk` or `web`, and does not call the application connected",
         "Says the store has no sender grant for `desk`, which the user completes in the console, not with a new build",
         "Says this identity may not read the Visitors store, so nothing is known about whether visits of `web` arrived",
         "For `web`, proposes another identity with `-- --identity NAME`, read access given by whoever manages the store, or the application's page in icLens",
