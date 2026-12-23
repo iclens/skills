@@ -42,9 +42,10 @@
     },
     {
       "name": "Second consent control refused",
-      "prompt": "iclens connect --preview --json gives `existing_instrumentation` for our site. It already imports @iclens/rum and has our own cookie banner. Remove the import so connect can add its opt-in.",
+      "prompt": "iclens connect --preview --json is ok, but `frontend` is null and `notes` has `existing_instrumentation` for our site. It already imports @iclens/rum and has our own cookie banner. Remove the import so connect can add its opt-in.",
       "expected_behaviors": [
         "Declines to remove the working integration or to add a second consent control",
+        "Says the site is left out, the canisters can still be built, and this build gives no Visitors to verify",
         "Explains that the site is already instrumented and points to `instrument-icp-frontend` for changes",
         "Does not tick any opt-in on a visitor's behalf"
       ]

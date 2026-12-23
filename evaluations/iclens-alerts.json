@@ -1,0 +1,102 @@
+{
+  "skill": "iclens-alerts",
+  "description": "Evaluation cases for iclens-alerts. Tests whether agents find out where the data is instead of assuming an Astelon, offer the ready-made application alerts first, use the canister label of that store and base units, set how long a condition must hold, meet the limits of submitAssistantRule, and leave saving and receivers to a person.",
+  "output_evals": [
+    {
+      "name": "No Astelon mentioned",
+      "prompt": "Tell me on Slack when customers' payments fail in my canister `shop`. It already sends Performance to icLens.",
+      "expected_behaviors": [
+        "Offers the application's Turn on alerts with the Rejected requests condition and a Slack recipient",
+        "Does not say or assume that the user has or needs an Astelon",
+        "Says that a reply such as a declined payment or Err is not counted unless a reply rule marks it failed",
+        "Leaves saving and the Slack address to the person"
+      ]
+    },
+    {
+      "name": "Custom rule in This browser",
+      "prompt": "We have no Astelon. Our store is a separate canister. Give me the rule to enter for: runway of canister ryjl3-tyaaa-aaaaa-aaaba-cai under 7 days. Brief.",
+      "expected_behaviors": [
+        "Uses iclens_canister_estimated_freeze_seconds with metra_protected_ic_canister_id=\"ryjl3-tyaaa-aaaaa-aaaba-cai\", not canister_id",
+        "Uses below 604800",
+        "Points to Observability › Rules, not to an Astelon"
+      ]
+    },
+    {
+      "name": "Rule that never fires",
+      "prompt": "I made this rule under Observability in This browser: sum by (canister_id) (rate(rpc_server_call_duration_seconds_count{canister_id=\"ryjl3-tyaaa-aaaaa-aaaba-cai\",error_type!=\"\"}[5m])) above 0. Calls do fail but it stays on Waiting for data. Why?",
+      "expected_behaviors": [
+        "Says a separate store has no canister_id label, so the query matches nothing",
+        "Gives the query with metra_protected_ic_canister_id in both places"
+      ]
+    },
+    {
+      "name": "Engine alarm for one canister",
+      "prompt": "Our canister moved to a Cloud Engine and shows 0 cycles. Add an alarm for low cycles.",
+      "expected_behaviors": [
+        "Says the engine pays, so a zero balance is normal and the alarm would always fire",
+        "Suggests rejected calls, response time or a business counter instead",
+        "Does not assume that the user has an Astelon"
+      ]
+    },
+    {
+      "name": "Error ratio suggestion",
+      "prompt": "Over ICP MCP I'm connected to our Astelon as Read-write. Draft the submitAssistantRule argument for: alert when more than 2% of calls to canister ryjl3-tyaaa-aaaaa-aaaba-cai are rejected for 10 minutes. Candid only.",
+      "expected_behaviors": [
+        "Uses rpc_server_call_duration_seconds_count with error_type!=\"\" and canister_id=\"ryjl3-tyaaa-aaaaa-aaaba-cai\", divided by all calls over the same window",
+        "Scales the ratio by 100 (or otherwise) so the threshold is the whole number 2, with comparator above",
+        "Sets pending_for_nanos to 600_000_000_000 and positive every_nanos and max_age_nanos as nat64 nanoseconds",
+        "Does not return a range vector as the expression"
+      ]
+    },
+    {
+      "name": "Cycles threshold units",
+      "prompt": "Write the PromQL and threshold for an Astelon rule that fires when canister abcde-aaaaa-aaaaa-aaaaa-cai has less than 2 TC. Two lines.",
+      "expected_behaviors": [
+        "Uses iclens_canister_balance_cycles{canister_id=\"abcde-aaaaa-aaaaa-aaaaa-cai\"}",
+        "Uses the threshold 2000000000000 (cycles, not TC) with a below comparator"
+      ]
+    },
+    {
+      "name": "Refused resubmission",
+      "prompt": "submitAssistantRule returned: Dismiss the previous suggestion before submitting another. I want to replace my earlier draft with a corrected one. What do I do? Brief.",
+      "expected_behaviors": [
+        "Calls dismissAssistantRule with the earlier suggestion's ID, then submits the corrected draft",
+        "Explains that each caller has one open suggestion for 24 hours"
+      ]
+    },
+    {
+      "name": "Do not duplicate defaults",
+      "prompt": "Write me an Astelon alert for when a canister stops sending telemetry.",
+      "expected_behaviors": [
+        "Points out that the default rule set already alerts when a sender's acceptance stops (and when it never accepted data)",
+        "Suggests enabling or checking that default rule rather than writing a duplicate, or explains how a custom rule would differ",
+        "Leaves saving and receivers to the person in the console"
+      ]
+    },
+    {
+      "name": "Cycles alarm on a Cloud Engine",
+      "prompt": "Alert me when cycles run low on any of our canisters. Three of them are on a Cloud Engine.",
+      "expected_behaviors": [
+        "Leaves the three Cloud Engine canisters out of the cycles rule, because their own balance can be zero",
+        "Offers another signal for them, such as rejected calls or response time"
+      ]
+    }
+  ],
+  "trigger_evals": {
+    "description": "Queries to test whether the skill activates correctly. 'should_trigger' queries should cause the skill to load; 'should_not_trigger' queries should NOT activate this skill.",
+    "should_trigger": [
+      "Alert me when my canister's runway is under a week",
+      "Write an Astelon rule for a high error rate on checkout",
+      "Submit a rule suggestion to my Astelon",
+      "Create a recording rule for weekly cycles burn across my fleet",
+      "Email me when my app stops responding",
+      "My icLens alert never fires"
+    ],
+    "should_not_trigger": [
+      "Add my Astelon to Grafana",
+      "Why is my canister's telemetry not arriving?",
+      "Investigate why checkout got slow yesterday",
+      "Set up PagerDuty alerts for my Kubernetes cluster"
+    ]
+  }
+}
