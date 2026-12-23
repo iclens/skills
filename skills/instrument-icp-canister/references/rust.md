@@ -25,13 +25,15 @@ decoder are not covered either.
 
 ## Reply rules
 
-The method must return an enum with its own name, declared in the entry file.
-A variant holds nothing or one value. The rule uses the wire name, so
+The method must return `Result<T, E>`, or an enum with its own name, declared in
+the entry file. For a `Result` the variants are `Ok` and `Err`. A variant holds
+nothing or one value. The rule uses the wire name, so
 `#[serde(rename = "declined")] Declined(String)` is `"variant": "declined"`.
 
-`reply rule result enum must be defined in the same file` means the method
-returns `Result<T, E>` or an enum from another file. Do not change a public
-type for this. Use a hook where the result is known instead.
+`require an enum defined in the same file, or Result<T, E>` means the reply is
+another type, such as an enum from another file or a `Result` with one type
+parameter from a library. Do not change a public type for this. Use a hook where
+the result is known instead.
 
 ## Hooks
 

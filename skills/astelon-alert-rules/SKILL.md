@@ -92,9 +92,10 @@ review and never activates on its own.
 
 ### 1. Choose the series
 
-Rejected calls are Motoko updates that threw and failed calls to other
-canisters. A Rust canister's own updates never count, and a trap counts for
-neither language. For a Rust canister, use a reply-rule counter instead.
+Rejected calls are Motoko updates that threw, Rust updates that trapped after an
+`await`, and failed calls to other canisters. Other traps never count. A reply
+such as `Err` counts only if its reply rule says `failed`. A Rust canister built
+before CLI 0.2.0 counts none of its own updates, so rebuild it first.
 
 | Goal | Expression | Comparator · threshold |
 | --- | --- | --- |

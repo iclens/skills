@@ -22,6 +22,16 @@
       ]
     },
     {
+      "name": "Which Err replies are failures",
+      "prompt": "My Rust canister has `login -> Result<Session, AuthError>` (wrong password, unknown user) and `settle -> Result<(), SettleError>`, which fails when the ledger call does not go through. I want the Rejected requests alert to catch real problems. Show the iclens.yaml change and say why.",
+      "expected_behaviors": [
+        "Adds a reply rule with `variant: Err` and `failed: true` for `settle`",
+        "Does not set `failed` for `login`, because a refused login is everyday use, and offers a counter or an event for it if anything",
+        "Leaves the choice to the user",
+        "Does not suggest recording the error's text"
+      ]
+    },
+    {
       "name": "Business refusal without code",
       "fixture": "declined-payment",
       "prompt": "Customers tell us their payments are declined, but Performance shows no failed calls to `pay`. I want to know how many payments are declined and how much was accepted. Show only the change.",

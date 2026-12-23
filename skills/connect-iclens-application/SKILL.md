@@ -28,8 +28,8 @@ It gives a baseline. The JSON names signals by key:
 | `traces` | Request details | Sampled requests, step by step |
 | `visitors` | Visitors | Page speed, after a visitor opts in |
 
-A trap leaves no record, and a Rust canister's own updates always count as
-replied. Never read "no rejected calls" as "nothing failed".
+Not every failure is recorded: most traps leave nothing, and a reply such as
+`Err` counts as a success. Never read "no rejected calls" as "nothing failed".
 
 The console already chose where each signal is stored and gave the canisters
 access. An Astelon, stores on a Cloud Engine and separate stores all work the
