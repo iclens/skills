@@ -1,6 +1,6 @@
 ---
 name: astelon-grafana-and-prometheus
-description: "Chart icLens Performance data in Grafana or any Prometheus-compatible client, and scrape one instrumented canister's own metrics with Prometheus. Covers the read-only Prometheus query API of an Astelon (<id>.raw.icp0.io/metrics) and of a separate Performance store (no /metrics), the Grafana data source and its bearer credential, why the normal address returns 503, which /api/v1 routes exist, the label names the Astelon stores (canister_id, source, rpc_method, rpc_outcome), the supported PromQL subset and its limits, and a canister's certified /metrics route or signed loopback exporter. Use when a user wants Grafana dashboards, a Prometheus data source, PromQL against their Astelon or store, or Prometheus scraping of a canister. Do NOT use for alert rules inside the Astelon (use astelon-alert-rules), for questions an assistant answers over ICP MCP (use investigate-with-astelon), or to instrument a canister (use instrument-icp-canister)."
+description: "Chart icLens Performance data in Grafana or any Prometheus-compatible client, and scrape one instrumented canister's own metrics with Prometheus. Covers the read-only Prometheus query API of an Astelon (<id>.raw.icp0.io/metrics) and of a separate Performance store (no /metrics), the Grafana data source and its bearer credential, why the normal address returns 503, which /api/v1 routes exist, the label names the Astelon stores (canister_id, source, rpc_method, error_type), the supported PromQL subset and its limits, and a canister's certified /metrics route or signed loopback exporter. Use when a user wants Grafana dashboards, a Prometheus data source, PromQL against their Astelon or store, or Prometheus scraping of a canister. Do NOT use for alert rules inside the Astelon (use astelon-alert-rules), for questions an assistant answers over ICP MCP (use investigate-with-astelon), or to instrument a canister (use instrument-icp-canister)."
 license: Apache-2.0
 compatibility: "icLens Astelon with Metrics enabled, or a separate Performance store; Grafana with the built-in Prometheus data source; @iclens/cli >= 0.2.0 for canister scraping"
 metadata:
@@ -62,7 +62,8 @@ Prometheus can scrape that registry directly, without the Astelon.
    `error_type` only on a rejected call. `iclens_rpc_requests_total`,
    `iclens_rpc_duration_seconds`, `rpc_kind` and `rpc_outcome` still arrive
    beside them, but are due to go from CLI releases in June 2027. Such a query
-   then returns an empty result, not an error. A canister built before 0.2.0 has only the old names: rebuild it.
+   then returns an empty result, not an error. A canister built before 0.2.0 has
+   only the old names: rebuild it.
 
 5. **Assuming full Prometheus.** The Astelon runs a bounded PromQL subset (see
    PromQL below). Composite durations such as `1h30m` are rejected. Long
@@ -157,7 +158,7 @@ Discover before you write queries: `/api/v1/labels`, then
 | `iclens_canister_memory_bytes`, `iclens_canister_memory_stable_bytes`, `iclens_canister_memory_wasm_bytes` | bytes | the same |
 | `iclens_canister_status_code` | 0 running, 1 stopping, 2 stopped | the same |
 | `iclens_canister_query_calls_total` | count | the same |
-| `iclens_canister_consumed_cycles_total` and the `iclens_canister_consumed_*_cycles_total` | cycles | SDK, when `cycle_consumption` is on |
+| `iclens_canister_consumed_cycles_total` for the total, and `iclens_canister_consumed_*_cycles_total` for each kind | cycles | SDK, when `cycle_consumption` is on |
 | `rpc_server_call_duration_seconds_count{rpc_method, error_type}` | calls received; `error_type` is there only if the call was rejected | SDK |
 | `rpc_server_call_duration_seconds_bucket`, `_sum` | seconds | SDK |
 | `rpc_client_call_duration_seconds_bucket`, `_count`, `_sum` | the same for calls it makes | SDK |
