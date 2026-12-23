@@ -199,7 +199,7 @@ These codes are in `reasons`. The two about a site can also be in `notes`.
 | `setup_code_invalid` | Ask the user to copy the whole code again. |
 | `unmatched_canister` | Check you are at the project root and in the right deployment, and try `--environment NAME`. The deployed name must match a Cargo or Mops canister, or the site's folder. Never invent a mapping or leave a canister out. |
 | `ambiguous_match` | Show the candidates from `message` and let the user settle which is right. Do not pick one. |
-| `existing_instrumentation` | The canister or site already contains icLens code. In `notes`, only the site is left out. Leave the code in place and work on it with `instrument-icp-canister` or `instrument-icp-frontend`. |
+| `existing_instrumentation` | The canister or site already contains icLens code. In `notes`, only the site is left out: say that the canisters are still built and that `verify` will not check Visitors. Leave the code in place and work on it with `instrument-icp-canister` or `instrument-icp-frontend`. |
 | `routing_conflict` | `iclens.yaml` sends somewhere else. Show both and let the user decide. Do not edit or delete it. |
 | `unsupported_vite` | Report what `message` says the site needs. In `notes`, only the site is left out. Do not change the Vite version or configuration to get past it. |
 | `tool_missing` | Name the tool and version from `message`. Ask before installing it. |
