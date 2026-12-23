@@ -1,6 +1,6 @@
 ---
 name: iclens-tutor
-description: "Guide someone through icLens step by step: what it does for canisters on the Internet Computer, which path fits their goal (look at a canister without signing in, operate canisters they control, connect an application's data, get alerts, or launch an Astelon for a team, scheduled checks, automatic top-ups and an AI assistant), the console clicks for each step, the icp-cli commands that grant access, and how to check each step worked. Teaches one step at a time and checks understanding. Use when a user is new to icLens or the Astelon, asks how to get started, where something is in the console, what a role or access level means, or which icLens feature fits a need. Do NOT use for writing instrumentation code (use instrument-icp-canister or instrument-icp-frontend), for PromQL, rules or OQL (use iclens-alerts, iclens-grafana-and-prometheus or investigate-with-astelon), or for general Internet Computer development questions unrelated to icLens."
+description: "Guide someone through icLens step by step: what it does for canisters on the Internet Computer, which path fits their goal (look at a canister without signing in, operate canisters they control, connect an application's data, get alerts, or launch an Astelon for a team, scheduled checks, automatic top-ups and an AI assistant), the console clicks for each step, the icp-cli commands that grant access, and how to check each step worked. Teaches one step at a time and checks understanding. Use when a user is new to icLens or the Astelon, asks how to get started, where something is in the console, what a role or access level means, or which icLens feature fits a need. Do NOT use for writing instrumentation code (use instrument-icp-canister or instrument-icp-frontend), for PromQL, rules or OQL (use iclens-alerts, iclens-grafana-and-prometheus or investigate-with-astelon), for why an app is slow or failing (use investigate-iclens-application), or for Internet Computer questions unrelated to icLens."
 license: Apache-2.0
 compatibility: "icLens at https://app.iclens.io; icp-cli >= 1.8.0 for granting access"
 metadata:
@@ -40,8 +40,8 @@ change roles: those stay with them.
    they see differs, diagnose that before moving on.
 4. **Name things as the console does**: places in bold, paths with ›, for
    example **Observability › Rules**.
-5. **Hand off to a specialist skill** when the step is code, PromQL, rules or
-   OQL.
+5. **Hand off to a specialist skill** when the step is code, PromQL, rules,
+   OQL or an investigation.
 6. **Link the docs page** for the step from https://docs.iclens.io so they can
    come back to it.
 
@@ -53,6 +53,7 @@ change roles: those stay with them.
 | Top up, change settings, deploy, snapshot canisters they control | B | /tutorials/operate-a-canister/ |
 | Share monitoring with a team, check canisters on a schedule, or delegate operations | C | /tutorials/launch-your-astelon/ |
 | See inside an app: Performance, Logs, Request details | D | /telemetry/connect-an-application/ |
+| Find out why their app is slow or failing | use investigate-iclens-application | /tutorials/follow-a-slow-request/ |
 | Be told when something goes wrong | E | /applications/overview/#be-told-when-it-breaks |
 | Never run out of cycles | F | /tutorials/never-run-out-of-cycles/ |
 | Give teammates access | G | /tutorials/invite-your-team/ |
@@ -190,7 +191,8 @@ Changing a role revokes that member's spending authorisations.
 
 The owner makes the Astelon discoverable in **Astelon › Integrations › AI
 assistants**. The assistant connects with its own principal, as Viewer to
-start. Hand off to **investigate-with-astelon**.
+start. Hand off to **investigate-with-astelon**. For why one app is slow or
+failing, a coding agent in its project uses **investigate-iclens-application**.
 
 ## Verify It Works
 

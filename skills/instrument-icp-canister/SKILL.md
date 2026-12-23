@@ -247,6 +247,8 @@ This project is instrumented with icLens. Canisters are built with
 
 - Use the `instrument-icp-canister` skill for canisters and
   `instrument-icp-frontend` for the site.
+- To find out why it is slow or failing, use the
+  `investigate-iclens-application` skill.
 - Run `npm exec -- iclens check` after changing canister methods, build steps
   or `iclens.yaml`. After changing `iclens.catalog.json`, run the catalog check
   that the site's skill describes.

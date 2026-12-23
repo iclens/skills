@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "destinations": {
+    "metrics": "hms3b-jqaaa-aaad7-qaaeq-cai",
+    "logs": "hfrq5-7yaaa-aaad7-qaafa-cai",
+    "traces": "g2zdk-4aaaa-aaad7-qaabq-cai"
+  },
+  "signals": [
+    "logs",
+    "metrics",
+    "traces"
+  ],
+  "flush_seconds": 15,
+  "min_severity": 9,
+  "sample_rate_ppm": 20000,
+  "canisters": [
+    {
+      "name": "shop",
+      "language": "motoko",
+      "project": ".",
+      "entry": "shop.mo",
+      "package": "shop",
+      "logs_namespace": "shop",
+      "traces_scope": 0,
+      "outgoing": [
+        "stock.reserve"
+      ]
+    }
+  ]
+}

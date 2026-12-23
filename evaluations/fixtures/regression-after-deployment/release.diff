@@ -1,0 +1,17 @@
+--- a/shop.mo
++++ b/shop.mo
+@@ -6,8 +6,12 @@
+   let stock : Stock = actor ("g5yf6-ryaaa-aaad7-qaaba-cai");
+ 
+   public shared func checkout(items : Nat, total_cents : Nat64) : async CheckoutReply {
+-    let held = await stock.reserve(items);
+-    if (not held) return #out_of_stock;
++    var left = items;
++    while (left > 0) {
++      let held = await stock.reserve(1);
++      if (not held) return #out_of_stock;
++      left -= 1;
++    };
+     if (total_cents > 50_000) return #declined("Over the limit");
+     #accepted({ total_cents })
+   };

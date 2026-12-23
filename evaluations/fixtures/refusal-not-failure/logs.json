@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "cli": "0.2.0",
+  "ok": true,
+  "signal": "logs",
+  "manifest": ".iclens/connect-1/manifest.json",
+  "network": "mainnet",
+  "window": {
+    "since": "2026-03-10T14:00:00.000Z",
+    "until": "2026-03-10T14:00:13.473Z"
+  },
+  "limits": {
+    "rows": 50,
+    "bytes": 262144,
+    "window_seconds": 604800
+  },
+  "truncated": false,
+  "sources": [
+    {
+      "destination": "hfrq5-7yaaa-aaad7-qaafa-cai",
+      "canister": "shop",
+      "state": "answered"
+    }
+  ],
+  "rows": [
+    {
+      "time": "2026-03-10T14:00:03.270Z",
+      "canister": "shop",
+      "canister_id": "gu3oc-hqaaa-aaad7-qaaaq-cai",
+      "severity_number": 13,
+      "severity_text": "WARN",
+      "event_name": "checkout.declined",
+      "body": null,
+      "attributes": {
+        "rpc.system.name": "icp",
+        "rpc.method": "checkout"
+      },
+      "trace_id": "a0633ca6c3271ff25645595241000001",
+      "span_id": "a0633ca6c3271ff2"
+    },
+    {
+      "time": "2026-03-10T14:00:02.749Z",
+      "canister": "shop",
+      "canister_id": "gu3oc-hqaaa-aaad7-qaaaq-cai",
+      "severity_number": 13,
+      "severity_text": "WARN",
+      "event_name": "checkout.declined",
+      "body": null,
+      "attributes": {
+        "rpc.system.name": "icp",
+        "rpc.method": "checkout"
+      },
+      "trace_id": "187a4133d78996755645595241000001",
+      "span_id": "187a4133d7899675"
+    }
+  ]
+}

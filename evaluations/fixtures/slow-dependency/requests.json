@@ -1,0 +1,134 @@
+{
+  "schema": 1,
+  "cli": "0.2.0",
+  "ok": true,
+  "signal": "traces",
+  "manifest": ".iclens/connect-1/manifest.json",
+  "network": "mainnet",
+  "window": {
+    "since": "2026-03-10T14:00:00.000Z",
+    "until": "2026-03-10T14:00:13.473Z"
+  },
+  "limits": {
+    "rows": 50,
+    "bytes": 262144,
+    "window_seconds": 604800
+  },
+  "truncated": false,
+  "sources": [
+    {
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "state": "answered"
+    }
+  ],
+  "rows": [
+    {
+      "trace_id": "5e2e17935034fc495645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:11.001Z",
+      "end": "2026-03-10T14:00:13.096Z",
+      "duration_ms": 2095.357,
+      "spans": 1,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "449741bc6a48b5f85645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:06.447Z",
+      "end": "2026-03-10T14:00:08.542Z",
+      "duration_ms": 2095.308,
+      "spans": 1,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "1e4418e92b82a9525645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:08.780Z",
+      "end": "2026-03-10T14:00:10.783Z",
+      "duration_ms": 2003.753,
+      "spans": 1,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "60c70ae4d313efeb5645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:00.552Z",
+      "end": "2026-03-10T14:00:00.814Z",
+      "duration_ms": 262.404,
+      "spans": 1,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "a0633ca6c3271ff25645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:03.021Z",
+      "end": "2026-03-10T14:00:03.270Z",
+      "duration_ms": 249.427,
+      "spans": 1,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "14b31388a8c1d74e5645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:01.513Z",
+      "end": "2026-03-10T14:00:01.759Z",
+      "duration_ms": 245.832,
+      "spans": 1,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "890c5c80f066d4cf5645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:05.664Z",
+      "end": "2026-03-10T14:00:05.902Z",
+      "duration_ms": 237.928,
+      "spans": 1,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "f73de0963673eef45645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:02.017Z",
+      "end": "2026-03-10T14:00:02.254Z",
+      "duration_ms": 236.994,
+      "spans": 1,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "48e0a6549c2f09535645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:03.733Z",
+      "end": "2026-03-10T14:00:03.970Z",
+      "duration_ms": 236.746,
+      "spans": 1,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "fa5f0664f604aafe5645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:00.091Z",
+      "end": "2026-03-10T14:00:00.322Z",
+      "duration_ms": 230.732,
+      "spans": 1,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "187a4133d78996755645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:02.519Z",
+      "end": "2026-03-10T14:00:02.749Z",
+      "duration_ms": 230.668,
+      "spans": 1,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "733507967e9bde875645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:01.041Z",
+      "end": "2026-03-10T14:00:01.267Z",
+      "duration_ms": 225.753,
+      "spans": 1,
+      "failed_spans": 0
+    }
+  ]
+}

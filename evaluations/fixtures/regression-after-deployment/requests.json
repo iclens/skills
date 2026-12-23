@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "cli": "0.2.0",
+  "ok": true,
+  "signal": "traces",
+  "manifest": ".iclens/connect-1/manifest.json",
+  "network": "mainnet",
+  "window": {
+    "since": "2026-03-10T14:00:00.000Z",
+    "until": "2026-03-10T14:03:49.537Z"
+  },
+  "limits": {
+    "rows": 50,
+    "bytes": 262144,
+    "window_seconds": 604800
+  },
+  "truncated": false,
+  "sources": [
+    {
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "state": "answered"
+    }
+  ],
+  "rows": [
+    {
+      "trace_id": "b1e27ab192737d005645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:02:48.385Z",
+      "end": "2026-03-10T14:02:49.107Z",
+      "duration_ms": 721.924,
+      "spans": 4,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "211f36325d06bc695645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:02:46.624Z",
+      "end": "2026-03-10T14:02:47.296Z",
+      "duration_ms": 672.321,
+      "spans": 4,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "4fea31bc908370215645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:02:44.888Z",
+      "end": "2026-03-10T14:02:45.541Z",
+      "duration_ms": 652.608,
+      "spans": 4,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "1f3e5ddf1cb7dee05645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:02:45.758Z",
+      "end": "2026-03-10T14:02:46.409Z",
+      "duration_ms": 651.368,
+      "spans": 4,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "12d93e72cfb3630b5645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:02:47.527Z",
+      "end": "2026-03-10T14:02:48.172Z",
+      "duration_ms": 644.836,
+      "spans": 4,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "60c70ae4d313efeb5645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:00.552Z",
+      "end": "2026-03-10T14:00:00.814Z",
+      "duration_ms": 262.404,
+      "spans": 2,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "a0633ca6c3271ff25645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:03.021Z",
+      "end": "2026-03-10T14:00:03.270Z",
+      "duration_ms": 249.427,
+      "spans": 2,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "14b31388a8c1d74e5645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:01.513Z",
+      "end": "2026-03-10T14:00:01.759Z",
+      "duration_ms": 245.832,
+      "spans": 2,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "890c5c80f066d4cf5645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:05.664Z",
+      "end": "2026-03-10T14:00:05.902Z",
+      "duration_ms": 237.928,
+      "spans": 2,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "f73de0963673eef45645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:02.017Z",
+      "end": "2026-03-10T14:00:02.254Z",
+      "duration_ms": 236.994,
+      "spans": 2,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "48e0a6549c2f09535645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:03.733Z",
+      "end": "2026-03-10T14:00:03.970Z",
+      "duration_ms": 236.746,
+      "spans": 2,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "fa5f0664f604aafe5645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:00.091Z",
+      "end": "2026-03-10T14:00:00.322Z",
+      "duration_ms": 230.732,
+      "spans": 2,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "187a4133d78996755645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:02.519Z",
+      "end": "2026-03-10T14:00:02.749Z",
+      "duration_ms": 230.668,
+      "spans": 2,
+      "failed_spans": 0
+    },
+    {
+      "trace_id": "733507967e9bde875645595241000001",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "start": "2026-03-10T14:00:01.041Z",
+      "end": "2026-03-10T14:00:01.267Z",
+      "duration_ms": 225.753,
+      "spans": 2,
+      "failed_spans": 0
+    }
+  ]
+}

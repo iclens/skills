@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "cli": "0.2.0",
+  "ok": true,
+  "signal": "metrics",
+  "manifest": ".iclens/connect-1/manifest.json",
+  "network": "mainnet",
+  "window": {
+    "since": "2026-03-10T13:59:19.792Z",
+    "until": "2026-03-10T14:03:49.537Z",
+    "step_seconds": 15
+  },
+  "limits": {
+    "rows": 50,
+    "bytes": 262144,
+    "window_seconds": 604800
+  },
+  "truncated": false,
+  "sources": [
+    {
+      "destination": "hms3b-jqaaa-aaad7-qaaeq-cai",
+      "state": "answered"
+    }
+  ],
+  "rows": [
+    {
+      "destination": "hms3b-jqaaa-aaad7-qaaeq-cai",
+      "labels": {
+        "__name__": "checkouts_declined_total",
+        "metra_protected_ic_canister_id": "gu3oc-hqaaa-aaad7-qaaaq-cai",
+        "resource_service_name": "shop"
+      },
+      "samples": {
+        "2026-03-10T14:00:04.537Z": 2,
+        "2026-03-10T14:00:19.537Z": 2,
+        "2026-03-10T14:00:34.537Z": 2,
+        "2026-03-10T14:00:49.537Z": 2,
+        "2026-03-10T14:01:04.537Z": 2,
+        "2026-03-10T14:01:19.537Z": 2,
+        "2026-03-10T14:01:34.537Z": 2,
+        "2026-03-10T14:01:49.537Z": 2,
+        "2026-03-10T14:02:04.537Z": 2,
+        "2026-03-10T14:02:19.537Z": 2,
+        "2026-03-10T14:02:34.537Z": 2,
+        "2026-03-10T14:02:49.537Z": 2,
+        "2026-03-10T14:03:04.537Z": 2,
+        "2026-03-10T14:03:19.537Z": 2,
+        "2026-03-10T14:03:34.537Z": 2,
+        "2026-03-10T14:03:49.537Z": 2
+      }
+    }
+  ]
+}
