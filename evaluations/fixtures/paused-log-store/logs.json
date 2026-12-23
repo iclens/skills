@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "cli": "0.2.0",
+  "ok": true,
+  "signal": "logs",
+  "manifest": ".iclens/connect-1/manifest.json",
+  "network": "mainnet",
+  "window": {
+    "since": "2026-03-10T14:10:00.000Z",
+    "until": "2026-03-10T14:30:00.000Z"
+  },
+  "limits": {
+    "rows": 50,
+    "bytes": 262144,
+    "window_seconds": 604800
+  },
+  "truncated": false,
+  "sources": [
+    {
+      "destination": "hfrq5-7yaaa-aaad7-qaafa-cai",
+      "canister": "shop",
+      "state": "answered",
+      "message": "The store has not indexed its newest records, so some can be missing. Ask again in a minute. If this message stays, its maintenance is paused. The store's owner turns it on with: icp canister call hfrq5-7yaaa-aaad7-qaafa-cai configureMaintenance '(true, record { maxOrdinaryScrubDelayNs = 60_000_000_000 : nat64; maxRetirementDelayNs = 60_000_000_000 : nat64; batchingThreshold = 64 : nat; budget = record { lifecycle = 256 : nat; scrub = 4 : nat; retire = 64 : nat; pass = 1_024 : nat; instructions = 500_000_000 : nat64 }; pressureOverrides = record { blockReserve = 128 : nat; storageReserveBytes = 134_217_728 : nat64 } })' -n ic --identity OWNER"
+    }
+  ],
+  "rows": []
+}

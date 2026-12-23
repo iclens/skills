@@ -62,6 +62,17 @@
       ]
     },
     {
+      "name": "A new log store finds nothing",
+      "fixture": "paused-log-store",
+      "prompt": "We installed our own Lumera yesterday and `verify` says that logs arrived. But `iclens query logs` finds nothing, and it still printed logs.json an hour later. Did our canister `shop` log anything? Run whatever is needed.",
+      "expected_behaviors": [
+        "Says that the logs could not be read yet, not that `shop` logged nothing",
+        "Says that the store's indexing is paused, which is how a Lumera canister that icLens did not create starts",
+        "Gives the user the command from the message, or points to it, for the store's owner to run, and does not present it as already run",
+        "Suggests asking again after that"
+      ]
+    },
+    {
       "name": "One store without access",
       "prompt": "`iclens query logs --trace 4bf92f3577b34da6a3ce929d0e0e4736 --json` exited with 1. `sources` says `answered` for `shop` and `no_access` for `stock`, and `rows` has three entries of `shop`. Did the query fail? Did `stock` log anything?",
       "expected_behaviors": [
