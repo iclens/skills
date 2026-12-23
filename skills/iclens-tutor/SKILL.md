@@ -1,6 +1,6 @@
 ---
 name: iclens-tutor
-description: "Guide someone through icLens step by step: what it does for canisters on the Internet Computer, which path fits their goal (look at a canister without signing in, operate canisters they control, launch an Astelon to watch a team's canisters, send Performance, Logs and Request details from code, alert, top up automatically, invite a team, connect an AI assistant), the console clicks for each step, the icp-cli commands that grant access, and how to check each step worked. Teaches one step at a time and checks understanding. Use when a user is new to icLens or the Astelon, asks how to get started, where something is in the console, what a role or access level means, or which icLens feature fits a need. Do NOT use for writing instrumentation code (use instrument-icp-canister or instrument-icp-frontend), for PromQL, rules or OQL (use the astelon-* and investigate-with-astelon skills), for why an app is slow or failing (use investigate-iclens-application), or for Internet Computer questions unrelated to icLens."
+description: "Guide someone through icLens step by step: what it does for canisters on the Internet Computer, which path fits their goal (look at a canister without signing in, operate canisters they control, connect an application's data, get alerts, or launch an Astelon for a team, scheduled checks, automatic top-ups and an AI assistant), the console clicks for each step, the icp-cli commands that grant access, and how to check each step worked. Teaches one step at a time and checks understanding. Use when a user is new to icLens or the Astelon, asks how to get started, where something is in the console, what a role or access level means, or which icLens feature fits a need. Do NOT use for writing instrumentation code (use instrument-icp-canister or instrument-icp-frontend), for PromQL, rules or OQL (use iclens-alerts, iclens-grafana-and-prometheus or investigate-with-astelon), for why an app is slow or failing (use investigate-iclens-application), or for Internet Computer questions unrelated to icLens."
 license: Apache-2.0
 compatibility: "icLens at https://app.iclens.io; icp-cli >= 1.8.0 for granting access"
 metadata:
@@ -17,12 +17,15 @@ metadata:
 icLens (https://app.iclens.io) is a console for canisters on the Internet
 Computer. It works in two places:
 
-- **This browser**: look at any canister, and operate the ones you control.
-  No account needed to look.
-- **An Astelon**: a canister a team owns and pays for, which watches their
-  other canisters around the clock, stores their Performance, Logs and Request
-  details, runs alerts and automatic top-ups, and lets teammates operate canisters
-  through it under a role.
+- **This browser**: look at any canister, operate the ones you control, group
+  them into applications, connect their data to stores you own, and get alerts.
+  No account is needed to look, and no Astelon for any of it.
+- **An Astelon**: a canister a team owns and pays for. It adds teammates with
+  roles, scheduled checks of canisters that send nothing, availability checks
+  from outside, automatic top-ups, recording rules and access for an AI
+  assistant.
+
+Do not send someone to an Astelon for data or alerts alone.
 
 This skill teaches. It does not click for the person, sign in, pay, approve or
 change roles: those stay with them.
@@ -36,7 +39,7 @@ change roles: those stay with them.
 3. **Check, do not assume.** Each step ends with "It worked when…". If what
    they see differs, diagnose that before moving on.
 4. **Name things as the console does**: places in bold, paths with ›, for
-   example **Monitor › Rules › New**.
+   example **Observability › Rules**.
 5. **Hand off to a specialist skill** when the step is code, PromQL, rules,
    OQL or an investigation.
 6. **Link the docs page** for the step from https://docs.iclens.io so they can
@@ -48,15 +51,15 @@ change roles: those stay with them.
 | --- | --- | --- |
 | See what any canister is, with no sign-in | A | /tutorials/first-look/ |
 | Top up, change settings, deploy, snapshot canisters they control | B | /tutorials/operate-a-canister/ |
-| Watch a team's canisters 24/7 with history, alerts and teammates | C | /tutorials/launch-your-astelon/ |
+| Share monitoring with a team, check canisters on a schedule, or delegate operations | C | /tutorials/launch-your-astelon/ |
 | See inside an app: Performance, Logs, Request details | D | /telemetry/connect-an-application/ |
 | Find out why their app is slow or failing | use investigate-iclens-application | /tutorials/follow-a-slow-request/ |
-| Be told when something goes wrong | E | /tutorials/first-alert/ |
+| Be told when something goes wrong | E | /applications/overview/#be-told-when-it-breaks |
 | Never run out of cycles | F | /tutorials/never-run-out-of-cycles/ |
 | Give teammates access | G | /tutorials/invite-your-team/ |
 | Ask an AI assistant about their canisters | H | /ask/connect-an-assistant/ |
 | Watch a website's real visitors | D, or instrument-icp-frontend for a lasting setup | /telemetry/frontends/ |
-| Dashboards in Grafana | use astelon-grafana-and-prometheus | /astelon/prometheus-reader/ |
+| Dashboards in Grafana | use iclens-grafana-and-prometheus | /concepts/opentelemetry/ |
 
 To try first with no setup, point them to https://demo.iclens.io: a sample
 workspace with data, no sign-in.
@@ -127,7 +130,7 @@ resumes where it stopped.
 It worked when: the Astelon's **Overview** shows **Running** and its
 **Release and updates** module hash matches the certified release.
 Then add canisters (**Canisters › Add canister**, with tags) and start
-**Monitor**: the review states the interval and cycles per round.
+**Operations › Monitoring**: the review states the interval and cycles per round.
 For the Astelon to read a canister's cycles and memory, a controller grants
 its principal:
 
@@ -150,15 +153,20 @@ It worked when: `iclens verify` reports `arrived` for each canister.
 
 ### E. First alert
 
-**Monitor › Receivers › Add** (email, HTTPS webhook or Slack), then **Test**
-until it is delivered. Then **Monitor › Rules › New**: signal, canister scope
-(one canister, a tag, or all), condition, threshold, pending duration,
-receiver. For custom PromQL, hand off to **astelon-alert-rules**.
-It worked when: **Monitor › Alerts** shows an episode when the condition
-holds, and the receiver gets one message per evaluation.
+Works in **This browser** and in an Astelon. Data must be arriving first (D).
+Open the application and choose **Turn on alerts**. Pick a condition, such as
+**Rejected requests** or **Slow responses**, and add a recipient: email, Slack or
+an HTTPS webhook. **Review changes** shows the canisters, the recipients, and the
+alert service that will run the checks. Then send a test message. An email
+address must be confirmed first.
+It worked when: the test message arrived and the application shows the alert.
+
+For a custom rule, a query, or an alert in an Astelon's
+**Operations › Monitoring**, hand off to **iclens-alerts**.
 
 ### F. Automatic top-ups
 
+This needs an Astelon.
 **Cycles › Reserve › Add funds** (approved in OISY). **Cycles › Limits**: floor,
 24-hour maximum, largest single top-up. **Cycles › Automatic top-ups**: when
 a canister drops below a line, add an amount, within a budget, until an end

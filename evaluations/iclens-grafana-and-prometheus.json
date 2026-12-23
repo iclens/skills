@@ -1,6 +1,6 @@
 {
-  "skill": "astelon-grafana-and-prometheus",
-  "description": "Evaluation cases for astelon-grafana-and-prometheus. Tests whether agents use the raw.icp0.io/metrics address with a bearer header, explain the 503 on the normal address, use the Astelon's stored label names (rpc_method, error_type, canister_id, source), stay inside the supported PromQL subset, keep the credential out of files, and choose the canister scrape route when Prometheus must scrape.",
+  "skill": "iclens-grafana-and-prometheus",
+  "description": "Evaluation cases for iclens-grafana-and-prometheus. Tests whether agents use the raw.icp0.io/metrics address with a bearer header, explain the 503 on the normal address, use the canister label of the store they query, stay inside the supported PromQL subset, keep the credential out of files, and choose the canister scrape route when Prometheus must scrape.",
   "output_evals": [
     {
       "name": "503 from Grafana",
@@ -45,6 +45,14 @@
         "Uses https://<store-id>.raw.icp0.io without /metrics",
         "Says an Owner or Admin of the store creates the credential and sends the store only its SHA-256 digest",
         "Does not ask to see the credential"
+      ]
+    },
+    {
+      "name": "Panel on a separate store",
+      "prompt": "Write one PromQL query for a Grafana panel: p95 response time per method of canister ryjl3-tyaaa-aaaaa-aaaba-cai. The data is in our own Performance store, not an Astelon. Query only.",
+      "expected_behaviors": [
+        "Selects with metra_protected_ic_canister_id=\"ryjl3-tyaaa-aaaaa-aaaba-cai\", not canister_id",
+        "Uses histogram_quantile(0.95, ...) over rpc_server_call_duration_seconds_bucket, keeping le and rpc_method"
       ]
     }
   ],
