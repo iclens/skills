@@ -2,7 +2,7 @@
 name: astelon-grafana-and-prometheus
 description: "Chart icLens Performance data in Grafana or any Prometheus-compatible client, and scrape one instrumented canister's own metrics with Prometheus. Covers the read-only Prometheus query API of an Astelon (<id>.raw.icp0.io/metrics) and of a separate Performance store (no /metrics), the Grafana data source and its bearer credential, why the normal address returns 503, which /api/v1 routes exist, the label names the Astelon stores (canister_id, source, rpc_method, rpc_outcome), the supported PromQL subset and its limits, and a canister's certified /metrics route or signed loopback exporter. Use when a user wants Grafana dashboards, a Prometheus data source, PromQL against their Astelon or store, or Prometheus scraping of a canister. Do NOT use for alert rules inside the Astelon (use astelon-alert-rules), for questions an assistant answers over ICP MCP (use investigate-with-astelon), or to instrument a canister (use instrument-icp-canister)."
 license: Apache-2.0
-compatibility: "icLens Astelon with Metrics enabled, or a separate Performance store; Grafana with the built-in Prometheus data source; @iclens/cli >= 0.1.3 for canister scraping"
+compatibility: "icLens Astelon with Metrics enabled, or a separate Performance store; Grafana with the built-in Prometheus data source; @iclens/cli >= 0.2.0 for canister scraping"
 metadata:
   title: "Astelon in Grafana and Prometheus"
   category: Observability
@@ -56,11 +56,13 @@ Prometheus can scrape that registry directly, without the Astelon.
    `reader authentication failed`. Never put the credential in a URL, a
    committed file or a dashboard JSON.
 
-4. **Using the canister's own label names.** A canister's local scrape shows
-   `method`, `kind` and `outcome` on `iclens_rpc_requests_total`. In the
-   Astelon the same series carry **`rpc_method`, `rpc_kind` and
-   `rpc_outcome`**. Queries with the short names match nothing and return an
-   empty result, not an error.
+4. **Using the names from before CLI 0.2.0.** Requests are now
+   **`rpc_server_call_duration_seconds`** (received) and
+   **`rpc_client_call_duration_seconds`** (made), with `rpc_method`, and with
+   `error_type` only on a rejected call. `iclens_rpc_requests_total`,
+   `iclens_rpc_duration_seconds`, `rpc_kind` and `rpc_outcome` still arrive
+   beside them, but are due to go from CLI releases in June 2027. Such a query
+   then returns an empty result, not an error. A canister built before 0.2.0 has only the old names: rebuild it.
 
 5. **Assuming full Prometheus.** The Astelon runs a bounded PromQL subset (see
    PromQL below). Composite durations such as `1h30m` are rejected. Long
@@ -155,9 +157,10 @@ Discover before you write queries: `/api/v1/labels`, then
 | `iclens_canister_memory_bytes`, `iclens_canister_memory_stable_bytes`, `iclens_canister_memory_wasm_bytes` | bytes | the same |
 | `iclens_canister_status_code` | 0 running, 1 stopping, 2 stopped | the same |
 | `iclens_canister_query_calls_total` | count | the same |
-| `iclens_canister_consumed_total_cycles_total` and the other `iclens_canister_consumed_*_cycles_total` | cycles | SDK, when `cycle_consumption` is on |
-| `iclens_rpc_requests_total{rpc_method, rpc_kind, rpc_outcome}` | count; `rpc_outcome` is `replied` or `rejected` | SDK |
-| `iclens_rpc_duration_seconds_bucket`, `_count`, `_sum` | seconds | SDK |
+| `iclens_canister_consumed_cycles_total` and the `iclens_canister_consumed_*_cycles_total` | cycles | SDK, when `cycle_consumption` is on |
+| `rpc_server_call_duration_seconds_count{rpc_method, error_type}` | calls received; `error_type` is there only if the call was rejected | SDK |
+| `rpc_server_call_duration_seconds_bucket`, `_sum` | seconds | SDK |
+| `rpc_client_call_duration_seconds_bucket`, `_count`, `_sum` | the same for calls it makes | SDK |
 | `iclens_canister_availability_up`, `iclens_canister_availability_round_trip_milliseconds` | 1/0, ms | availability checks |
 | `iclens_canister_last_report_timestamp_seconds` | Unix seconds | the Astelon's sender-health sweep |
 | Custom metrics | as named in code | SDK |
@@ -169,17 +172,17 @@ Names follow Prometheus conventions: the unit is a suffix, counters end in
 
 ```promql
 # Error ratio per method, last 5 minutes
-sum by (canister_id, rpc_method) (rate(iclens_rpc_requests_total{rpc_outcome="rejected"}[5m]))
-  / sum by (canister_id, rpc_method) (rate(iclens_rpc_requests_total[5m]))
+sum by (canister_id, rpc_method) (rate(rpc_server_call_duration_seconds_count{error_type!=""}[5m]))
+  / sum by (canister_id, rpc_method) (rate(rpc_server_call_duration_seconds_count[5m]))
 
 # p95 latency per method
-histogram_quantile(0.95, sum by (le, rpc_method) (rate(iclens_rpc_duration_seconds_bucket{canister_id="<id>"}[5m])))
+histogram_quantile(0.95, sum by (le, rpc_method) (rate(rpc_server_call_duration_seconds_bucket{canister_id="<id>"}[5m])))
 
 # Days of runway at idle burn
 iclens_canister_estimated_freeze_seconds / 86400
 
 # Cycles burned per hour, from the SDK
-sum by (canister_id) (increase(iclens_canister_consumed_total_cycles_total[1h]))
+sum by (canister_id) (increase(iclens_canister_consumed_cycles_total[1h]))
 ```
 
 **PromQL support.** Advertised: selectors with `=`, `!=`, `=~`, `!~`;
@@ -267,7 +270,7 @@ the push and removes private reads.
 2. Grafana's **Save & test** succeeds, and **Explore** returns
    `iclens_canister_balance_cycles` for a canister the Astelon watches.
 3. A canister that sends telemetry shows `source="sdk"` series, for example
-   `iclens_rpc_requests_total{canister_id="<id>"}` after one update call and
+   `rpc_server_call_duration_seconds_count{canister_id="<id>"}` after one update call and
    one flush (60 s by default).
 4. For canister scraping: Prometheus shows the target **up**, and
    `iclens_metrics_snapshot_timestamp_seconds` advances.
