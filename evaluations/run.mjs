@@ -1,4 +1,5 @@
 // Runs evaluation cases with an agent, and has a model judge the answers.
+// Claude Opus 5.6 (claude-opus-5-6) does both, whatever your terminal defaults to.
 // This uses your Claude account. Nothing else in this repository starts it.
 // Run: node evaluations/run.mjs SKILL [CASE NAME]
 //
@@ -21,6 +22,7 @@ if (cases.length === 0 || rest.length > 0) {
   process.exit(1);
 }
 
+const model = 'claude-opus-5-6';
 const suite = 'evaluations/generated';
 rmSync(join(root, suite, 'cases'), { recursive: true, force: true });
 for (const { name, prompt, fixture, expected_behaviors } of cases) {
@@ -64,7 +66,7 @@ const results = join(root, suite, 'results');
 rmSync(results, { recursive: true, force: true });
 const { status } = spawnSync(
   'claude',
-  ['plugin', 'eval', root, '--eval-dir', suite, '--scaffold', '--ablation', 'none', '--no-publish', '--keep-temp', '--output-dir', results],
+  ['plugin', 'eval', root, '--eval-dir', suite, '--model', model, '--judge-model', model, '--scaffold', '--ablation', 'none', '--no-publish', '--keep-temp', '--output-dir', results],
   { cwd: root, stdio: 'inherit' },
 );
 const summary = join(results, 'aggregate-result.json');
