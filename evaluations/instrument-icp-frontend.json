@@ -30,6 +30,7 @@
     },
     {
       "name": "Event at the click",
+      "fixture": "shop-site",
       "prompt": "Track `order_placed` in the onClick of the Place order button.",
       "expected_behaviors": [
         "Records the event after the canister's reply confirms the order, not at the click",
@@ -62,6 +63,7 @@
     },
     {
       "name": "Renamed event",
+      "fixture": "shop-site",
       "prompt": "Rename `order_placed` to `order_confirmed` in the catalog and give its code 2 to a new event.",
       "expected_behaviors": [
         "Moves the old name to `retired` so that its code stays reserved, and gives new events new codes",

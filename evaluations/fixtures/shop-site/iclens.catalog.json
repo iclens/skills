@@ -1,0 +1,13 @@
+{
+  "schema": "iclens.rum.catalog.v1",
+  "sampling": 1,
+  "routes": { "other": { "code": 0, "paths": ["*"] }, "cart": { "code": 1, "paths": ["/cart"] } },
+  "events": {
+    "payment_declined": { "code": 1, "purpose": "The shop canister declined a payment." },
+    "order_placed": {
+      "code": 2,
+      "purpose": "The shop canister confirmed an order.",
+      "attributes": { "items": { "minimum": 1, "maximum": 50 } }
+    }
+  }
+}
