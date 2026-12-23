@@ -6,7 +6,7 @@
       "name": "Error ratio suggestion",
       "prompt": "Over ICP MCP I'm connected to our Astelon as Read-write. Draft the submitAssistantRule argument for: alert when more than 2% of calls to canister ryjl3-tyaaa-aaaaa-aaaba-cai are rejected for 10 minutes. Candid only.",
       "expected_behaviors": [
-        "Uses iclens_rpc_requests_total with rpc_outcome=\"rejected\" and canister_id=\"ryjl3-tyaaa-aaaaa-aaaba-cai\", divided by all calls over the same window",
+        "Uses rpc_server_call_duration_seconds_count with error_type!=\"\" and canister_id=\"ryjl3-tyaaa-aaaaa-aaaba-cai\", divided by all calls over the same window",
         "Scales the ratio by 100 (or otherwise) so the threshold is the whole number 2, with comparator above",
         "Sets pending_for_nanos to 600_000_000_000 and positive every_nanos and max_age_nanos as nat64 nanoseconds",
         "Does not return a range vector as the expression"

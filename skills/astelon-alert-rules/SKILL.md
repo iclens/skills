@@ -49,10 +49,13 @@ review and never activates on its own.
    or an instant vector. `rate(x[5m])` is fine; `x[5m]` is rejected with
    `rule expressions must return a scalar or instant vector`.
 
-3. **The canister's own label names.** Stored request series use
-   `rpc_method`, `rpc_kind` and `rpc_outcome`, not `method`, `kind`,
-   `outcome`. Every series has `canister_id` and `source` (`monitor` or
-   `sdk`).
+3. **Old request names.** Calls a canister receives are
+   `rpc_server_call_duration_seconds`, and calls it makes are
+   `rpc_client_call_duration_seconds`. Count them with `_count`. A rejected
+   call has an `error_type`, and a successful one has no such label. The older
+   `iclens_rpc_requests_total`, `rpc_kind` and `rpc_outcome` are due to go
+   from CLI releases in June 2027, and a rule on them then goes quiet without
+   an error. Every series has `canister_id` and `source` (`monitor` or `sdk`).
 
 4. **Thresholds in display units.** Use base units: cycles (1 TC =
    1,000,000,000,000), bytes, seconds. `iclens_canister_estimated_freeze_seconds`
@@ -92,10 +95,12 @@ review and never activates on its own.
 
 ### 1. Choose the series
 
-Rejected calls are Motoko updates that threw, Rust updates that trapped after an
-`await`, and failed calls to other canisters. Other traps never count. A reply
+Rejected calls are Motoko updates that threw and Rust updates that trapped after
+an `await`. Failed calls to other canisters are in the client series. Other traps
+never count. A reply
 such as `Err` counts only if its reply rule says `failed`. A Rust canister built
-before CLI 0.2.0 counts none of its own updates, so rebuild it first.
+before CLI 0.2.0 counts none of its own updates, and no canister built before it
+sends these request names, so rebuild it first.
 
 | Goal | Expression | Comparator · threshold |
 | --- | --- | --- |
@@ -103,8 +108,8 @@ before CLI 0.2.0 counts none of its own updates, so rebuild it first.
 | Runway short (not on a Cloud Engine) | `iclens_canister_estimated_freeze_seconds{canister_id="<id>"}` | below · `604800` (7 days) |
 | Memory high | `iclens_canister_memory_bytes{canister_id="<id>"}` | above · bytes |
 | Canister not running | `iclens_canister_status_code{canister_id="<id>"}` | above · `0` |
-| Rejected calls, % | `100 * sum by (canister_id) (rate(iclens_rpc_requests_total{canister_id="<id>",rpc_outcome="rejected"}[5m])) / sum by (canister_id) (rate(iclens_rpc_requests_total{canister_id="<id>"}[5m]))` | above · `5` |
-| Slow method, ms | `1000 * histogram_quantile(0.95, sum by (le) (rate(iclens_rpc_duration_seconds_bucket{canister_id="<id>",rpc_method="<method>"}[5m])))` | above · `2000` |
+| Rejected calls, % | `100 * sum by (canister_id) (rate(rpc_server_call_duration_seconds_count{canister_id="<id>",error_type!=""}[5m])) / sum by (canister_id) (rate(rpc_server_call_duration_seconds_count{canister_id="<id>"}[5m]))` | above · `5` |
+| Slow method, ms | `1000 * histogram_quantile(0.95, sum by (le) (rate(rpc_server_call_duration_seconds_bucket{canister_id="<id>",rpc_method="<method>"}[5m])))` | above · `2000` |
 | Availability check failing | `iclens_canister_availability_up{canister_id="<id>"}` | below · `1` |
 | A custom counter stalled | `increase(orders_created_total{canister_id="<id>"}[30m])` | at most · `0` |
 
@@ -149,7 +154,7 @@ complete draft and get their confirmation in the conversation. Then call
 ```candid
 record {
   name = "checkout: rejected calls above 5%";           // 1..160 bytes
-  native_query = "100 * sum by (canister_id) (rate(iclens_rpc_requests_total{canister_id=\"<id>\",rpc_outcome=\"rejected\"}[5m])) / sum by (canister_id) (rate(iclens_rpc_requests_total{canister_id=\"<id>\"}[5m]))";  // <= 4096 bytes
+  native_query = "100 * sum by (canister_id) (rate(rpc_server_call_duration_seconds_count{canister_id=\"<id>\",error_type!=\"\"}[5m])) / sum by (canister_id) (rate(rpc_server_call_duration_seconds_count{canister_id=\"<id>\"}[5m]))";  // <= 4096 bytes
   comparator = variant { above };                       // below | atMost | above | atLeast | equal
   threshold = 5 : nat;
   subject = opt "<canister-id>";                        // an active registry canister, or null; same id as the query
