@@ -82,7 +82,7 @@ review and never activates on its own.
 
 9. **Cycles or runway alarms for a canister on a Cloud Engine.** The engine
    pays, so the canister's own balance can be zero and the alarm always fires.
-   Alert on rejected calls, response time or a business counter. A rule over
+   Alert on response time, a business counter or rejected calls. A rule over
    many canisters must leave these out.
 
 10. **Treating a submitted suggestion as a live rule.** It is review-only. It
@@ -91,6 +91,10 @@ review and never activates on its own.
 ## Implementation
 
 ### 1. Choose the series
+
+Rejected calls are Motoko updates that threw and failed calls to other
+canisters. A Rust canister's own updates never count, and a trap counts for
+neither language. For a Rust canister, use a reply-rule counter instead.
 
 | Goal | Expression | Comparator · threshold |
 | --- | --- | --- |

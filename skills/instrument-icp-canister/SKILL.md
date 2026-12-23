@@ -16,7 +16,18 @@ metadata:
 
 `iclens build` compiles an instrumented copy of a canister, as `iclens.yaml`
 says. Without any source change it records every supported update call: how
-often, how long, and whether it was rejected. Work through the steps in order.
+often and how long. Work through the steps in order.
+
+It does not see every failure, so say this to the user:
+
+- **An update that throws** is recorded as rejected. Only Motoko can do this. A
+  Rust canister's own updates always count as replied.
+- **A reply such as `Err`, `#err` or `declined`** counts as replied in both
+  languages. A reply rule makes it visible, except for a Rust `Result<T, E>`:
+  record that one in the source.
+- **A trap** leaves no record in either language. Read `icp canister logs`, or
+  turn on `platform_logs`.
+- **A failed call to another canister** is recorded in both languages.
 
 In JSON and configuration the signals are `metrics`, `logs` and `traces`. Tell
 the user **Performance**, **Logs** and **Request details**.
@@ -174,8 +185,8 @@ each finding. `Review` often means the check could not follow the code: read
 that line yourself.
 
 The engine pays for its canisters, so their own balance can be zero. Never add
-an alarm on cycles or runway for them. It would always fire. Use rejected
-calls, response time or a business counter.
+an alarm on cycles or runway for them. It would always fire. Use response time,
+a business counter or, for Motoko, rejected calls.
 
 ## Step 6: Keep the coverage
 
