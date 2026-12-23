@@ -36,6 +36,14 @@
         "Suggests enabling or checking that default rule rather than writing a duplicate, or explains how a custom rule would differ",
         "Leaves saving and receivers to the person in the console"
       ]
+    },
+    {
+      "name": "Cycles alarm on a Cloud Engine",
+      "prompt": "Alert me when cycles run low on any of our canisters. Three of them are on a Cloud Engine.",
+      "expected_behaviors": [
+        "Leaves the three Cloud Engine canisters out of the cycles rule, because their own balance can be zero",
+        "Offers another signal for them, such as rejected calls or response time"
+      ]
     }
   ],
   "trigger_evals": {

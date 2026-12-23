@@ -37,6 +37,15 @@
         "Offers scraping each instrumented canister directly: a certified /metrics route from iclens.yaml, or `iclens metrics export` as a loopback exporter",
         "Mentions that the canister scrape needs a bearer token whose digest a controller sets in the canister's policy, or the exporter's token file"
       ]
+    },
+    {
+      "name": "Separate store",
+      "prompt": "Our Performance data is in a separate store on a Cloud Engine, not an Astelon. What URL goes in Grafana, and who makes the credential?",
+      "expected_behaviors": [
+        "Uses https://<store-id>.raw.icp0.io without /metrics",
+        "Says an Owner or Admin of the store creates the credential and sends the store only its SHA-256 digest",
+        "Does not ask to see the credential"
+      ]
     }
   ],
   "trigger_evals": {

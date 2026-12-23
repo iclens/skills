@@ -62,7 +62,7 @@ gives an older version, say so and stop.
 
 Read the JSON from every command below. A failure has `ok: false` and
 `reasons`, each with a `code` and a `message`. Report any `reasons`, even when
-`ok` is true.
+`ok` is true. `notes` has the same shape and says why the site was left out.
 
 ## Step 2: Preview and ask
 
@@ -85,12 +85,17 @@ Explain the result in plain words:
   ID for everything and one per signal are both normal.
 - **Sampling:** the share of requests kept, `sample_rate_ppm` per million.
   With `warmup: true` it keeps every new request at first, then that share.
-- **The site:** if `frontend` is set, the built page gains an unticked opt-in
-  and sends nothing until a visitor ticks it. List the packages in `installs`.
+- **The site:** if `frontend` is set, every built page gains an unticked opt-in
+  and sends nothing until a visitor ticks it. With `errors: allowed` it then
+  counts errors too. With `not_allowed`, or `unknown` when the collector could
+  not be asked, it does not. List the packages in `installs`.
+- **A site left out:** `frontend` is null and `notes` says why. The canisters
+  are still built. There will be no Visitors from this build.
 - **What is written:** `writes`, all inside `output`.
 
-Say that the build runs the project's own build tools and, for a site, its own
-Vite configuration, so they must trust the project. Ask them to compare the
+Say that the build runs the project's own build tools and, for a site, the file
+in `vite_config` with its plugins, so they must trust the project. Only Vite
+runs. If `build_script` does more, name what is skipped. Ask them to compare the
 IDs with the console, then wait for a clear yes.
 
 ## Step 3: Build
@@ -100,7 +105,8 @@ npm exec -- iclens connect CODE --yes --json
 ```
 
 `built` lists each canister's `deployable` file and `coverage`, and
-`built_frontend` is the site folder. `manifest.json` in the `output` folder
+`built_frontend` is the site folder. It is null if the build found a reason to
+leave the site out, so read `notes` again. `manifest.json` in the `output` folder
 records what should report and where. Keep it for step 5. Report any
 `uncovered_updates` in `coverage` that the preview did not show.
 
@@ -183,15 +189,17 @@ If an update ran and the signal is still `never` a few minutes later, use
 
 ## When a command refuses
 
+These codes are in `reasons`. The two about a site can also be in `notes`.
+
 | `code` | Do |
 | --- | --- |
 | `setup_code_newer` | Update the CLI as in step 1 and preview again. If the newest version still refuses, say so and stop. |
 | `setup_code_invalid` | Ask the user to copy the whole code again. |
 | `unmatched_canister` | Check you are at the project root and in the right deployment, and try `--environment NAME`. The deployed name must match a Cargo or Mops canister, or the site's folder. Never invent a mapping or leave a canister out. |
 | `ambiguous_match` | Show the candidates from `message` and let the user settle which is right. Do not pick one. |
-| `existing_instrumentation` | The canister or site already contains icLens code. Leave it in place and work on it with `instrument-icp-canister` or `instrument-icp-frontend`. |
+| `existing_instrumentation` | The canister or site already contains icLens code. In `notes`, only the site is left out. Leave the code in place and work on it with `instrument-icp-canister` or `instrument-icp-frontend`. |
 | `routing_conflict` | `iclens.yaml` sends somewhere else. Show both and let the user decide. Do not edit or delete it. |
-| `unsupported_vite` | Report what `message` says the site needs. Do not change the Vite version or configuration to get past it. |
+| `unsupported_vite` | Report what `message` says the site needs. In `notes`, only the site is left out. Do not change the Vite version or configuration to get past it. |
 | `tool_missing` | Name the tool and version from `message`. Ask before installing it. |
 | `failed` | `message` is all there is. Report it as it is. |
 

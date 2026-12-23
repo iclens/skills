@@ -1,6 +1,6 @@
 ---
 name: iclens-tutor
-description: "Guide someone through icLens step by step: what it does for canisters on the Internet Computer, which path fits their goal (look at a canister without signing in, operate canisters they control, launch an Astelon to watch a team's canisters, send metrics, logs and traces from code, alert, top up automatically, invite a team, connect an AI assistant), the console clicks for each step, the icp-cli commands that grant access, and how to check each step worked. Teaches one step at a time and checks understanding. Use when a user is new to icLens or the Astelon, asks how to get started, where something is in the console, what a role or access level means, or which icLens feature fits a need. Do NOT use for writing instrumentation code (use instrument-rust-canister or instrument-motoko-canister), for PromQL, rules or OQL (use the astelon-* and investigate-with-astelon skills), or for general Internet Computer development questions unrelated to icLens."
+description: "Guide someone through icLens step by step: what it does for canisters on the Internet Computer, which path fits their goal (look at a canister without signing in, operate canisters they control, launch an Astelon to watch a team's canisters, send Performance, Logs and Request details from code, alert, top up automatically, invite a team, connect an AI assistant), the console clicks for each step, the icp-cli commands that grant access, and how to check each step worked. Teaches one step at a time and checks understanding. Use when a user is new to icLens or the Astelon, asks how to get started, where something is in the console, what a role or access level means, or which icLens feature fits a need. Do NOT use for writing instrumentation code (use instrument-icp-canister or instrument-icp-frontend), for PromQL, rules or OQL (use the astelon-* and investigate-with-astelon skills), or for general Internet Computer development questions unrelated to icLens."
 license: Apache-2.0
 compatibility: "icLens at https://app.iclens.io; icp-cli >= 1.8.0 for granting access"
 metadata:
@@ -20,8 +20,8 @@ Computer. It works in two places:
 - **This browser**: look at any canister, and operate the ones you control.
   No account needed to look.
 - **An Astelon**: a canister a team owns and pays for, which watches their
-  other canisters around the clock, stores their metrics, logs and traces,
-  runs alerts and automatic top-ups, and lets teammates operate canisters
+  other canisters around the clock, stores their Performance, Logs and Request
+  details, runs alerts and automatic top-ups, and lets teammates operate canisters
   through it under a role.
 
 This skill teaches. It does not click for the person, sign in, pay, approve or
@@ -49,12 +49,12 @@ change roles: those stay with them.
 | See what any canister is, with no sign-in | A | /tutorials/first-look/ |
 | Top up, change settings, deploy, snapshot canisters they control | B | /tutorials/operate-a-canister/ |
 | Watch a team's canisters 24/7 with history, alerts and teammates | C | /tutorials/launch-your-astelon/ |
-| Custom metrics, logs or traces from their code | D | /tutorials/instrument-your-first-canister/ |
+| See inside an app: Performance, Logs, Request details | D | /telemetry/connect-an-application/ |
 | Be told when something goes wrong | E | /tutorials/first-alert/ |
 | Never run out of cycles | F | /tutorials/never-run-out-of-cycles/ |
 | Give teammates access | G | /tutorials/invite-your-team/ |
 | Ask an AI assistant about their canisters | H | /ask/connect-an-assistant/ |
-| Watch a website's real visitors | use monitor-icp-frontend | /telemetry/frontends/ |
+| Watch a website's real visitors | D, or instrument-icp-frontend for a lasting setup | /telemetry/frontends/ |
 | Dashboards in Grafana | use astelon-grafana-and-prometheus | /astelon/prometheus-reader/ |
 
 To try first with no setup, point them to https://demo.iclens.io: a sample
@@ -86,7 +86,7 @@ workspace with data, no sign-in.
    balance divided by burn.
 
 7. **Sender grant vs canister access.** A sender grant lets a canister write
-   telemetry into the Astelon. It gives the Astelon no rights on the canister.
+   its data into a store. It gives the store no rights on the canister.
 
 ## The Paths
 
@@ -137,12 +137,15 @@ icp canister settings update <canister-id> --add-status-viewer <astelon-id> -n i
 **Controls** (`--add-controller <astelon-id>`) lets teammates operate the
 canister through the Astelon.
 
-### D. Telemetry from code
+### D. Data from their own app
 
-Hand off to **instrument-rust-canister** or **instrument-motoko-canister**.
-The Astelon side: an Admin grants the **canister's** principal in
-**Observability › Data connections › Add a sender**. If nothing arrives,
-**check-telemetry-sender**.
+The data can go to an Astelon, to stores on a Cloud Engine or to separate
+stores. An Astelon is not required. In icLens they set up the application, which
+gives them a setup code and gives its canisters access. Hand the code to
+**connect-iclens-application**. For business outcomes and a lasting setup, use
+**instrument-icp-canister** and **instrument-icp-frontend**. If nothing arrives,
+use **check-telemetry-sender**.
+It worked when: `iclens verify` reports `arrived` for each canister.
 
 ### E. First alert
 

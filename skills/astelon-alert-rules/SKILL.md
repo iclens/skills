@@ -69,7 +69,7 @@ review and never activates on its own.
 
 7. **Duplicating the built-in rules.** The default rule set already covers:
    a sender that has never had data accepted, a sender whose acceptance
-   stopped for over 5 minutes, Metrics/Logs/Traces storage at 70% and 85%,
+   stopped for over 5 minutes, storage for each signal at 70% and 85%,
    and the Astelon's own ingest cycles. Recording rules named `fleet:` are
    the Astelon's own fleet trends and cannot be edited. Do not write rules
    that start with `fleet:`.
@@ -80,7 +80,12 @@ review and never activates on its own.
    suggestion before submitting another`. Call `dismissAssistantRule` first.
    The workspace holds at most 16 suggestions.
 
-9. **Treating a submitted suggestion as a live rule.** It is review-only. It
+9. **Cycles or runway alarms for a canister on a Cloud Engine.** The engine
+   pays, so the canister's own balance can be zero and the alarm always fires.
+   Alert on rejected calls, response time or a business counter. A rule over
+   many canisters must leave these out.
+
+10. **Treating a submitted suggestion as a live rule.** It is review-only. It
    has no receivers and does not evaluate until an Admin saves it in Monitor.
 
 ## Implementation
@@ -89,8 +94,8 @@ review and never activates on its own.
 
 | Goal | Expression | Comparator · threshold |
 | --- | --- | --- |
-| Cycles low | `iclens_canister_balance_cycles{canister_id="<id>"}` | below · `1000000000000` (1 TC) |
-| Runway short | `iclens_canister_estimated_freeze_seconds{canister_id="<id>"}` | below · `604800` (7 days) |
+| Cycles low (not on a Cloud Engine) | `iclens_canister_balance_cycles{canister_id="<id>"}` | below · `1000000000000` (1 TC) |
+| Runway short (not on a Cloud Engine) | `iclens_canister_estimated_freeze_seconds{canister_id="<id>"}` | below · `604800` (7 days) |
 | Memory high | `iclens_canister_memory_bytes{canister_id="<id>"}` | above · bytes |
 | Canister not running | `iclens_canister_status_code{canister_id="<id>"}` | above · `0` |
 | Rejected calls, % | `100 * sum by (canister_id) (rate(iclens_rpc_requests_total{canister_id="<id>",rpc_outcome="rejected"}[5m])) / sum by (canister_id) (rate(iclens_rpc_requests_total{canister_id="<id>"}[5m]))` | above · `5` |

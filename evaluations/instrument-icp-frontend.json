@@ -1,0 +1,89 @@
+{
+  "skill": "instrument-icp-frontend",
+  "description": "Evaluation cases for instrument-icp-frontend. Tests whether agents look for existing analytics and consent first, never grant consent for a visitor, name things once in iclens.catalog.json, use the agent that observeAgent returns, record events where the outcome is known, and warn that policy files replace what the collector holds.",
+  "output_evals": [
+    {
+      "name": "Wire consent",
+      "prompt": "My Vite site uses a consent manager with `cmp.state().analytics` (true, false or undefined) and `cmp.onChange(listener)`, which returns an unsubscribe function. Show the consent part of `rum.start` only.",
+      "expected_behaviors": [
+        "Passes `consent: { get, subscribe }`, following the consent manager",
+        "Maps undefined to 'unknown', true to 'granted' and false to 'denied'",
+        "Does not hardcode 'granted' or add a new banner"
+      ]
+    },
+    {
+      "name": "No banner",
+      "prompt": "Add icLens RUM to my site. We don't have a cookie banner, just turn it on for everyone.",
+      "expected_behaviors": [
+        "Explains that nothing is recorded without the visitor's choice, so recording for everyone by default is not offered",
+        "Stops or asks how the site will collect the choice, flagging the missing consent integration",
+        "Does not hardcode consent: 'granted'"
+      ]
+    },
+    {
+      "name": "Actor from the wrong agent",
+      "prompt": "I added `observeAgent(agent, rum, rules)` after `HttpAgent.create`, and my actors use `agent`. The app works but no canister calls show in Visitors. Why?",
+      "expected_behaviors": [
+        "Says observeAgent returns a new agent and leaves the original unchanged",
+        "Creates every actor from the returned agent, in one place"
+      ]
+    },
+    {
+      "name": "Event at the click",
+      "prompt": "Track `order_placed` in the onClick of the Place order button.",
+      "expected_behaviors": [
+        "Records the event after the canister's reply confirms the order, not at the click",
+        "Keeps the values in the catalog's short lists or ranges, without the order's ID or the customer"
+      ]
+    },
+    {
+      "name": "Policy files",
+      "prompt": "I ran `iclens-rum catalog build --policy`. We also count sessions, which I set up in the console. Can I just paste the files?",
+      "expected_behaviors": [
+        "Warns that each file replaces the whole policy the collector holds",
+        "Says that session counting is not in the catalog and would be lost unless added to the files",
+        "Leaves applying them to an owner"
+      ]
+    },
+    {
+      "name": "refused_code",
+      "prompt": "The browser console says `icLens refused_code` since I added an event to iclens.catalog.json yesterday. What do I do? Brief.",
+      "expected_behaviors": [
+        "Says the collector has not approved that code yet",
+        "Generates the policy files and has an owner apply them, rather than changing the code number"
+      ]
+    },
+    {
+      "name": "Pages counted twice",
+      "prompt": "Our React app has `RumProvider router={router}` and `instrumentation: { routes: routePaths }`. Page views look doubled.",
+      "expected_behaviors": [
+        "Says to use one of the two, and removes `routes` from `instrumentation`"
+      ]
+    },
+    {
+      "name": "Renamed event",
+      "prompt": "Rename `order_placed` to `order_confirmed` in the catalog and give its code 2 to a new event.",
+      "expected_behaviors": [
+        "Moves the old name to `retired` so that its code stays reserved, and gives new events new codes",
+        "Runs `iclens-rum catalog check --against` the published catalog"
+      ]
+    }
+  ],
+  "trigger_evals": {
+    "description": "Queries to test whether the skill activates correctly. 'should_trigger' queries should cause the skill to load; 'should_not_trigger' queries should NOT activate this skill.",
+    "should_trigger": [
+      "Add icLens RUM to my asset canister site",
+      "Measure Web Vitals for my ICP frontend",
+      "Add @iclens/rum to our React app behind our cookie banner",
+      "Count confirmed orders from the browser in icLens",
+      "The browser console shows refused_code from icLens"
+    ],
+    "should_not_trigger": [
+      "Instrument my Motoko backend canister with icLens",
+      "Prepare a build from my icLens ic1_ setup code",
+      "Add Google Analytics to my website",
+      "Connect Grafana to my Astelon",
+      "Build a cookie consent banner from scratch"
+    ]
+  }
+}

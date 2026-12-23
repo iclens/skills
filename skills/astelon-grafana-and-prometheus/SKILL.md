@@ -1,8 +1,8 @@
 ---
 name: astelon-grafana-and-prometheus
-description: "Chart an icLens Astelon's metrics in Grafana or any Prometheus-compatible client, and scrape one instrumented canister's own metrics with Prometheus. Covers the Astelon's read-only Prometheus query API at <id>.raw.icp0.io/metrics, the Grafana data source and its bearer credential, why the normal address returns 503, which /api/v1 routes exist, the label names the Astelon stores (canister_id, source, rpc_method, rpc_outcome), the supported PromQL subset and its limits, and a canister's certified /metrics route or signed loopback exporter. Use when a user wants Grafana dashboards, a Prometheus data source, PromQL against their Astelon, or Prometheus scraping of a canister. Do NOT use for alert rules inside the Astelon (use astelon-alert-rules), for questions an assistant answers over ICP MCP (use investigate-with-astelon), or to instrument a canister (use instrument-rust-canister or instrument-motoko-canister)."
+description: "Chart icLens Performance data in Grafana or any Prometheus-compatible client, and scrape one instrumented canister's own metrics with Prometheus. Covers the read-only Prometheus query API of an Astelon (<id>.raw.icp0.io/metrics) and of a separate Performance store (no /metrics), the Grafana data source and its bearer credential, why the normal address returns 503, which /api/v1 routes exist, the label names the Astelon stores (canister_id, source, rpc_method, rpc_outcome), the supported PromQL subset and its limits, and a canister's certified /metrics route or signed loopback exporter. Use when a user wants Grafana dashboards, a Prometheus data source, PromQL against their Astelon or store, or Prometheus scraping of a canister. Do NOT use for alert rules inside the Astelon (use astelon-alert-rules), for questions an assistant answers over ICP MCP (use investigate-with-astelon), or to instrument a canister (use instrument-icp-canister)."
 license: Apache-2.0
-compatibility: "icLens Astelon with Metrics enabled; Grafana with the built-in Prometheus data source; @iclens/cli >= 0.1.3 for canister scraping"
+compatibility: "icLens Astelon with Metrics enabled, or a separate Performance store; Grafana with the built-in Prometheus data source; @iclens/cli >= 0.1.3 for canister scraping"
 metadata:
   title: "Astelon in Grafana and Prometheus"
   category: Observability
@@ -14,8 +14,8 @@ metadata:
 
 ## What This Is
 
-An icLens Astelon stores metrics in its Metrics engine and serves them through
-a read-only **Prometheus query API**. Grafana's stock Prometheus data source
+An icLens Astelon stores Performance data and serves it through a read-only
+**Prometheus query API**. So does a separate Performance store. Grafana's stock Prometheus data source
 reads it unchanged. It is a query API, not a scrape target: Prometheus itself
 cannot scrape an Astelon's history, and nothing can write through it.
 
@@ -26,6 +26,7 @@ Prometheus can scrape that registry directly, without the Astelon.
 | --- | --- | --- |
 | Grafana dashboards over the Astelon's history | Astelon query API | 1–3 |
 | PromQL from a script or another tool | Astelon query API | 3 |
+| The same for data kept outside an Astelon | the separate store | [Separate store](#a-separate-store) |
 | Prometheus scraping one canister live | the canister itself | 4 |
 
 ## Prerequisites
@@ -66,7 +67,8 @@ Prometheus can scrape that registry directly, without the Astelon.
    windows over many canisters can exhaust one query's budget and return 503
    with `errorType: "timeout"`.
 
-6. **Expecting logs or traces.** The reader credential reads metrics only.
+6. **Expecting Logs or Request details.** The credential reads Performance
+   only. The rest is read in icLens, which exports nothing over OTLP or Loki.
 
 7. **Scraping an Astelon with Prometheus.** There is no `/federate` and no
    exposition endpoint on the Astelon. Use Grafana (or a PromQL client)
@@ -194,6 +196,17 @@ advertised forms. Limits: 16 KiB per expression, 1,024 syntax nodes, a
 `timeout` of at most 30 s (a longer value counts as 30 s), and the query's
 instruction budget. Narrow selectors with `canister_id` before widening the
 time range.
+
+### A separate store
+
+A Performance store outside an Astelon, on a subnet or a Cloud Engine, answers
+the same API. Two things differ:
+
+- The URL is `https://<store-id>.raw.icp0.io`, **without** `/metrics`.
+- The console does not issue its credential. An Owner or Admin of the store
+  creates it as https://docs.iclens.io/concepts/opentelemetry/ describes. Only
+  its SHA-256 digest goes to the store, never the credential itself. Do not
+  create it for them or ask to see it.
 
 ### 4. Scrape one canister with Prometheus
 
