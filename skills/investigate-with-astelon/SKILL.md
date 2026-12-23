@@ -156,17 +156,20 @@ query returns no rows.
 
 Label names in the Astelon: every series has `canister_id` and `source`
 (`monitor` when polled, `sdk` when sent by the canister). Request series use
-`rpc_method`, `rpc_kind` and `rpc_outcome` (`replied` or `rejected`). Most traps
-leave no series, a reply such as `Err` is `replied`, and a Rust canister built
-before CLI 0.2.0 never has a `rejected` update.
+`rpc_method`, and `error_type` only if the call was rejected. Calls the canister
+receives are `rpc_server_call_duration_seconds`, and calls it makes are
+`rpc_client_call_duration_seconds`. Most traps leave no series, and a reply such
+as `Err` is a success unless its reply rule says `failed`. A canister built before
+CLI 0.2.0 has only `iclens_rpc_requests_total` with `rpc_kind` and `rpc_outcome`,
+which are due to go from CLI releases in June 2027. In Rust it never has a rejected update.
 Useful expressions:
 
 | Question | Expression |
 | --- | --- |
 | Lowest runway | `bottomk(5, iclens_canister_estimated_freeze_seconds)` |
 | Biggest cycle burners | `topk(5, iclens_canister_idle_burn_cycles_per_day)` |
-| Rejections per method | `sum by (canister_id, rpc_method) (increase(iclens_rpc_requests_total{canister_id="<id>",rpc_outcome="rejected"}[1h]))` |
-| p95 latency | `histogram_quantile(0.95, sum by (canister_id, le) (rate(iclens_rpc_duration_seconds_bucket{canister_id="<id>"}[5m])))` |
+| Rejections per method | `sum by (canister_id, rpc_method) (increase(rpc_server_call_duration_seconds_count{canister_id="<id>",error_type!=""}[1h]))` |
+| p95 latency | `histogram_quantile(0.95, sum by (canister_id, le) (rate(rpc_server_call_duration_seconds_bucket{canister_id="<id>"}[5m])))` |
 | Memory growth | `delta(iclens_canister_memory_bytes{canister_id="<id>"}[1d])` |
 | Availability | `avg_over_time(iclens_canister_availability_up{canister_id="<id>"}[1h])` |
 

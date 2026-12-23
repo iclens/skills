@@ -144,7 +144,7 @@ is normal there. Do not top it up, and do not add an alarm on its cycles.
 - **An OpenTelemetry Collector** is never the missing piece. icLens does not
   accept OTLP for any signal yet. Canisters send directly.
 - **Grafana or Prometheus** can confirm Performance. Look for
-  `iclens_rpc_requests_total` with the canister's `canister_id`, as
+  `rpc_server_call_duration_seconds_count` with the canister's `canister_id`, as
   `astelon-grafana-and-prometheus` describes. They cannot show Logs or Request
   details.
 
