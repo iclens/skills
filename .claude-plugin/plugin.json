@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "iclens",
-  "description": "Skills that connect an Internet Computer application to icLens, instrument it, and find out why data is missing.",
+  "description": "Skills that connect an Internet Computer application to icLens, instrument it, find out why it is slow or failing, and why data is missing.",
   "author": { "name": "icLens", "url": "https://iclens.io" },
   "homepage": "https://iclens.io",
   "repository": "https://github.com/iclens/skills",

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "cli": "0.2.0",
+  "ok": true,
+  "signal": "logs",
+  "manifest": ".iclens/connect-1/manifest.json",
+  "network": "mainnet",
+  "window": {
+    "since": "2026-03-10T14:10:00.000Z",
+    "until": "2026-03-10T14:30:00.000Z"
+  },
+  "limits": {
+    "rows": 50,
+    "bytes": 262144,
+    "window_seconds": 604800
+  },
+  "truncated": false,
+  "sources": [
+    {
+      "destination": "hfrq5-7yaaa-aaad7-qaafa-cai",
+      "canister": "shop",
+      "state": "answered",
+      "message": "The store has not indexed its newest records, so some can be missing"
+    }
+  ],
+  "rows": []
+}

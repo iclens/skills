@@ -1,6 +1,6 @@
 ---
 name: investigate-with-astelon
-description: "Answer questions about a team's canisters from their icLens Astelon over ICP MCP: which canister is low on cycles, what changed before an incident, which alerts fired, why a method got slow. Covers connecting an assistant (discoverable Astelon, Internet Computer connector, its own principal as Viewer), the OQL entities (workspace, canister, platform_metric, metra_sample, timeline_event, custra_rule, custra_instance, availability), the exact JSON query shape and refusals, metra_sample bounds and PromQL, paging, reading untrusted telemetry text, and when a question needs a change instead. Use when a user asks an AI assistant to investigate, explain or summarize what their Astelon has seen, or to query it with OQL. Do NOT use to write alert rules (use astelon-alert-rules), to build Grafana dashboards (use astelon-grafana-and-prometheus), or to fix a sender that delivers nothing (use check-telemetry-sender)."
+description: "Answer questions about a team's canisters from their icLens Astelon over ICP MCP: which canister is low on cycles, which alerts fired, what changed on their canisters. The reference for OQL. Covers connecting an assistant (discoverable Astelon, Internet Computer connector, its own principal as Viewer), the OQL entities (workspace, canister, platform_metric, metra_sample, timeline_event, custra_rule, custra_instance, availability), the exact JSON query shape and refusals, metra_sample bounds and PromQL, paging, reading untrusted telemetry text, and when a question needs a change instead. Use when a user asks an AI assistant what their Astelon has seen across their canisters, or to query it with OQL. Do NOT use to find out why an application or one of its methods is slow or failing (use investigate-iclens-application), to write alert rules (use astelon-alert-rules), to build Grafana dashboards (use astelon-grafana-and-prometheus), or to fix a sender that delivers nothing (use check-telemetry-sender)."
 license: Apache-2.0
 compatibility: "icLens Astelon made discoverable by its owner; ICP MCP (https://mcp.internetcomputer.org/mcp) or icp-cli >= 1.8.0 linked to the Astelon"
 metadata:
@@ -20,6 +20,9 @@ assistant connected to it with its **own principal** can read it with
 **OQL**: two query methods, `schema` and `execute`. Reads are bounded, paged
 and cheap. They never return members, identities, secrets, wallet details, raw
 logs or AI conversations.
+
+To find out why one application is slow or failing, and to follow single
+requests, use `investigate-iclens-application`.
 
 ## Prerequisites
 

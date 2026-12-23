@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "destinations": {
+    "metrics": "hms3b-jqaaa-aaad7-qaaeq-cai",
+    "logs": "hfrq5-7yaaa-aaad7-qaafa-cai",
+    "traces": "g2zdk-4aaaa-aaad7-qaabq-cai"
+  },
+  "signals": [
+    "logs",
+    "metrics",
+    "traces"
+  ],
+  "flush_seconds": 15,
+  "min_severity": 9,
+  "sample_rate_ppm": 1000000,
+  "canisters": [
+    {
+      "name": "shop",
+      "language": "motoko",
+      "project": ".",
+      "entry": "shop.mo",
+      "package": "shop",
+      "logs_namespace": "shop",
+      "traces_scope": 0,
+      "outgoing": [
+        "stock.reserve"
+      ],
+      "reply_rules": [
+        {
+          "method": "checkout",
+          "variant": "declined",
+          "counter": "checkouts_declined",
+          "event": "checkout.declined",
+          "severity": 13,
+          "span_attributes": {
+            "checkout.outcome": "declined"
+          }
+        }
+      ]
+    }
+  ]
+}

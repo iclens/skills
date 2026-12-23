@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "cli": "0.2.0",
+  "ok": true,
+  "signal": "traces",
+  "manifest": ".iclens/connect-1/manifest.json",
+  "network": "mainnet",
+  "window": {
+    "since": "2026-03-10T14:10:00.000Z",
+    "until": "2026-03-10T14:30:00.000Z"
+  },
+  "limits": {
+    "rows": 50,
+    "bytes": 262144,
+    "window_seconds": 604800
+  },
+  "truncated": false,
+  "sources": [
+    {
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "state": "answered"
+    }
+  ],
+  "rows": []
+}

@@ -13,6 +13,7 @@ of the tools it describes.
 | [check-telemetry-sender](skills/check-telemetry-sender/SKILL.md) | Work out why a canister's data is not arriving, and fix it |
 | [astelon-grafana-and-prometheus](skills/astelon-grafana-and-prometheus/SKILL.md) | Chart Performance data in Grafana, and scrape a canister with Prometheus |
 | [astelon-alert-rules](skills/astelon-alert-rules/SKILL.md) | Draft alert and recording rules, and hand them to a person to save |
+| [investigate-iclens-application](skills/investigate-iclens-application/SKILL.md) | Find out why an app is slow or failing: from an alert to the evidence, the cause and, on request, a fix for review |
 | [investigate-with-astelon](skills/investigate-with-astelon/SKILL.md) | Answer questions about a team's canisters from their Astelon over ICP MCP |
 | [iclens-tutor](skills/iclens-tutor/SKILL.md) | Guide a newcomer through icLens one step at a time |
 

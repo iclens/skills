@@ -54,9 +54,10 @@
       "Ask my Astelon which canisters are low on cycles",
       "What alerts fired in our Astelon last night?",
       "Write an OQL query for my icLens Astelon",
-      "Investigate why checkout got slow yesterday using our Astelon"
+      "What changed on our canisters before the alerts last night? Ask our Astelon"
     ],
     "should_not_trigger": [
+      "Investigate why checkout got slow yesterday",
       "Write an alert rule for low cycles in my Astelon",
       "Connect Grafana to my Astelon",
       "My instrumented canister sends nothing to the Astelon",

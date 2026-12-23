@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "cli": "0.2.0",
+  "ok": true,
+  "signal": "traces",
+  "manifest": ".iclens/connect-1/manifest.json",
+  "network": "mainnet",
+  "window": null,
+  "limits": {
+    "rows": 50,
+    "bytes": 262144,
+    "window_seconds": 604800
+  },
+  "truncated": false,
+  "sources": [
+    {
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
+      "state": "answered"
+    }
+  ],
+  "rows": [
+    {
+      "trace_id": "5e2e17935034fc495645595241000001",
+      "span_id": "1fb7cb978f1f63fd",
+      "parent_span_id": "5e2e17935034fc49",
+      "name": "reserve",
+      "kind": "client",
+      "service_name": "shop",
+      "canister_id": "gu3oc-hqaaa-aaad7-qaaaq-cai",
+      "start": "2026-03-10T14:00:11.001Z",
+      "end": "2026-03-10T14:00:13.096Z",
+      "duration_ms": 2095.357,
+      "status": "ok",
+      "status_message": "",
+      "attributes": {},
+      "events": [],
+      "links": []
+    },
+    {
+      "trace_id": "5e2e17935034fc495645595241000001",
+      "span_id": "5e2e17935034fc49",
+      "parent_span_id": null,
+      "name": "checkout",
+      "kind": "server",
+      "service_name": "shop",
+      "canister_id": "gu3oc-hqaaa-aaad7-qaaaq-cai",
+      "start": "2026-03-10T14:00:11.001Z",
+      "end": "2026-03-10T14:00:13.096Z",
+      "duration_ms": 2095.357,
+      "status": "ok",
+      "status_message": "",
+      "attributes": {},
+      "events": [],
+      "links": []
+    },
+    {
+      "trace_id": "5e2e17935034fc495645595241000001",
+      "span_id": "9de9d90704bb3d92",
+      "parent_span_id": "1fb7cb978f1f63fd",
+      "name": "reserve",
+      "kind": "server",
+      "service_name": "stock",
+      "canister_id": "g5yf6-ryaaa-aaad7-qaaba-cai",
+      "start": "2026-03-10T14:00:11.001Z",
+      "end": "2026-03-10T14:00:13.096Z",
+      "duration_ms": 2095.357,
+      "status": "ok",
+      "status_message": "",
+      "attributes": {},
+      "events": [],
+      "links": []
+    }
+  ]
+}
