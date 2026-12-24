@@ -59,14 +59,11 @@ With the wrong label a query is valid and returns nothing.
    `reader authentication failed`. Never put the credential in a URL, a
    committed file or a dashboard JSON.
 
-4. **Using the old request names.** Requests are now
+4. **Guessing a metric name.** Requests are
    **`rpc_server_call_duration_seconds`** (received) and
    **`rpc_client_call_duration_seconds`** (made), with `rpc_method`, and with
-   `error_type` only on a rejected call. `iclens_rpc_requests_total`,
-   `iclens_rpc_duration_seconds`, `rpc_kind` and `rpc_outcome` still arrive
-   beside them, but are due to go from CLI releases in June 2027. Such a query
-   then returns an empty result, not an error. A canister built with an
-   older CLI has only the old names: update the CLI and rebuild it.
+   `error_type` only on a rejected call. A query on a name nothing sends returns
+   an empty result, not an error.
 
 5. **Assuming full Prometheus.** A store runs a bounded PromQL subset (see
    PromQL below). Composite durations such as `1h30m` are rejected. Long
