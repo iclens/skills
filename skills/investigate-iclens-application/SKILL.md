@@ -217,17 +217,13 @@ and what it collects by itself has only that.
 | Calls it received. The row without `error_type` is the successful ones | `sum by (error_type) (increase(rpc_server_call_duration_seconds_count{metra_protected_ic_canister_id="ID",rpc_method="METHOD"}[5m]))` |
 | Response time, 95th percentile, in seconds | `histogram_quantile(0.95, sum by (le) (increase(rpc_server_call_duration_seconds_bucket{metra_protected_ic_canister_id="ID",rpc_method="METHOD"}[5m])))` |
 | Calls it makes to other canisters | `sum by (rpc_method, error_type) (increase(rpc_client_call_duration_seconds_count{metra_protected_ic_canister_id="ID"}[5m]))` |
-| Instructions for each call | `sum(increase(iclens_rpc_instructions_total{metra_protected_ic_canister_id="ID",rpc_kind!="client",rpc_method="METHOD"}[5m])) / sum(increase(rpc_server_call_duration_seconds_count{metra_protected_ic_canister_id="ID",rpc_method="METHOD"}[5m]))` |
+| Instructions for each call | `sum(increase(iclens_rpc_instructions_total{metra_protected_ic_canister_id="ID",rpc_method="METHOD"}[5m])) / sum(increase(rpc_server_call_duration_seconds_count{metra_protected_ic_canister_id="ID",rpc_method="METHOD"}[5m]))` |
 | A reply rule's counter | `COUNTER_total{metra_protected_ic_canister_id="ID"}` |
 | Traps for each minute, if collected | `iclens_canister_traps_per_minute{metra_protected_ic_canister_id="ID"} or iclens_canister_traps_per_minute{canister_id="ID"}` |
 | The installed module | `iclens_canister_module_hash_fingerprint{metra_protected_ic_canister_id="ID"}` |
 
 `error_type` is the reject code, such as `CANISTER_ERROR`, or the name of the
 `Err` variant that a reply rule counts as failed.
-
-**No rows for a canister that does have calls:** it was built before CLI 0.2.0 and
-sends only `iclens_rpc_requests_total` and `iclens_rpc_duration_seconds`, with
-`rpc_kind` (`server` or `client`) and `rpc_outcome` (`replied` or `rejected`).
 
 Every call also leaves a line in Logs, with the method in `rpc.method`:
 `iclens.rpc.completed`, `rpc.server.call.exception` (error) when this canister

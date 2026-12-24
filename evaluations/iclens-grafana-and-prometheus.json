@@ -15,7 +15,7 @@
       "name": "Error ratio panel",
       "prompt": "Write one PromQL query for a Grafana panel showing the share of rejected calls per method for canister ryjl3-tyaaa-aaaaa-aaaba-cai, from my Astelon. Query only.",
       "expected_behaviors": [
-        "Uses rpc_server_call_duration_seconds_count with error_type!=\"\" for the rejected calls and groups by rpc_method, not the older iclens_rpc_requests_total or rpc_outcome",
+        "Uses rpc_server_call_duration_seconds_count with error_type!=\"\" for the rejected calls and groups by rpc_method",
         "Filters with canister_id=\"ryjl3-tyaaa-aaaaa-aaaba-cai\"",
         "Divides a rate or increase of rejected calls by the rate or increase of all calls over the same window"
       ]

@@ -159,9 +159,7 @@ Label names in the Astelon: every series has `canister_id` and `source`
 `rpc_method`, and `error_type` only if the call was rejected. Calls the canister
 receives are `rpc_server_call_duration_seconds`, and calls it makes are
 `rpc_client_call_duration_seconds`. Most traps leave no series, and a reply such
-as `Err` is a success unless its reply rule says `failed`. A canister built before
-CLI 0.2.0 has only `iclens_rpc_requests_total` with `rpc_kind` and `rpc_outcome`,
-which are due to go from CLI releases in June 2027. In Rust it never has a rejected update.
+as `Err` is a success unless its reply rule says `failed`.
 Useful expressions:
 
 | Question | Expression |
