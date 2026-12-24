@@ -127,8 +127,9 @@ device registered, and an OISY wallet with ICP or cycles. Open **Launch your
 Astelon**: sign in, name it, choose placement (fixed at creation), review the
 payment and **read the release hash before approving in OISY**. A closed tab
 resumes where it stopped.
-It worked when: the Astelon's **Overview** shows **Running** and its
-**Release and updates** module hash matches the certified release.
+It worked when: the Astelon's **Overview** shows **Running** and its version page
+(**Updates**, or **Release and updates** in an older console) shows the current
+version. Later versions are installed from that page.
 Then add canisters (**Canisters › Add canister**, with tags) and start
 **Operations › Monitoring**: the review states the interval and cycles per round.
 For the Astelon to read a canister's cycles and memory, a controller grants
