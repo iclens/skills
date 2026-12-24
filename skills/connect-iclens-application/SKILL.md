@@ -2,7 +2,7 @@
 name: connect-iclens-application
 description: "Connect an existing Internet Computer application to icLens from the setup code its console gives (iclens connect ic1_…), then confirm what arrived with iclens verify. Covers the preview and approval, the build, which files the user deploys, and what each arrival state and refusal means, for Rust and Motoko canisters and Vite sites, whether data goes to an Astelon, to stores on a Cloud Engine or to separate stores. Use when a user pastes an ic1_ code or an iclens connect command, asks for a first look at an app in icLens without changing source, or asks whether a connect build is reporting. Do NOT use to add instrumentation to the source or record business outcomes (use instrument-icp-canister or instrument-icp-frontend), or to diagnose a sender that was not set up with a code (use check-telemetry-sender)."
 license: Apache-2.0
-compatibility: "@iclens/cli >= 0.2.0, Node 24, and the project's own build tools; icp-cli to verify"
+compatibility: "The latest @iclens/cli, Node 24, and the project's own build tools; icp-cli to verify"
 metadata:
   title: "Connect an Application to icLens"
   category: Observability
@@ -61,9 +61,8 @@ At the project root, where `icp.yaml` or `dfx.json` is:
 npm exec --no -- iclens --version
 ```
 
-It must print `iclens 0.2.0` or later. If it is missing or older, ask to run
-`npm install --save-dev @iclens/cli@latest`, then check again. If npm still
-gives an older version, say so and stop.
+Compare it with `npm view @iclens/cli version`. If it is missing or older, ask to
+run `npm install --save-dev @iclens/cli@latest`, then check again.
 
 Read the JSON from every command below. A failure has `ok: false` and
 `reasons`, each with a `code` and a `message`. Report any `reasons`, even when

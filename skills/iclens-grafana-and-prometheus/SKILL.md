@@ -2,7 +2,7 @@
 name: iclens-grafana-and-prometheus
 description: "Chart icLens Performance data in Grafana or any Prometheus-compatible client, with or without an Astelon, and scrape one instrumented canister's own metrics with Prometheus. Covers the read-only Prometheus query API of an Astelon and of a separate store (raw.icp0.io address, bearer credential, Grafana data source, PromQL subset, canister label, series names), and a canister's own /metrics route or the iclens metrics export exporter. Use when a user wants Grafana dashboards or PromQL over icLens data, Prometheus to scrape a canister, or hits a 401 or 503 or an empty panel on that data source. Do NOT use to draft alert rules (use iclens-alerts), for assistant questions over ICP MCP (use investigate-with-astelon), to instrument a canister (use instrument-icp-canister), or for Prometheus outside the Internet Computer."
 license: Apache-2.0
-compatibility: "Performance data in a separate store, on a Cloud Engine or in an Astelon; Grafana with the built-in Prometheus data source; @iclens/cli >= 0.2.0 for canister scraping"
+compatibility: "Performance data in a separate store, on a Cloud Engine or in an Astelon; Grafana with the built-in Prometheus data source; the latest @iclens/cli for canister scraping"
 metadata:
   title: "icLens in Grafana and Prometheus"
   category: Observability

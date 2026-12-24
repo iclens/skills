@@ -2,7 +2,7 @@
 name: investigate-iclens-application
 description: "Find out why an Internet Computer application is slow, failing or acting differently, from what it recorded in icLens. Goes from a symptom, an alert or a request ID to Performance, Request details and Logs with iclens query, tells a rejected call from a trap, a business refusal and a wait on another canister, checks for a deployment, finds the source, and reports the cause with its confidence, or says that the data is not enough. Works for an Astelon, stores on a Cloud Engine and separate stores. Use when a user pastes an icLens alert or trace ID, asks why a method of their app got slow, fails, declines or broke after a release, asks to fix a cause found that way, or gets nothing from iclens query. Prepares a fix only when asked. Do NOT use for a team's canisters over ICP MCP or OQL, such as cycles or which alerts fired (use investigate-with-astelon), when no data arrives (use check-telemetry-sender), or to add instrumentation (use instrument-icp-canister or instrument-icp-frontend)."
 license: Apache-2.0
-compatibility: "@iclens/cli >= 0.2.0, icp-cli >= 1.8.0, the manifest.json of an iclens connect build, and an identity that may read the stores"
+compatibility: "The latest @iclens/cli, icp-cli >= 1.8.0, the manifest.json of an iclens connect build, and an identity that may read the stores"
 metadata:
   title: "Investigate an Application"
   category: Observability
@@ -43,7 +43,8 @@ You need the canister, the method, and when it started and ended, with a time
 zone. An alert has most of this. Look in the project before asking, and ask once
 for what is left. Without a time, use the last hour and say so.
 
-`npm exec --no -- iclens --version` must print `iclens 0.2.0` or later.
+`npm exec --no -- iclens --version` must match `npm view @iclens/cli version`. If
+it is older, ask to update it.
 
 `query` needs `.iclens/connect-N/manifest.json`, written by `iclens connect`. It
 uses the highest N. Read it for each target's `name`, `canister`, `destinations`
