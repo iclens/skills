@@ -286,9 +286,13 @@ Test an upgrade on a local network first: the application's state must survive
 it. Check pending telemetry and configuration compatibility as well. Then show the user what changed and let them deploy as they normally do. A
 deployment does not prove that data arrives. Use `check-telemetry-sender`.
 
-## Collectors, Grafana and Prometheus
+## External observability tools are optional
 
-- icLens does not accept OTLP yet, so an OpenTelemetry Collector cannot send it
-  any signal. Keep the Collector for other services.
-- Performance can be read from Grafana or Prometheus. Use
-  `iclens-grafana-and-prometheus`. Read Logs and Requests in icLens.
+The instrumented canister sends metrics, logs and traces directly to the
+configured icLens stores or Astelon. The standard setup needs no external
+collector or OTLP. Read Performance, Logs and Requests in icLens.
+
+Only configure external tools if the developer asks. For Grafana dashboards
+or Prometheus scrapes, see `iclens-grafana-and-prometheus`. If the developer
+already runs an OpenTelemetry Collector, leave it in place for their other
+services. The standard icLens setup does not accept OTLP from it.

@@ -130,7 +130,8 @@ npm exec --no -- iclens-rum catalog build --module src/iclens.catalog.ts
 
 ## Step 4: Start it, following the site's consent
 
-Check the generated exports first. The example below uses the full
+Check the generated exports first. For call timing alone, use the
+requests-only example in step 6. The example below uses the full
 catalog from step 3. Every start requires `policyApproved: true` after
 policy review. The visitor's separate choice still controls collection.
 
@@ -267,6 +268,31 @@ Use the hook only for a part that is not a route and is sometimes hidden:
 ## Step 6: Canister calls
 
 Wrap each agent at its creation point. Preserve distinct hosts and identities.
+
+For **call timing only**, a catalog with `schema`, `sampling` and
+`"requests": { "call": 0 }` generates `requests` but no `ceilings`, even
+with a build name. Use the approved code for your site. Start once with
+the existing consent adapter after policy review. Skip startup if already
+configured. Pass the returned agent to each actor.
+
+```ts
+import type { HttpAgent } from '@icp-sdk/core/agent';
+import type { ConsentOption } from '@iclens/rum';
+import { rum, observeAgent } from '@iclens/rum/facade';
+import { settings } from '@iclens/rum/settings';
+import { requests } from './iclens.catalog';
+
+export function startCallTiming(consent: ConsentOption) {
+  if (!settings) return;
+  rum.start({ ...settings.connection, policyApproved: true, consent });
+}
+
+export function measureCalls(agent: HttpAgent) {
+  return observeAgent(agent, rum, { operation: requests.call });
+}
+```
+
+For the full catalog in step 3, add method-specific codes and reply rules.
 
 ```ts
 // src/agent.ts

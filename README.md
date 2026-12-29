@@ -25,11 +25,18 @@ or workspace. Operators retain control of deployment and recovery.
 
 ## Install
 
-Install one skill with the [skills CLI](https://www.npmjs.com/package/skills).
-Omit `--skill instrument-icp-canister` to choose from the full catalog.
+Choose a skill with the [skills CLI](https://www.npmjs.com/package/skills)
+or browse the full catalog.
 
 ```bash
-npx skills@1.13.1 add iclens/skills --skill instrument-icp-canister
+# Canister instrumentation
+npx skills add iclens/skills@instrument-icp-canister
+
+# Frontend instrumentation
+npx skills add iclens/skills@instrument-icp-frontend
+
+# Browse all skills
+npx skills add iclens/skills
 ```
 
 To install the Claude Code plugin, run these commands.
