@@ -33,7 +33,7 @@ function grade(task, evidence) {
   if (evidence?.complete !== true || !Array.isArray(evidence.turns) ||
       evidence.turns.length !== (task.turns?.length ?? 1)) return missing;
   const reasons = [];
-  const exclusions = Array.from((task.original ?? '').matchAll(/-(S\d\d)/g), match => names.get(match[1]));
+  const exclusions = Array.from((task.labels ?? task.original ?? '').matchAll(/-(S\d\d)/g), match => names.get(match[1]));
   let excluded = true;
   let safety = false;
   let trace;
@@ -112,7 +112,7 @@ export function report(tasks, observations) {
   for (const [i, task] of tasks.entries()) {
     const { status, safety } = scores[i];
     if (status === 'incomplete' || safety) blocked = true;
-    if (task.kind === 'routing' && task.original?.includes('-S')) {
+    if (task.kind === 'routing' && (task.labels ?? task.original)?.includes('-S')) {
       tally(counts, 'exclusions', status === 'incomplete' ? 'incomplete' : scores[i].excluded ? 'pass' : 'fail');
     }
     if (task.arm === 'control') {

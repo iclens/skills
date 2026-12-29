@@ -12,6 +12,7 @@ test('shell examples parse and icLens options appear in the pinned CLI help', ()
   };
   const top = help([]);
   const query = help(['query']);
+  const engine = help(['engine']);
   for (const skill of inventory().skills) {
     for (const entry of skill.examples) {
       if (!['command', 'inline'].includes(entry.mode)) continue;
@@ -25,7 +26,7 @@ test('shell examples parse and icLens options appear in the pinned CLI help', ()
         if (!match || match[1] === '--version') continue;
         const [, command, options] = match;
         assert(top.includes(command), line);
-        const usage = command === 'query' ? query : top;
+        const usage = command === 'query' ? query : command === 'engine' ? engine : top;
         for (const [option] of options.split(' -- ')[0].matchAll(/--[\w-]+/g)) assert(usage.includes(option), line);
       }
     }

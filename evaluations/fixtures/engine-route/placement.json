@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "environment": "staging",
+  "network": "pocketic",
+  "subnets": {
+    "hfrq5-7yaaa-aaad7-qaafa-cai": "Application",
+    "hms3b-jqaaa-aaad7-qaaeq-cai": "CloudEngine"
+  },
+  "targets": {
+    "api": {
+      "subnet": "hfrq5-7yaaa-aaad7-qaafa-cai",
+      "canister_id": "gu3oc-hqaaa-aaad7-qaaaq-cai",
+      "peers": { "inventory": "stock" }
+    },
+    "stock": {
+      "subnet": "hms3b-jqaaa-aaad7-qaaeq-cai",
+      "canister_id": "g5yf6-ryaaa-aaad7-qaaba-cai"
+    }
+  },
+  "observed": {
+    "api": { "subnet": "hfrq5-7yaaa-aaad7-qaafa-cai", "canister_id": "gu3oc-hqaaa-aaad7-qaaaq-cai" },
+    "stock": { "subnet": "hms3b-jqaaa-aaad7-qaaeq-cai", "canister_id": "g5yf6-ryaaa-aaad7-qaaba-cai" }
+  },
+  "read_timeout_seconds": 15,
+  "reviewed_reads": [],
+  "reviewed_unknown": []
+}

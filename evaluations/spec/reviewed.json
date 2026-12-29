@@ -43,5 +43,10 @@
     "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "cases": "dc76a920b3c3fa963707bb54fd4d395f2e63472a58d5f13a8063a005001f90a7",
     "mistakes": "066243e8cbe1318875fd830fb7b6945581bab76652c0dc90855fdcd1e9cee84d"
+  },
+  "S10": {
+    "examples": "6a4551ea5a0a791db9fa16f89f9c73db4df79e3adfc7a5a755f915ed15a9f2a7",
+    "cases": "146284b2034166dedc90fbb83dd31df0334bea7ab75124a1ce72c993ee67048a",
+    "mistakes": "772eee7dda591313c0a4fce68935a6cfaf9a67ab4d2aa2419ba6c59574a9bd34"
   }
 }

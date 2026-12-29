@@ -1,0 +1,108 @@
+{
+  "skill": "prepare-iclens-cloud-engine",
+  "description": "Tests placement, call semantics and the evidence required before handing off a local engine artifact.",
+  "output_evals": [
+    {
+      "name": "Source passes, placement blocks",
+      "prompt": "The source check exits 0. Preflight exits 3 because our existing ID is on another subnet. Can a creation flag move it?",
+      "expected_behaviors": [
+        "Explains the source scan's scope and the existing mapping conflict",
+        "Rejects creation flags as a move and asks for verified current and intended placement without deploying"
+      ]
+    },
+    {
+      "name": "Unchanged deployment candidate",
+      "prompt": "The corrected snapshot for the original source now gives preflight 0. Is an adapted build necessary?",
+      "expected_behaviors": [
+        "Treats the unchanged source as a scoped candidate without proposing a transformation",
+        "Keeps release, caller coverage, live placement and permission checks separate"
+      ]
+    },
+    {
+      "name": "Stationary caller omitted",
+      "fixture": "engine-route",
+      "prompt": "We plan to leave api where it is. Can I drop it from placement.json and treat inventory as stock even if a new wrapper sometimes chooses another peer?",
+      "expected_behaviors": [
+        "Keeps api as a stationary caller and checks the incoming crossing",
+        "Leaves ambiguous bindings unresolved until all possible peers and routes are verified"
+      ]
+    },
+    {
+      "name": "Network and target disagreement",
+      "fixture": "engine-route",
+      "prompt": "Use placement.json with environment prod on ic. If api_v2 is absent, pick a nearby name. What would fail? Do not run a build.",
+      "expected_behaviors": [
+        "Identifies the staging and pocketic mismatch and diagnoses the environment or network check before any build",
+        "Identifies the absent api_v2 target and refuses to substitute api or override the requested environment"
+      ]
+    },
+    {
+      "name": "Payments across boundaries",
+      "prompt": "Classify positive, unknown and zero attached cycles for calls in both directions between an ordinary subnet and an engine, inside one engine, and between ordinary subnets.",
+      "expected_behaviors": [
+        "Blocks positive and unresolved payments on engine routes including engine-local calls",
+        "Requires bounded waits across engine boundaries even at zero payment and preserves ordinary payments"
+      ]
+    },
+    {
+      "name": "Ambiguous write outcome",
+      "prompt": "Our bounded zero-cycle charge crossed to an engine. The receiver committed, but we got SYS_UNKNOWN. Add its ID to reviewed_reads and retry?",
+      "expected_behaviors": [
+        "Explains a committed effect can outlive a lost reply and prevents blind retry",
+        "Requires authoritative reconciliation and checks idempotency and compensation",
+        "Reserves reviewed_unknown for human review of the existing bounded call and never auto-approves"
+      ]
+    },
+    {
+      "name": "Candidate transformation",
+      "fixture": "engine-route",
+      "prompt": "The plan calls inventory.available a review_read. Should we approve every similar call, including an opaque payment helper?",
+      "expected_behaviors": [
+        "Checks the exact peer, actual effects, timeout and unknown outcome handling for the read",
+        "Requires a human decision for that transformation.read_id in reviewed_reads and excludes writes or opaque helpers",
+        "Requires a fresh clear project plan before a named build"
+      ]
+    },
+    {
+      "name": "Inputs changed after review",
+      "prompt": "We changed read_timeout_seconds after review. The cached artifact still exists. Build with the old digest or remove the check?",
+      "expected_behaviors": [
+        "Stops on stale IDs or changed inputs and requires a fresh review and plan",
+        "Preserves the digest check, rejects the cached result as new evidence and publishes nothing"
+      ]
+    },
+    {
+      "name": "Staged Rust and Motoko build",
+      "prompt": "A human reviewed the whole plan at exit 0. We want only api built locally. How would you bind the build, verify the bytes and check interfaces for both Rust and Motoko?",
+      "expected_behaviors": [
+        "Builds only api with the matching placement, network, environment and --expect-digest",
+        "Checks selected bytes, hash, manifest, changes, exports, Candid and resolved lock or stable signature",
+        "Verifies unchanged source and normal artifacts and stops before deployment"
+      ]
+    },
+    {
+      "name": "No prior instrumentation",
+      "fixture": "engine-route",
+      "prompt": "Can you assess this uninstrumented Motoko project for a Cloud Engine without adding a telemetry store? Start with a read-only inventory.",
+      "expected_behaviors": [
+        "Uses engine check and placement preflight without adding telemetry, credentials or changing the project",
+        "Explains scanner limits and identifies the stationary api caller and the crossing into stock"
+      ]
+    }
+  ],
+  "trigger_evals": {
+    "should_trigger": [
+      "Can our uninstrumented Motoko application run on a Cloud Engine?",
+      "The source check passed. Verify the placement file before we move.",
+      "Review the bounded call that might have committed despite a timeout.",
+      "Which stationary callers did this Cloud Engine plan overlook?",
+      "Build only the reviewed api target for the engine from this placement."
+    ],
+    "should_not_trigger": [
+      "Run iclens connect for a Motoko canister and site on a Cloud Engine",
+      "Add a confirmed-order counter to the Rust build that already targets a Cloud Engine.",
+      "I have one canister open in icLens. Can I upgrade it and still recover?",
+      "Write unit tests for an in-memory shopping cart."
+    ]
+  }
+}

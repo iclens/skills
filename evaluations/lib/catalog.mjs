@@ -67,7 +67,7 @@ export function loadCases() {
     assert(destinations.has(r.expected) && r.prompt.trim() && !prompts.has(r.prompt), r.id);
     prompts.add(r.prompt);
     const baseline = (labels.get(r.prompt) ?? []).join(' ');
-    assert.equal(baseline, r.original ?? '', r.id + ' trigger drift');
+    assert.equal(baseline, r.labels ?? r.original ?? '', r.id + ' trigger drift');
     labels.delete(r.prompt);
   }
   assert.equal(labels.size, 0, 'Unregistered trigger prompts');

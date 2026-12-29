@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { cli, json, run, scratch, write } from '../lib/project.mjs';
+import { cli, json, read, run, scratch, write } from '../lib/project.mjs';
 import { stores } from './store.mjs';
 
 test('source-only success cannot clear a conflicting engine placement', () => scratch('two-canisters-preview', dir => {
@@ -18,7 +19,7 @@ test('source-only success cannot clear a conflicting engine placement', () => sc
   }
   function engine(command, expected) {
     const options = command === 'check' ? [] : ['--environment', 'production', '--network', 'ic', '--placement', 'placement.json'];
-    const r = run(dir, cli, ['engine', command, ...options, '--json']);
+    const r = run(dir, cli, ['engine', command, ...options, '--json'], { env: { PATH: process.env.PATH, HOME: dir } });
     assert.equal(r.status, expected, r.stderr + r.stdout);
     return JSON.parse(r.stdout);
   }
@@ -29,4 +30,97 @@ test('source-only success cannot clear a conflicting engine placement', () => sc
   placement.targets.orders.subnet = subnet;
   write(join(dir, 'placement.json'), placement);
   assert.equal(engine('preflight', 0).status, 'clear');
+  const source = join(dir, 'orders/src/lib.rs');
+  writeFileSync(source, read(source) + '\nasync fn lookup() { ic_cdk::call::Call::bounded_wait(find_peer(), "read").await; }');
+  const orders = engine('preflight', 3).targets.find(t => t.name === 'orders');
+  assert.equal(orders.findings[0].code, 'dynamic_peer');
+}));
+
+function project(check) {
+  scratch('engine-route', dir => {
+    const path = join(dir, 'placement.json');
+    const placement = json(path);
+    function engine(status, ...args) {
+      write(path, placement);
+      const r = run(dir, cli, ['engine', ...args, '--json', '--network', 'pocketic', '--environment', 'staging',
+        '--placement', 'placement.json'], { env: { PATH: '', HOME: dir } });
+      assert.equal(r.status, status, r.stderr + r.stdout);
+      if (status === 1) return r.stderr;
+      return JSON.parse(r.stdout);
+    }
+    const file = join(dir, 'api.mo');
+    const source = read(file);
+    check(placement, engine, call => writeFileSync(file, source.replace('await inventory.available()', call)));
+    assert(!existsSync(join(dir, '.iclens')));
+  });
+}
+
+test('stationary callers, external peers, environment and target are never inferred', () => project((p, engine) => {
+  const { api, stock } = p.targets;
+  delete p.targets.api;
+  assert.match(engine(1, 'preflight'), /including stationary callers/);
+  p.targets.api = api;
+  p.network = 'ic';
+  assert.match(engine(1, 'preflight'), /placement does not match --network/);
+  p.network = 'pocketic';
+  p.environment = 'prod';
+  assert.match(engine(1, 'plan'), /placement does not match --environment/);
+  p.environment = 'staging';
+  assert.match(engine(1, 'build', 'other'), /unknown engine build target other/);
+  delete api.peers.inventory;
+  assert.equal(engine(3, 'preflight').targets[0].findings[0].code, 'unknown_peer');
+  p.observed.external = { subnet: stock.subnet, canister_id: stores.traces };
+  api.peers.inventory = 'external';
+  assert.equal(engine(3, 'preflight').targets[0].findings[0].callee, 'external');
+}));
+
+test('restricted payments and ambiguous outcomes stay distinct from candidate reads', () => project((p, engine, set) => {
+  const { api, stock } = p.targets;
+  const place = (from, to) => {
+    api.subnet = p.observed.api.subnet = from;
+    stock.subnet = p.observed.stock.subnet = to;
+  };
+  const ordinary = api.subnet, cloud = stock.subnet;
+  for (const [from, to] of [[ordinary, cloud], [cloud, ordinary], [cloud, cloud]]) {
+    place(from, to);
+    for (const amount of ['1', 'amount']) {
+      set(`await (with cycles = ${amount}; timeout = 15) inventory.available()`);
+      assert.equal(engine(3, 'plan').targets[0].findings[0].code, 'cycles');
+    }
+    set('await (with cycles = 0; timeout = 15) inventory.available()');
+    if (from === to) engine(0, 'preflight');
+    else {
+      const [f] = engine(2, 'preflight').targets[0].findings;
+      assert.equal(f.code, 'unknown_outcome');
+      assert(f.review_id && !f.transformation);
+      p.reviewed_unknown = [f.review_id];
+      engine(0, 'preflight');
+      p.reviewed_unknown = [];
+    }
+  }
+  place(ordinary, ordinary);
+  set('await (with cycles = 1) inventory.available()');
+  engine(0, 'preflight');
+  place(ordinary, cloud);
+  set('await inventory.transfer()');
+  assert(!engine(3, 'plan').targets[0].findings[0].transformation);
+}));
+
+test('only the exact read proposal clears the plan and stale reviews publish nothing', () => project((p, engine, set) => {
+  const draft = engine(2, 'plan');
+  const [f] = draft.targets[0].findings;
+  assert.equal(f.code, 'review_read');
+  assert.equal(f.call.method, 'available');
+  assert.equal(f.transformation.timeout_seconds, 15);
+  p.reviewed_reads = [f.transformation.read_id];
+  assert.equal(engine(0, 'plan').digest, draft.digest);
+  assert.equal(engine(3, 'preflight').targets[0].findings[0].code, 'wait');
+  p.read_timeout_seconds = 20;
+  assert.match(engine(1, 'plan'), /stale/);
+  p.reviewed_reads = [];
+  assert.match(engine(1, 'build', 'api', '--expect-digest', draft.digest), /inputs have changed/);
+  p.read_timeout_seconds = 15;
+  p.reviewed_reads = [f.transformation.read_id];
+  set('await (with cycles = 0) inventory.available()');
+  assert.match(engine(1, 'plan'), /stale/);
 }));

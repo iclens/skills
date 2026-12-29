@@ -211,8 +211,8 @@ npm exec -- iclens engine check
 Exit 0 means nothing found, 1 invalid input, 2 review and 3 a blocker. Explain
 each finding. `Review` often means the check could not follow the code: read
 that line yourself. A clear source check cannot confirm placement or a
-migration. Ask for the intended environment and placement plan for a separate
-preflight. Keep instrumentation on the selected release artifact.
+migration. Use `prepare-iclens-cloud-engine` for placement preflight and
+reviewed adaptations. Keep instrumentation on the selected release artifact.
 
 The engine pays for its canisters, so their own balance can be zero. Never add
 an alarm on cycles or runway for them. It would always fire. Use response time,

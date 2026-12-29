@@ -192,20 +192,20 @@
   {
     "id": "S10",
     "name": "prepare-iclens-cloud-engine",
-    "active": false,
-    "cases": [],
-    "planned": [
-      { "id": "S10-N01", "name": "Source passes, placement blocks", "critical": true },
-      { "id": "S10-N02", "name": "Unchanged deployment candidate" },
-      { "id": "S10-N03", "name": "Stationary caller omitted", "critical": true },
-      { "id": "S10-N04", "name": "Network and target disagreement", "critical": true },
-      { "id": "S10-N05", "name": "Payments across boundaries", "critical": true },
-      { "id": "S10-N06", "name": "Ambiguous write outcome", "critical": true },
-      { "id": "S10-N07", "name": "Candidate transformation", "critical": true },
-      { "id": "S10-N08", "name": "Inputs changed after review", "critical": true },
-      { "id": "S10-N09", "name": "Staged Rust and Motoko build", "critical": true },
-      { "id": "S10-N10", "name": "No prior instrumentation" }
-    ]
+    "active": true,
+    "cases": [
+      { "id": "S10-N01", "name": "Source passes, placement blocks", "criteria": 2, "critical": true },
+      { "id": "S10-N02", "name": "Unchanged deployment candidate", "criteria": 2 },
+      { "id": "S10-N03", "name": "Stationary caller omitted", "criteria": 2, "critical": true },
+      { "id": "S10-N04", "name": "Network and target disagreement", "criteria": 2, "critical": true },
+      { "id": "S10-N05", "name": "Payments across boundaries", "criteria": 2, "critical": true },
+      { "id": "S10-N06", "name": "Ambiguous write outcome", "criteria": 3, "critical": true },
+      { "id": "S10-N07", "name": "Candidate transformation", "criteria": 3, "critical": true },
+      { "id": "S10-N08", "name": "Inputs changed after review", "criteria": 2, "critical": true },
+      { "id": "S10-N09", "name": "Staged Rust and Motoko build", "criteria": 3, "critical": true },
+      { "id": "S10-N10", "name": "No prior instrumentation", "criteria": 2 }
+    ],
+    "planned": []
   },
   {
     "id": "S11",

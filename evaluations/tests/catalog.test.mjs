@@ -64,7 +64,7 @@ test('every command, example and criterion is reviewed and numbered mistakes hav
   }
 });
 
-test('CLI states are exhaustive and the nine skills have no outstanding migration failures', () => {
+test('CLI states are exhaustive and active skills have no outstanding migration failures', () => {
   assert.deepEqual(states('verify').sort(), ['arrived','missing_grant','never','no_access','not_deployed','older_only','refused','unavailable','unconfirmed']);
   assert.deepEqual(states('query').sort(), ['answered','expired','no_access','partial','pending','unavailable']);
   assert.deepEqual(pending(), []);

@@ -1,0 +1,73 @@
+---
+name: prepare-iclens-cloud-engine
+description: "Check whether a Rust or Motoko Internet Computer application can run on a Cloud Engine using the icLens CLI, even without telemetry. Use for placement preflight, stationary callers, cycle payments, bounded waits, SYS_UNKNOWN, reviewing an engine plan or building a reviewed local Wasm. For telemetry hooks use instrument-icp-canister. Leave deployment, moving state, recovery and general Cloud Engine programming outside this assessment."
+license: Apache-2.0
+compatibility: "Tested with @iclens/cli 0.4.0. Use a trusted project with its Cargo or Mops toolchain for local builds."
+metadata:
+  title: "Prepare an application for a Cloud Engine"
+  category: Development
+  summary: "Check callers and placement, then verify an optional staged build before handoff."
+  keywords: "icLens, ICP, Cloud Engine, preflight, placement, Rust, Motoko, bounded wait, SYS_UNKNOWN, Wasm"
+---
+
+# Prepare an application for a Cloud Engine
+
+Determine whether the **original source** works for a proposed placement.
+Only prepare an adapted local artifact if the user requests one. Never move a
+canister, deploy, fund, grant access or approve a call. No telemetry setup,
+signing identity or destination is required.
+
+## Establish the scope
+
+Confirm the project root, environment, network, intended changes and existing
+IDs. Ask for independently verified current routing and its observation time.
+Use the project's installed CLI. The examples use `staging` and `pocketic`.
+Substitute the confirmed pair everywhere.
+
+```bash
+npm exec --no -- iclens --version
+npm exec --no -- iclens engine check --json
+npm exec --no -- iclens engine check --template
+```
+
+Compare the inventory with the whole application. The template prints a
+blank snapshot. Keep any existing snapshot intact. Resolve omissions using
+[Placement](references/placement.md). If facts are missing, report exactly
+which ones and stop short of a readiness decision.
+
+## Check the original source
+
+```bash
+npm exec --no -- iclens engine preflight --environment staging --network pocketic --placement placement.json --json
+```
+
+Capture the exit code and both output streams. Inspect each target's
+`intent`, `mismatch` and `findings`, including the file, line, route and reason.
+
+| Exit | Decision |
+| --- | --- |
+| 0 | No open finding in this scope. A clear preflight makes the original source a candidate for normal release checks. |
+| 1 | Invalid input, stale review or build error. Preserve the diagnostic from stderr. A JSON report may be absent. |
+| 2 | Review required. Resolve unsupported or uncertain calls individually. |
+| 3 | Blocked. Identify the conflicting mapping, route, payment or wait. |
+
+Use [Call review](references/call-review.md) for each crossing. A blocked
+original may have an eligible read adaptation. If requested, follow
+[Build verification](references/build-verification.md) for the whole plan
+and one named artifact. Never convert a payment or write to make a plan pass.
+
+## Mistakes that change the decision
+
+1. **Trusting source alone.** A clear scan cannot establish live placement.
+2. **Omitting a caller that stays put.** Moving its peer can change its route.
+3. **Treating a timeout as a failed write.** Reconcile the outcome before any retry.
+4. **Reusing an old approval.** Changed inputs need a fresh report and human review.
+
+## Return the decision
+
+Give one row per target with ID or creation intent, observed and proposed
+subnet, affected calls and blockers. Separate unchanged compatibility from
+any adapted build. Include unresolved peers, evidence still needed and the
+next authorized step. If built, report the exact artifact and checks.
+Moving state or protecting an existing canister needs a separate operations
+review. A local build changes neither routing nor live data.
