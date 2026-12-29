@@ -1,6 +1,6 @@
 ---
 name: iclens-alerts
-description: "Set up icLens alerts for an Internet Computer application, with or without an Astelon: pick a ready-made condition (rejected requests, slow responses, traps, missing metrics, failed server steps, new website errors), or draft a custom PromQL rule with the right canister label, threshold, unit and timing, and hand it to a person to save. Covers alert services in This browser, rules in an Astelon, recording rules, Email, Slack and webhook receivers, and submitAssistantRule over ICP MCP. Use when a user wants an alert, a threshold, a PromQL rule or a recording rule, asks to be notified when an app or canister fails, slows down, stops reporting or runs low on cycles, or has an alert that never fires. Do NOT use for Grafana dashboards (use iclens-grafana-and-prometheus), to find out why an app is slow or failing (use investigate-iclens-application), or for alerting outside icLens."
+description: "Use for icLens alert conditions, including which presets work with Performance data alone. Draft notification thresholds, PromQL alerts and recording rules for an application or Astelon. Troubleshoot rules that never fire and check Email, Slack and webhook delivery. A person reviews and saves changes."
 license: Apache-2.0
 compatibility: "Performance data arriving in icLens, in a separate store, on a Cloud Engine or in an Astelon. submitAssistantRule needs an Astelon and the ICP MCP connector in Actions & questions mode"
 metadata:
@@ -49,6 +49,13 @@ Open the application and use **Turn on alerts** when offered. Check existing
 rules first. Choose only conditions offered for this application's signals.
 An enabled condition may still be visible without current data.
 
+For latency and failures with Performance alone, use **Gets slow** and
+**Requests fail**. Leave store placement unknown until confirmed. There
+is no preset for matching error text in logs. Explain all three prerequisites
+for the other signals. **Crashes** needs crash collection, **Requests fail
+in its code** needs Requests, and **The website has a new error** needs
+website data. Confirm each before recommending it.
+
 | Choice | Evidence to check |
 | --- | --- |
 | **Requests fail** | Failed share of measured server calls over five minutes |
@@ -61,7 +68,6 @@ An enabled condition may still be visible without current data.
 For **Requests fail**, Motoko throws and instrumented Rust traps after an
 `await` can count. A normal decline or `Err` needs an appropriate failure
 rule to count. For business declines prefer an explicit outcome counter.
-A text log alone cannot drive a failed-request preset.
 
 Check which canisters, store or site each selection covers. When prompted
 with **Let them**, the owner reviews the exact reader, data and store before

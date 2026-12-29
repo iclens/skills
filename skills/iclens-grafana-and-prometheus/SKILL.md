@@ -1,6 +1,6 @@
 ---
 name: iclens-grafana-and-prometheus
-description: "Chart icLens Performance data in Grafana or any Prometheus-compatible client, with or without an Astelon, and scrape one instrumented canister's own metrics with Prometheus. Covers the read-only Prometheus query API of an Astelon and of a separate store (raw.icp0.io address, bearer credential, Grafana data source, PromQL subset, canister label, series names), and a canister's own /metrics route or the iclens metrics export exporter. Use when a user wants Grafana dashboards or PromQL over icLens data, Prometheus to scrape a canister, or hits a 401 or 503 or an empty panel on that data source. Do NOT use to draft alert rules (use iclens-alerts), for assistant questions over ICP MCP (use investigate-with-astelon), to instrument a canister (use instrument-icp-canister), or for Prometheus outside the Internet Computer."
+description: "Use for Prometheus scrapes of ICP canisters, including saved exporter responses, up and iclens_target_read_success. Check target reads and sample freshness. Connect Grafana to the icLens Prometheus query API, choose PromQL and labels, or diagnose a 401, 503 or empty panel. For alert rules use iclens-alerts."
 license: Apache-2.0
 compatibility: "Performance data in a separate store, on a Cloud Engine or in an Astelon; Grafana with the built-in Prometheus data source; the latest @iclens/cli for canister scraping"
 metadata:
@@ -20,8 +20,11 @@ query API**, which Grafana's stock Prometheus data source reads unchanged. It is
 a query API, not a scrape target: Prometheus cannot scrape a store, and nothing
 can write through it.
 
-Separately, an **instrumented canister** keeps its own registry of metrics,
-which Prometheus can scrape directly, without any store.
+Separately, Prometheus can scrape an **instrumented canister**. For a saved
+exporter response, `up` only confirms the scrape. If
+`iclens_target_read_success` is 0, the upstream read failed. Check the
+authorized reader, metrics policy, target canister ID and network. Require
+a successful read and fresh samples before assessing application health.
 
 **Find out where the data is first. Never assume an Astelon.** Three things
 depend on it:
@@ -279,8 +282,6 @@ the push and removes private reads.
    `iclens_canister_balance_cycles` for a canister that sends data.
 3. `rpc_server_call_duration_seconds_count`, selected with the right label for
    the store, returns rows after one update call and one flush (60 s by default).
-4. For the loopback exporter, HTTP 200 and `up` only confirm the scrape.
-   `iclens_target_read_success 0` means the upstream read failed. Check the
-   configured identity, metrics policy, network and canister. Require a value
-   of 1 and fresh samples. On the certified route inspect whether
+4. On the loopback exporter, confirm `iclens_target_read_success 1` and
+   fresh samples for the intended target. On the certified route check whether
    `iclens_metrics_snapshot_timestamp_seconds` advances at the configured interval.

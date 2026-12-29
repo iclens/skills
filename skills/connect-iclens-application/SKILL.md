@@ -1,6 +1,6 @@
 ---
 name: connect-iclens-application
-description: "Connect an existing Internet Computer application to icLens from the setup code its console gives (iclens connect ic1_…), then confirm what arrived with iclens verify. Covers the preview and approval, the build, which files the user deploys, and what each arrival state and refusal means, for Rust and Motoko canisters and Vite sites, whether data goes to an Astelon, to stores on a Cloud Engine or to separate stores. Use for setup_code_newer or an unknown preview field. Never strip fields from a setup code. Use when a user pastes an ic1_ code or an iclens connect command, asks for a first look at an app in icLens without changing source, or asks whether a connect build is reporting. Do NOT use to add instrumentation to the source or record business outcomes (use instrument-icp-canister or instrument-icp-frontend), or to diagnose a sender that was not set up with a code (use check-telemetry-sender)."
+description: "Use for an ic1_ setup code, iclens connect, setup_code_newer or a first icLens build without editing source. Preview the original code, review mappings, prepare a Rust, Motoko or Vite build after approval and verify delivery after the user's deployment. For permanent source instrumentation use the canister or frontend guide."
 license: Apache-2.0
 compatibility: "Tested with @iclens/cli 0.4.0, Node 24.22.2, icp-cli 1.8.0 and the project's build tools"
 metadata:
@@ -69,8 +69,12 @@ Ask before installing a compatible version or updating the lockfile. Recheck
 the version. Preserve existing project tooling.
 
 If the setup mentions a removed `namespace` or `scope`, get a fresh single-store
-code from the console. Leave the old code intact. An unknown future field
-instead needs a compatible CLI.
+code from the console. Leave the old code intact.
+
+For `setup_code_newer` or an unknown future field, keep the original code.
+Compare the versions above. Ask for approval of the specific CLI and lockfile
+change and wait. Preview the unchanged code after the approved update. If
+the latest release still refuses it, report the incompatibility and stop.
 
 Read the JSON from every command below. A failure has `ok: false` and
 `reasons`, each with a `code` and a `message`. Report any `reasons`, even when
@@ -186,7 +190,7 @@ These codes are in `reasons`. The two about a site can also be in `notes`.
 
 | `code` | Do |
 | --- | --- |
-| `setup_code_newer` | Keep the original code intact. Compare installed and published CLI versions. If an upgrade could help, ask whether the user approves that version and lockfile change, then wait. Preview again after the approved update. If the newest release still refuses, say so and stop. |
+| `setup_code_newer` | Follow step 1. Never edit the code to bypass the version check. |
 | `setup_code_invalid` | For a removed selector request a current setup. Otherwise ask for a fresh complete code. |
 | `unmatched_canister` | Check you are at the project root and in the right deployment, and try `--environment NAME`. The deployed name must match a Cargo or Mops canister, or the site's folder. Never invent a mapping or leave a canister out. |
 | `ambiguous_match` | Show the candidates from `message` and let the user settle which is right. Do not pick one. |

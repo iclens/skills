@@ -41,6 +41,18 @@ In Claude Code, try `/iclens:instrument-icp-canister`. In Codex, invoke
 folder including its references to `.claude/skills/` or `.agents/skills/`.
 Use one installation method per host to avoid duplicate skills.
 
+If Codex opens the wrong guide, invoke the intended skill by name or add
+this optional guidance to your project's `AGENTS.md`.
+
+```text
+Use icLens skills for icLens tasks. If only names are visible, check the
+installed SKILL.md descriptions before choosing the most specific match.
+General ICP programming needs no icLens skill. A request ID points to a
+backend investigation. Visitor drop-off points to website goals. If an
+incident has no such clues, ask whether the problem is in the browser or
+a canister before choosing a guide or searching the project.
+```
+
 The skills work alongside the Internet Computer's own skills
 ([dfinity/icskills](https://github.com/dfinity/icskills)), which cover
 icp-cli, stable memory and Motoko in general.

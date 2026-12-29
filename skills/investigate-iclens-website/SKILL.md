@@ -1,6 +1,6 @@
 ---
 name: investigate-iclens-website
-description: "Use existing icLens Websites reports to investigate checkout drop-off or changes in goal conversion and traffic. Trace browser errors and page speed to releases, or compare feature exposure and test results. Identify the first changed step and report evidence gaps. For an unspecified slowdown or failure, clarify the affected surface before choosing a skill. Use instrument-icp-frontend to add collection, investigate-iclens-application for a matching backend request and iclens-alerts for notification rules."
+description: "Analyze existing website goals, funnels and conversion in icLens. Use for drop-off, eligible visits and completions, or a goals JSON file comparing steps before and after a release. Report visits lost and the percentage point change. Also diagnose recorded browser errors, Web Vitals and experiments in icLens Websites. For an unspecified slowdown ask which surface is affected before selecting a skill."
 license: Apache-2.0
 compatibility: "icLens Websites with authorized access to the relevant site and collector, or an anonymized report supplied by the user"
 metadata:
@@ -53,7 +53,10 @@ target, method, bounded time range and permitted correlation evidence.
 ## Report
 
 Lead with the measured change, counts, denominator and comparable population.
-Name the first affected step or symptom and the view that supports it.
+For goals, show the visits lost at each transition in both periods
+(previous step count minus next step count) and the loss rates. Give the
+overall rate change in percentage points. Name the first changed step or
+symptom and the view that supports it.
 Distinguish observations from explanations. State confidence, coverage gaps,
 a competing explanation and the smallest read-only check that could tell
 them apart. If the evidence is insufficient, say which conclusion is open.

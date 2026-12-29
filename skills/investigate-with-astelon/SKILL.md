@@ -130,7 +130,16 @@ installed entity catalogue. If access is refused, check the address and grant.
 
 ### 4. Metrics: `metra_sample`
 
-The expression is PromQL in the Astelon's subset. It is evaluated as a range
+Keep expressions as PromQL **strings** and timestamps as integer
+nanoseconds. Split expressions into groups of at most six. For each group
+split long ranges at interior boundaries. Use `ge` at the start and `lt`
+at the next boundary, then `ge` at that same boundary in the next window.
+Use `le` for an inclusive final end. Every window must have start strictly
+before end and span at most 30 days. Page each group and window separately.
+Use symbols in prose only. In JSON, supply actual integer bounds and
+quoted expressions as in the example.
+
+Each expression is evaluated as a range
 with about 100 points per series ((end − start) / 99). Put the canister in
 the PromQL selector, and add a `canister_id` predicate (`eq`, or `in` with up
 to 50 values) to keep only registry canisters' rows. The predicate matches the

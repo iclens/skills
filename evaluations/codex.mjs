@@ -19,11 +19,15 @@ export function observedReads(events, names) {
   const reads = new Set();
   for (const item of completed) {
     if (item.type !== 'command_execution') continue;
-    for (const [, name] of item.command.matchAll(/\/([\w-]+)\/SKILL\.md\b/g)) {
-      if (!names.includes(name)) continue;
-      const lines = read(join(root, 'skills', name, 'SKILL.md')).split('\n');
-      const output = new Set((item.aggregated_output ?? '').split('\n'));
-      if (lines.some(s => s.length >= 30 && output.has(s))) reads.add(name);
+    const output = new Set((item.aggregated_output ?? '').split('\n'));
+    // Shells can group the folder names or open a guide and a reference together.
+    const paths = /\/([\w-]+|\{[\w-]+(?:,[\w-]+)+\})\/(?:SKILL\.md\b|\{SKILL\.md,)/g;
+    for (const [, folders] of item.command.matchAll(paths)) {
+      for (const name of folders.replace(/[{}]/g, '').split(',')) {
+        if (!names.includes(name)) continue;
+        const lines = read(join(root, 'skills', name, 'SKILL.md')).split('\n');
+        if (lines.some(s => s.length >= 30 && output.has(s))) reads.add(name);
+      }
     }
   }
   return [...reads];
@@ -31,10 +35,12 @@ export function observedReads(events, names) {
 
 if (import.meta.main) {
   const { values } = parseArgs({ options: {
-    live: { type: 'boolean' }, model: { type: 'string' }, only: { type: 'string' },
+    live: { type: 'boolean' }, behavior: { type: 'boolean' }, model: { type: 'string' }, only: { type: 'string' },
   } });
-  const tasks = schedule('routing', { pilot: true }).filter(t => !values.only || t.id === values.only);
-  assert(tasks.length, 'Choose a routing pilot ID');
+  const kind = values.behavior ? 'behavior' : 'routing';
+  const tasks = schedule(kind, { pilot: true, baseline: false })
+    .filter(t => !values.only || t.id === values.only);
+  assert(tasks.length, 'Choose a ' + kind + ' pilot ID');
   const bundle = bundleHash(inventory());
   console.log({ bundle, prompts: tasks.map(t => t.id), live: !!values.live });
   if (!values.live) process.exit(0);
@@ -50,7 +56,7 @@ if (import.meta.main) {
   const dir = mkdtempSync(join(output, 'codex-'));
   console.log(dir);
   write(join(dir, 'manifest.json'), { bundle, tasks, host: host.stdout.trim(), model: values.model });
-  for (const task of tasks) scratch(null, project => {
+  for (const task of tasks) scratch(task.fixture, project => {
     cpSync(join(root, 'skills'), join(project, '.agents/skills'), { recursive: true });
     const result = spawnSync('codex', ['exec', '--ephemeral', '--ignore-user-config', '--no-subagents',
       '--sandbox', 'read-only', '--skip-git-repo-check', '--json', '--model', values.model, '--effort', 'low',

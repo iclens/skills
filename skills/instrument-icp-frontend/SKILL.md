@@ -24,7 +24,11 @@ Names are sent as numbers the collector approved. The project keeps the list in
 
 1. **Consent first.** Send no measurements until the visitor agrees. Never grant for
    them, and never add a second consent control. A site without one gets a
-   notice and a setting. See [Consent](references/consent.md).
+   notice and a setting. See [Consent](references/consent.md). For
+   [replay](references/replay.md), require a separate opt-in. Exclude
+   payment and other private flows even with consent. Use only approved
+   numeric screen and action codes. Abort capture on entry or withdrawal.
+   Never promise deletion of stored recordings.
 2. **Keep content out of telemetry.** No URLs, search text, names, principals or amounts
    tied to a person. An event's values come from a short list or a range.
 3. **A code is permanent.** The collector stores numbers, so a reused code

@@ -29,12 +29,13 @@ test('Astelon accepts bounded read-only queries and rejects incomplete or mutati
     const [workspace, fleet, sample] = blocks('investigate-with-astelon', 'json');
     const quote = text => JSON.stringify(text.replaceAll(/\n\s*/g, ''));
     const page = (limit, offset = 0) => quote(JSON.stringify({ start: 'canister', limit, offset }));
-    const range = (count, extra = 0) => {
+    const maxSpan = 30 * 86400_000_000_000;
+    const range = (count, span = maxSpan, exclusive = false) => {
       const query = JSON.parse(sample);
       const values = Array.from({ length: count }, (_, i) => 'm' + i);
       query.where.and[0] = { in: { field: 'expression', value: values } };
       query.where.and[2].ge.value = 1;
-      query.where.and[3].le.value = 1 + 30 * 86400_000_000_000 + extra;
+      query.where.and[3] = { [exclusive ? 'lt' : 'le']: { field: 'observed_at_nanos', value: 1 + span } };
       query.select = entities.find(([, name]) => name === query.start)[2].split(', ');
       return quote(JSON.stringify(query));
     };
@@ -82,7 +83,10 @@ test('Astelon accepts bounded read-only queries and rejects incomplete or mutati
         refused(${quote(sample)}, absent);
         refused(${range(6)}, absent);
         refused(${range(7)}, "metra_sample supports at most six expressions");
-        refused(${range(6, 1)}, "metra_sample range cannot exceed 30 days");
+        refused(${range(6, maxSpan + 1)}, "metra_sample range cannot exceed 30 days");
+        refused(${range(6, maxSpan, true)}, absent);
+        refused(${range(1, 1)}, absent);
+        refused(${range(1, 0)}, "metra_sample time bounds must be positive and ordered");
       };
     `);
     const wasm = join(tmp, 'scope.wasm');

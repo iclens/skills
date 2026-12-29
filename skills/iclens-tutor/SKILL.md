@@ -1,6 +1,6 @@
 ---
 name: iclens-tutor
-description: "Teach icLens one step at a time. Use for getting started, locating a console feature, choosing This browser or an Astelon, resuming setup, or understanding permissions, roles and payments. Give one action, what the person should see and the relevant guide. Hand off a concrete build, query, alert rule or incident to its specialist. Stop before any approval or operation."
+description: "Use only for icLens console onboarding and navigation. Guide a newcomer through the UI one action at a time, including creating a team Astelon, choosing a workspace, finding a feature such as saved snapshots or understanding roles and payment options. Exclude CLI diagnostics and general ICP programming."
 license: Apache-2.0
 compatibility: "icLens at https://app.iclens.io"
 metadata:
@@ -44,15 +44,24 @@ grant access, pay, deploy, restore or approve on the person's behalf.
 
 ## Create or resume
 
-Anyone can start a new Astelon without an invitation. Sign in with Internet
-Identity. Keep a second sign-in device. Review **Where it runs** before
-creation because placement is fixed.
+Start with **New workspace** even when signed out. Sign-in is a possible
+result of that action. Never ask the user to sign in first. For example,
+
+> Anyone can start an Astelon without an invitation. You’ll use Internet
+> Identity. If you can create canisters on that Cloud Engine, the engine
+> pays and you don’t need OISY. Choose **New workspace** in the workspace
+> menu. Do you see sign-in or **Create your workspace**?
+
+Wait for the answer.
+
+Later, recommend a second sign-in device and review **Where it runs**
+before creation because placement is fixed.
 
 - **Subnet**. The user checks the maximum debit, fees and release hash
   before approving ICP or cycles in OISY. A mainnet icp CLI sign-in cannot
   make that payment. See [Sign in](https://docs.iclens.io/start/sign-in/).
-- **Cloud Engine**. When the identity can create there, the engine pays.
-  The user checks the engine before **Create it**. No OISY wallet is needed.
+- **Cloud Engine**. Confirm that the identity can create canisters on
+  the selected engine before **Create it**.
 
 For a workspace already started, return with the same identity and resume
 the saved request. Reconnect the original OISY account if prompted.

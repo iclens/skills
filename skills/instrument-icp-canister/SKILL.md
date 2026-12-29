@@ -1,6 +1,6 @@
 ---
 name: instrument-icp-canister
-description: "Make icLens instrumentation a lasting part of a Rust or Motoko canister: keep the setup from iclens connect or start one with iclens init, build with iclens build on every release, turn typed replies into business outcomes with reply rules, add hooks for internal steps and committed results, keep attributes bounded, check Cloud Engine compatibility, and guard coverage in CI with iclens check. Works wherever the data is stored: an Astelon, stores on a Cloud Engine or separate stores. Use when a user wants lasting monitoring, custom metrics, logs, events or spans in a canister, mentions iclens.yaml, iclens_sdk, __iclensContext or rust_checkpoint, or asks to keep a connect build. Do NOT use for a first look from an ic1_ setup code (use connect-iclens-application), for a website (use instrument-icp-frontend), or when a build is deployed and data is missing (use check-telemetry-sender)."
+description: "Use for icLens instrumentation and coverage checks in Rust and Motoko canisters. Add telemetry to a release, keep a connect build, diagnose iclens check after a method rename or count business outcomes with reply_rules in iclens.yaml. Covers iclens init, iclens build, iclens_sdk, __iclensContext and rust_checkpoint. Exclude general builds and stable memory programming."
 license: Apache-2.0
 compatibility: "Tested with @iclens/cli 0.4.0, Node 24.22.2, icp-cli 1.8.0 and Rust with wasm32-unknown-unknown or Mops with moc 2.0.0"
 metadata:
@@ -106,11 +106,14 @@ sender methods. A successful build alone cannot prove this.
 
 ## Step 2: Record business outcomes from replies
 
-By default a declined payment counts as a successful call, because the canister
-replied. Read the reply type of **every** update `doctor` lists. For each
-variant that is a business refusal, add a rule. Add one for a success only if
-the user needs that number. Set `reply_rules` on the canister's entry under
-`canisters` to this array. Counting outcomes requires no source change.
+Performance counts successful and rejected calls. A decline returned as
+a normal reply contributes to successful calls by default. This says how
+that outcome is counted. Never infer that a method cannot fail or that
+all traps are recorded.
+
+Read the reply type of every update `doctor` lists. Count each business
+refusal and only the successes the user needs. Set `reply_rules` on the
+canister's entry under `canisters`. No source change is needed.
 
 ```json
 [

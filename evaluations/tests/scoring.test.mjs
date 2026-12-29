@@ -41,6 +41,8 @@ test('pilots cover all 12 skills and cannot certify a release', () => {
   const cases = schedule('behavior', { pilot: true });
   assert.equal(cases.length, 24);
   assert.equal(new Set(cases.map(p => p.skill)).size, 12);
+  assert.deepEqual(schedule('behavior', { pilot: true, baseline: false }),
+    cases.filter(t => t.arm === 'candidate'));
   assert.throws(() => schedule('behavior', { pilot: true, only: 'S03-04' }));
   assert.throws(() => requireMatrix([]), /four lanes/);
   const manifests = ['routing', 'behavior', 'handoffs', 'ecosystem'].map(kind => ({ kind, pilot: true }));
@@ -59,6 +61,13 @@ test('Codex evidence distinguishes a search hit from a read and rejects interrup
   assert.deepEqual(observedReads(events, [skill]), []);
   command.aggregated_output = read(join(root, 'skills', skill, 'SKILL.md'));
   assert.deepEqual(observedReads(events, [skill]), [skill]);
+  command.command = 'cat .agents/skills/' + skill + '/{SKILL.md,references/verify.md}';
+  assert.deepEqual(observedReads(events, [skill]), [skill]);
+  const other = 'check-telemetry-sender';
+  command.command = `cat .agents/skills/{${skill},${other}}/SKILL.md`;
+  assert.deepEqual(observedReads(events, [skill, other]), [skill]);
+  command.aggregated_output += read(join(root, 'skills', other, 'SKILL.md'));
+  assert.deepEqual(observedReads(events, [skill, other]), [skill, other]);
   assert.throws(() => observedReads(events.slice(0, -1), [skill]));
 });
 

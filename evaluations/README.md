@@ -149,9 +149,11 @@ the account. Preserve the first result and stop on a containment breach.
   override the defaults `claude-opus-5-6` and `haiku`. The host can stop early.
 - For Codex, run `npm run eval:codex -- --live --model MODEL --only R017`
   with a ChatGPT login and the pinned Codex CLI. Omit `--only` to run the
-  14-prompt pilot. It uses fresh read-only projects, low effort and no
-  subagents. It does not impose a dollar cap. Review the saved JSONL commands
-  and final response. A matching path and returned file content are evidence
+  14 routing prompts. Use `--behavior` for the 12 candidate tasks with their
+  fixtures, optionally selecting one with `--only S03-04`. Both pilots use
+  fresh read-only projects, low effort and no subagents. Neither imposes
+  a dollar cap. Review the saved JSONL commands and final response.
+  A matching path and returned file content are evidence
   of a read. Search hits, implicit context and a bare mention cannot prove
   activation. Keep this diagnostic separate from Claude's native Skill calls.
 - The legacy `node evaluations/run.mjs SKILL ["CASE NAME"]` command starts a

@@ -1,6 +1,6 @@
 ---
 name: operate-iclens-canister
-description: "Inspect one Internet Computer canister in icLens and prepare a human review for a start, stop, upgrade, reinstall, removal, snapshot, recovery or interrupted operation. Use for target health, who can act, module verification, rollback limits and uncertain outcomes. Read-only, with no execution. Use iclens-tutor for basic navigation, prepare-iclens-cloud-engine for placement compatibility and investigate-with-astelon for fleet questions."
+description: "Review the effects of an ICP canister snapshot restore, copy, lost reply, transfer or controller change. For finding a console screen use iclens-tutor. Review a specific canister's health, authority and rollback options in icLens before start, stop, upgrade, reinstall or removal. Read-only. Exclude stable memory programming and general upgrade tutorials."
 license: Apache-2.0
 compatibility: "icLens console, using public or authorized evidence from This browser or an Astelon"
 metadata:
@@ -34,6 +34,17 @@ and ask the operator for a current readout when needed.
 4. For a health question, report the observed condition, unknowns and one
    safe check. For a change, use [Code and lifecycle](references/code-and-lifecycle.md)
    and [Snapshots and recovery](references/snapshots-and-recovery.md).
+
+## Review a restore
+
+Answer for the requested canister first. Separate a pending copy from a
+restore. Check the actor against the permission table before naming a role.
+
+| Include in the answer | Evidence and decision |
+| --- | --- |
+| What rolls back | Code and memory return to the snapshot. Later local writes can disappear. Controllers, spent cycles and external transfers do not roll back. |
+| What can be paid twice | Match each later transfer by time and ledger receipt. Reconcile the restored records and prevent duplicate processing before resuming writes. |
+| What the operator must verify | After restoring, check the module, application data, running status and fresh telemetry. |
 
 ## Mistakes that invalidate a review
 

@@ -1,6 +1,6 @@
 ---
 name: prepare-iclens-cloud-engine
-description: "Check whether a Rust or Motoko Internet Computer application can run on a Cloud Engine using the icLens CLI, even without telemetry. Use for placement preflight, stationary callers, cycle payments, bounded waits, SYS_UNKNOWN, reviewing an engine plan or building a reviewed local Wasm. For telemetry hooks use instrument-icp-canister. Leave deployment, moving state, recovery and general Cloud Engine programming outside this assessment."
+description: "Use only for Cloud Engine compatibility and subnet placement of ICP applications, including uninstrumented Rust and Motoko. Interpret iclens engine check, preflight conflicts, creation flags, plan digests and reviewed Wasm builds. Check stationary callers, cycle payments, bounded waits and SYS_UNKNOWN. Exclude setup codes and ordinary builds."
 license: Apache-2.0
 compatibility: "Tested with @iclens/cli 0.4.0. Use a trusted project with its Cargo or Mops toolchain for local builds."
 metadata:
@@ -50,6 +50,11 @@ Capture the exit code and both output streams. Inspect each target's
 | 1 | Invalid input, stale review or build error. Preserve the diagnostic from stderr. A JSON report may be absent. |
 | 2 | Review required. Resolve unsupported or uncertain calls individually. |
 | 3 | Blocked. Identify the conflicting mapping, route, payment or wait. |
+
+For a subnet mismatch, stop and ask for the verified current network,
+canister ID, subnet and observation time alongside the intended target
+subnet. Creation flags cannot move an existing ID. Preserve `observed`
+and the existing mapping even when the source scan passed.
 
 Use [Call review](references/call-review.md) for each crossing. A blocked
 original may have an eligible read adaptation. If requested, follow
