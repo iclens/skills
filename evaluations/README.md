@@ -104,6 +104,9 @@ documented expressions. The Prometheus fixtures check values and units.
 
 ```sh
 npm run eval:plan
+npm run eval:routing -- --pilot
+npm run eval:behavior -- --pilot
+npm run eval:codex
 npm run eval:routing -- --only R024 --once
 npm run eval:behavior -- --only S03-04 --once
 npm run eval:handoffs
@@ -124,6 +127,11 @@ five for critical cases. The control has no icLens skills. Ecosystem pairs
 keep the same neighboring skills. For handoffs supply one ordered trace per
 turn. Handoffs and ecosystem runs currently accept imported evidence only.
 
+A routing pilot covers each specialist once plus an unrelated task and
+one ambiguous symptom. The behavior pilot schedules one pair per skill.
+Use `--single` for a candidate-only behavior run. Never pool a pilot,
+a retry or a different model with the full schedule.
+
 ### Optional account-backed runs
 
 Only use a trusted checkout. Claude Code runs the fixture copy script after
@@ -131,9 +139,21 @@ its trust check. The launcher's cases specify Read, Glob, Grep and Skill.
 The host controls execution order in native paired runs. Keep its tools and
 trust checks enabled. Use a disposable environment without private data.
 
+Check the signed-in account and included usage before running a live case.
+The host estimate is a guardrail. Subscription limits and charges depend on
+the account. Preserve the first result and stop on a containment breach.
+
 - Add `--live --budget 5` to a focused routing or behavior command to authorize
-  Claude plugin evaluation with a USD 5 host limit. `--model` and `--judge`
+  Claude plugin evaluation with a USD 5 host limit. The limit is checked
+  before launching a run. In-flight work may exceed the estimate. `--model` and `--judge`
   override the defaults `claude-opus-5-6` and `haiku`. The host can stop early.
+- For Codex, run `npm run eval:codex -- --live --model MODEL --only R017`
+  with a ChatGPT login and the pinned Codex CLI. Omit `--only` to run the
+  14-prompt pilot. It uses fresh read-only projects, low effort and no
+  subagents. It does not impose a dollar cap. Review the saved JSONL commands
+  and final response. A matching path and returned file content are evidence
+  of a read. Search hits, implicit context and a bare mention cannot prove
+  activation. Keep this diagnostic separate from Claude's native Skill calls.
 - The legacy `node evaluations/run.mjs SKILL ["CASE NAME"]` command starts a
   single account-backed attempt per case immediately. Its default cap is
   USD 5 per invocation. Set `ICLENS_EVAL_BUDGET_USD` to change it.
@@ -145,7 +165,9 @@ trust checks enabled. Use a disposable environment without private data.
 
 In the run directory, write one independently reviewed JSON object per line
 to `observations.jsonl`. Match `key` in the manifest using `case-map.json`
-and the host results. Use the ordered trace files under `results/`. A typical
+and the host results. For live Claude cases use `results/traces.json` to
+find the trace for each key. The reader checks the stored hash, installation,
+successful Skill tool results and arm before scoring. A typical
 routing review looks like this.
 
 ```json
@@ -175,4 +197,6 @@ host behavior incomplete. Never infer a negative from a missing transcript.
 
 A report covers only its schedule. Keep offline controls separate from live
 evidence. Before release, review the full schedules, product integration
-results, proposed public revision and open findings together.
+results, proposed public revision and open findings together. Follow the
+[release checklist](RELEASE.md) for installation, the full matrix and
+maintenance.

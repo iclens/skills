@@ -8,6 +8,12 @@
   "metra": "50577d69a06df34c38e97b493606304514326db3",
   "app": "0.1.29",
   "docs": "0.1.31",
+  "release": {
+    "skills": "1.13.0",
+    "claude": "2.1.352",
+    "codex": "0.180.0-alpha.5.1",
+    "validator": "1.8.0"
+  },
   "toolchain": {
     "node": "24.22.2",
     "icp": "1.8.0",

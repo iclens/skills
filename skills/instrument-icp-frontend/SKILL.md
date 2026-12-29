@@ -6,7 +6,7 @@ compatibility: "@iclens/rum 0.3.0 with the Vite entry, Node 24.22.2, Vite 7 or 8
 metadata:
   title: "Instrument an ICP Frontend"
   category: Observability
-  summary: "Measure a site's real visits with @iclens/rum: consent first, names from one reviewed catalog, outcomes where they are known."
+  summary: "Use @iclens/rum to measure visits and confirmed outcomes with consent and a reviewed event catalog."
   keywords: "RUM, real user monitoring, frontend, Web Vitals, page views, browser errors, consent, event catalog, iclens.catalog.json, observeAgent, RumProvider, Vite, React, @iclens/rum, collector, icLens, Astelon, observability"
 ---
 

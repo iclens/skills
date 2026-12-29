@@ -3,21 +3,16 @@ import test from 'node:test';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { blocks, canister } from '../lib/examples.mjs';
-import { invoke, json, read, root, scratch, write } from '../lib/project.mjs';
+import { read, root } from '../lib/project.mjs';
+import { checkPaymentRules } from '../lib/probes.mjs';
 
-test('Motoko payment rules in the skill produce coverage for the correct method', () => scratch('declined-payment', dir => {
+test('the published payment example passes the same CLI probe as an agent answer', () => {
   const [rules, failed] = blocks(canister, 'json');
-  const file = join(dir, 'iclens.yaml');
-  const config = json(file);
-  config.canisters[0].reply_rules = JSON.parse('{' + rules + '}').reply_rules;
-  write(file, config);
-  assert(invoke(dir, ['check', '--write']).ok);
-  const { shop } = json(join(dir, 'iclens.coverage.json')).targets;
-  assert.equal(shop.reply_rules.length, 2);
+  checkPaymentRules(JSON.parse(rules));
   assert.deepEqual(JSON.parse(failed), { method: 'pay', variant: 'Err', failed: true });
   const recipe = parse(blocks(canister, 'yaml')[0]);
   assert.deepEqual(recipe.canisters[0].build.steps[0].commands, ['npm exec -- iclens build shop']);
-}));
+});
 
 test('the OQL examples select a bounded workspace, fleet and time range', () => {
   const [workspace, fleet, query] = blocks('investigate-with-astelon', 'json').map(s =>

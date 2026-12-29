@@ -60,6 +60,7 @@ function checkFields(path, name, { metadata, ...fields }) {
     const length = fields[key]?.length ?? 0;
     if (length === 0 || length > limit) fail(path, `${key} has ${length} characters, expected 1 to ${limit}`);
   }
+  if (metadata.summary?.length > 120) fail(path, 'keep metadata.summary within 120 characters');
   if (!fields.license) fail(path, 'no license');
   for (const key of ['title', 'category', 'summary', 'keywords']) {
     if (!isText(metadata[key])) fail(path, 'missing metadata.' + key);
@@ -153,6 +154,9 @@ if (plugin && market) {
   }
   if (!isText(market.name) || !isText(market.owner?.name)) {
     fail(join(root, '.claude-plugin/marketplace.json'), 'needs a name and an owner name');
+  }
+  if (!/^\d+\.\d+\.\d+(-rc\.\d+)?$/.test(plugin.version) || entry?.version !== undefined) {
+    fail(join(root, '.claude-plugin/plugin.json'), 'set the release version once in plugin.json');
   }
   if (plugin.skills !== undefined || entry?.skills !== undefined) {
     fail(join(root, '.claude-plugin/plugin.json'), 'leave out skills, so that every folder in skills/ is included');

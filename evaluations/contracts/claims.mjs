@@ -6,6 +6,7 @@ import { read, root } from '../lib/project.mjs';
 const rules = [
   ['S02', 'retired-log-selector', 'Set `logs_namespace`'],
   ['S02', 'retired-trace-selector', 'Set `traces_scope`'],
+  ['S03', 'retired-alert', 'Rejected requests'],
   ['S04', 'paused-index', 'has its indexing paused'],
   ['S05', 'goal-limit', '30 minutes at most'],
   ['S06', 'removed-preset', '**Error logs**'],

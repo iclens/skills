@@ -109,17 +109,15 @@ sender methods. A successful build alone cannot prove this.
 By default a declined payment counts as a successful call, because the canister
 replied. Read the reply type of **every** update `doctor` lists. For each
 variant that is a business refusal, add a rule. Add one for a success only if
-the user needs that number. No source change is needed:
+the user needs that number. Set `reply_rules` on the canister's entry under
+`canisters` to this array. Counting outcomes requires no source change.
 
 ```json
-"reply_rules": [
+[
   {
     "method": "pay",
     "variant": "declined",
-    "counter": "payments_declined",
-    "event": "payment.declined",
-    "severity": 13,
-    "span_attributes": { "payment.outcome": "declined" }
+    "counter": "payments_declined"
   },
   {
     "method": "pay",
@@ -130,7 +128,10 @@ the user needs that number. No source change is needed:
 ]
 ```
 
-This goes in the canister's entry under `canisters`.
+For counts alone, omit events and attributes. If requested, add an
+`event` such as `payment.declined` with `severity` 13 or a fixed span
+attribute such as `{"payment.outcome": "declined"}`. Never record the
+free-text reason.
 
 - `variant` is the name in the Candid interface.
 - `counter` adds 1, or the value of `field`, a `Nat64` in the variant's record.
@@ -150,8 +151,8 @@ This goes in the canister's entry under `canisters`.
 { "method": "pay", "variant": "Err", "failed": true }
 ```
 
-It turns on the "Rejected requests" alert and adds an error to Logs, so ask of
-each method: would someone want to be woken by this?
+This contributes to **Requests fail** if that alert is configured. It does
+not enable an alert. Ask whether this outcome should wake someone up.
 
 - **Yes, set `failed`:** the canister could not do its job, for example a ledger
   call failed or storage is full.

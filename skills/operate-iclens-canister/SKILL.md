@@ -40,7 +40,7 @@ and ask the operator for a current readout when needed.
 1. **Trusting the display name.** Changing the ID or network requires a new review.
 2. **Assuming workspace visibility grants control.** Check both actor and role.
 3. **Substituting reinstall for upgrade.** Reinstall erases application state.
-4. **Promising a full rollback.** External effects survive local recovery.
+4. **Promising a full rollback.** Include spent cycles, controller changes and external receipts. Never infer a payment recipient from a snapshot copy destination.
 5. **Retrying a lost reply.** Reconcile the original operation first.
 
 ## Hand back a decision

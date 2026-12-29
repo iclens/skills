@@ -12,6 +12,8 @@ separately. Check `ICP_CLI_ENVIRONMENT` for conflicts.
   external destinations. Existing targets must match both. A null or omitted
   target ID declares creation and requires no existing mapping. Recheck
   after allocation. Creation flags cannot relocate an allocated ID.
+  Never erase a real observation or clear an existing ID to silence a
+  mismatch. Model a replacement separately and keep the original mapping.
 - `peers` maps a source receiver expression to a target or observed name.
   For example, `"peers":{"inventory":"stock"}` asserts that every use of
   `inventory` in that caller reaches `stock`. Confirm the binding from the

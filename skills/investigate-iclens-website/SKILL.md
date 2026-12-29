@@ -1,6 +1,6 @@
 ---
 name: investigate-iclens-website
-description: "Investigate an existing icLens website measurement. Use for checkout drop-off, goal conversion, visits, traffic, page speed, browser errors, releases, feature exposures or test results in Websites. Compare like populations, identify the first changed step and report evidence gaps. Use instrument-icp-frontend to add collection, investigate-iclens-application for a matching backend request and iclens-alerts for notification rules."
+description: "Use existing icLens Websites reports to investigate checkout drop-off or changes in goal conversion and traffic. Trace browser errors and page speed to releases, or compare feature exposure and test results. Identify the first changed step and report evidence gaps. For an unspecified slowdown or failure, clarify the affected surface before choosing a skill. Use instrument-icp-frontend to add collection, investigate-iclens-application for a matching backend request and iclens-alerts for notification rules."
 license: Apache-2.0
 compatibility: "icLens Websites with authorized access to the relevant site and collector, or an anonymized report supplied by the user"
 metadata:

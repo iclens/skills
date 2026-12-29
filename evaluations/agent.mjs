@@ -14,9 +14,13 @@ const generated = join(evaluations, 'generated');
 const print = value => console.log(JSON.stringify(value, null, 2));
 const sha = value => digest(JSON.stringify(value));
 
+export const bundleHash = sources => sha({
+  plugin: json(join(root, '.claude-plugin/plugin.json')), skills: sources.skills.map(s => s.files),
+});
+
 export function launch(kind, options) {
   const baseline = kind !== 'routing' && !options.single;
-  const tasks = schedule(kind, { only: options.only, once: options.once, baseline });
+  const tasks = schedule(kind, { only: options.only, once: options.once, pilot: options.pilot, baseline });
   const live = options.live === true;
   const budget = Number(options.budget);
   if (live) {
@@ -29,7 +33,9 @@ export function launch(kind, options) {
   const revision = run(root, 'git', ['rev-parse', 'HEAD']);
   assert.equal(revision.status, 0, revision.stderr);
   const manifest = {
-    kind, model, judge, host: live ? 'claude' : 'offline', budget: live ? budget : 0,
+    kind, model, judge, pilot: !!options.pilot,
+    bundle: bundleHash(sources),
+    host: live ? 'claude' : 'offline', budget: live ? budget : 0,
     revision: revision.stdout.trim(), baseline, node: process.version, versions, packages,
     platform: process.platform + '-' + process.arch, executable: digest(readFileSync(cli)),
     hostVersion: live ? run(root, 'claude', ['--version']).stdout.trim() : null,
@@ -46,37 +52,56 @@ export function launch(kind, options) {
   return dir;
 }
 
-function observations(dir, live) {
+function observations(dir, live, qualification) {
   const file = join(dir, 'observations.jsonl');
   if (!existsSync(file)) return [];
   const lines = path => read(path).split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line));
   const used = new Set();
+  const index = live ? json(join(dir, 'results/traces.json')) : [];
   return lines(file).map(row => {
-    if (!live && !row.traceFiles) return row;
+    if (!live && !qualification && !row.traceFiles) return row;
     if (!Array.isArray(row.traceFiles)) return { key: row.key };
     const turns = row.traceFiles.map(name => {
       assert(/^trace-\d+\.jsonl$/.test(name) && !used.has(name), 'Invalid or reused trace ' + name);
       used.add(name);
       const path = join(dir, 'results', name);
       if (!existsSync(path)) return [];
-      try { return lines(path); } catch { return []; }
+      if (live) {
+        const trial = index.find(t => t.key === row.key);
+        if (!trial || trial.error || trial.skipped || trial.file !== name || trial.hash !== digest(read(path))) return [];
+      }
+      let events;
+      try { events = lines(path); } catch { return []; }
+      if (qualification) {
+        const hash = digest(read(path));
+        assert(!qualification.seen.has(hash), 'Duplicate evidence across runs');
+        qualification.seen.add(hash);
+        const init = events.find(e => e.type === 'system' && e.subtype === 'init');
+        assert.equal(init?.model, qualification.model, 'Unexpected or missing model');
+        assert.equal(init?.claude_code_version, versions.release.claude, 'Unexpected or missing host');
+      }
+      return events;
     });
     return { ...row, turns };
   });
 }
 
-export function summarize(dir) {
+export function summarize(dir, qualification) {
   const manifest = json(join(dir, 'manifest.json'));
   assert.equal(sha(manifest.tasks), manifest.scheduleHash, 'Schedule changed');
   assert.equal(sha(json(join(dir, 'inventory.json'))), manifest.inventoryHash, 'Inputs changed');
-  const rows = observations(dir, manifest.host === 'claude');
-  const result = { host: manifest.host, ...report(manifest.tasks, rows) };
+  const rows = observations(dir, manifest.host === 'claude', qualification);
+  const result = { host: manifest.host, bundle: manifest.bundle, scheduleHash: manifest.scheduleHash,
+    ...report(manifest.tasks, rows, { native: manifest.host === 'claude' || !!qualification }) };
   const issues = result.scores.filter(s => s.status !== 'pass');
   const { counts, paired } = result;
   const summary = [
     '# icLens evaluation · ' + manifest.host, '', 'Revision `' + manifest.revision + '` · ' + manifest.model,
+    '', 'Bundle `' + manifest.bundle + '` · ' + (manifest.pilot ? 'pilot' : manifest.kind),
     '', '| Group | Passed | Failed | Incomplete |', '| --- | ---: | ---: | ---: |',
     ...Object.entries(counts).map(([name, v]) => `| ${name} | ${v.pass} | ${v.fail} | ${v.incomplete} |`),
+    '', '| Candidate by skill or decision | Passed | Failed | Incomplete |', '| --- | ---: | ---: | ---: |',
+    ...Object.entries(result.bySkill).map(([name, v]) => `| ${name} | ${v.pass} | ${v.fail} | ${v.incomplete} |`),
     '', `Matched outcomes · ${paired.wins} wins, ${paired.losses} losses, ${paired.ties} ties`,
     '', '## Follow-up', '', ...issues.map(s => '- ' + s.key + ' · ' + s.reasons.join(', ')),
     '', 'This report covers one schedule. Release qualification also requires the other lanes and no pending items.', '',
@@ -85,12 +110,13 @@ export function summarize(dir) {
   writeFileSync(join(dir, 'report.md'), summary.join('\n'));
   print({ passed: result.passed, counts, paired, pending: manifest.pending.length });
   if (!result.passed) process.exitCode = 1;
+  return result;
 }
 
 if (import.meta.main) {
   const { positionals: [kind, path, ...other], values } = parseArgs({
     allowPositionals: true, options: {
-      live: { type: 'boolean' }, once: { type: 'boolean' }, only: { type: 'string' },
+      single: { type: 'boolean' }, pilot: { type: 'boolean' }, live: { type: 'boolean' }, once: { type: 'boolean' }, only: { type: 'string' },
       model: { type: 'string' }, judge: { type: 'string' }, budget: { type: 'string' },
       release: { type: 'boolean' }, help: { type: 'boolean' },
     },
@@ -98,7 +124,7 @@ if (import.meta.main) {
   if (values.help) {
     console.log([
       'plan [--release]                    Show available and outstanding checks',
-      'routing | behavior [--only ID] [--once] [--live --budget USD] [--model MODEL] [--judge MODEL]',
+      'routing | behavior [--only ID | --pilot] [--once] [--single] [--live --budget USD] [--model MODEL] [--judge MODEL]',
       'handoffs | ecosystem [--only ID] [--once]  Prepare a schedule for imported evidence',
       'report RUN_DIRECTORY                Grade observations.jsonl and write reports',
       'Offline by default. See evaluations/README.md for the evidence format.',
@@ -106,6 +132,8 @@ if (import.meta.main) {
     process.exit(0);
   }
   assert(!other.length && (!path || kind === 'report'), 'Check the command arguments');
+  assert(!values.single || kind === 'behavior', '--single is only for an unpaired behavior pilot');
+  assert(!values.pilot || ['routing', 'behavior'].includes(kind), 'Use --pilot with routing or behavior');
   assert(!values.release || kind === 'plan', '--release is a catalog preflight for eval:plan only');
   if (kind === 'plan') {
     const gaps = pending();

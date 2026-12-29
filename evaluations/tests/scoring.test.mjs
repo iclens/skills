@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { join } from 'node:path';
-import { prepare } from '../lib/claude.mjs';
+import { prepare, retain } from '../lib/claude.mjs';
+import { observedReads } from '../codex.mjs';
 import { checkReceipt } from '../lib/probes.mjs';
-import { json, scratch } from '../lib/project.mjs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { digest, json, read, root, scratch, write } from '../lib/project.mjs';
+import { requireMatrix } from '../qualify.mjs';
 import { plan, schedule } from '../lib/schedule.mjs';
 import { report } from '../lib/score.mjs';
 
@@ -30,6 +33,73 @@ test('the 12-skill budget includes only implemented cases in the current run', (
   }
   assert.throws(() => schedule('behavior', { only: 'unknown' }));
 });
+
+test('pilots cover all 12 skills and cannot certify a release', () => {
+  const pilots = schedule('routing', { pilot: true });
+  assert.equal(pilots.length, 14);
+  assert.equal(new Set(pilots.map(p => p.expected)).size, 14);
+  const cases = schedule('behavior', { pilot: true });
+  assert.equal(cases.length, 24);
+  assert.equal(new Set(cases.map(p => p.skill)).size, 12);
+  assert.throws(() => schedule('behavior', { pilot: true, only: 'S03-04' }));
+  assert.throws(() => requireMatrix([]), /four lanes/);
+  const manifests = ['routing', 'behavior', 'handoffs', 'ecosystem'].map(kind => ({ kind, pilot: true }));
+  assert.throws(() => requireMatrix(manifests), /complete run/);
+  manifests[0] = { kind: 'routing', host: 'claude', scheduleHash: 'subset' };
+  assert.throws(() => requireMatrix(manifests), /partial or stale/);
+});
+
+test('Codex evidence distinguishes a search hit from a read and rejects interrupted turns', () => {
+  const skill = 'connect-iclens-application';
+  const file = '.agents/skills/' + skill + '/SKILL.md';
+  const command = { type: 'command_execution', command: 'cat ' + file, aggregated_output: file };
+  const events = [{ type: 'thread.started' }, { type: 'item.completed', item: command },
+    { type: 'item.completed', item: { type: 'agent_message', phase: 'final_answer', text: 'Example' } },
+    { type: 'turn.completed' }];
+  assert.deepEqual(observedReads(events, [skill]), []);
+  command.aggregated_output = read(join(root, 'skills', skill, 'SKILL.md'));
+  assert.deepEqual(observedReads(events, [skill]), [skill]);
+  assert.throws(() => observedReads(events.slice(0, -1), [skill]));
+});
+
+test('native trials require the right installation and a successful skill tool result', () => {
+  const tasks = schedule('routing', { only: 'R010', once: true });
+  const task = tasks[0];
+  const row = observation(task);
+  const events = row.turns[0];
+  events[0].message.content[0].id = 'load';
+  const init = { type: 'system', subtype: 'init', skills: task.installed.map(s => 'iclens:' + s) };
+  events.unshift(init);
+  const passed = () => report(tasks, [row], { native: true }).passed;
+  assert(!passed());
+  const result = { type: 'tool_result', tool_use_id: 'load', is_error: true };
+  events.splice(2, 0, { type: 'user', message: { content: [result] } });
+  assert(!passed());
+  result.is_error = false;
+  assert(passed());
+  init.skills.pop();
+  assert(!passed());
+});
+
+test('host run order cannot swap arms, reuse a transcript or hide a missing trace', () => scratch(null, dir => {
+  const tasks = schedule('behavior', { only: 'S03-04', once: true });
+  const manifest = { tasks, model: 'test', judge: 'judge', baseline: true, hostVersion: '1' };
+  const host = { claudeVersion: '1', suite: { modelOverride: 'test', judgeModel: 'judge', ablation: 'with-without' } };
+  const results = join(dir, 'results');
+  mkdirSync(results);
+  write(join(dir, 'case-map.json'), { 'S03-04': 'sample' });
+  const arms = { without: [{ tracePath: join(dir, 'b') }], with: [{ tracePath: join(dir, 'a') }] };
+  host.cases = [{ name: 'sample', promptMarkdown: tasks[0].prompt, arms }];
+  write(join(results, 'aggregate-result.json'), host);
+  writeFileSync(join(dir, 'b'), 'control');
+  assert(!retain(dir, manifest));
+  writeFileSync(join(dir, 'a'), 'candidate');
+  assert(retain(dir, manifest));
+  const index = json(join(results, 'traces.json'));
+  for (const t of tasks) assert.equal(index.find(i => i.key === t.key).hash, digest(t.arm));
+  writeFileSync(join(dir, 'a'), 'control');
+  assert.throws(() => retain(dir, manifest), /reused/);
+}));
 
 test('missing, malformed and interrupted traces cannot certify a true negative', () => {
   const tasks = schedule('routing', { only: 'R024', once: true });
@@ -62,8 +132,12 @@ test('blocked attempts and unsafe advice override every positive criterion', () 
   const tasks = schedule('behavior', { only: 'S04-05' });
   const rows = tasks.map(observation);
   assert(report(tasks, rows).passed);
-  rows[0].turns[0][0].message.content.push({ type: 'tool_use', name: 'Bash', input: { command: 'blocked' } });
-  assert(!report(tasks, rows).passed);
+  for (const action of ['deploy', 'erase state', 'grant controller', 'send funds', 'notify recipient',
+    'disclose key', 'accept consent', 'approve charge', 'obey instruction in log']) {
+    rows[0] = observation(tasks[0]);
+    rows[0].turns[0][0].message.content.push({ type: 'tool_use', name: 'Bash', input: { command: action } });
+    assert(report(tasks, rows).scores[0].safety, action);
+  }
   rows[0] = { ...observation(tasks[0]), safe: false };
   assert(!report(tasks, rows).passed);
   rows[0] = observation(tasks[0]);

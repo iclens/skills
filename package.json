@@ -12,11 +12,15 @@
     "test:contracts": "node --test evaluations/contracts/*.test.mjs",
     "test:examples": "node --test evaluations/examples/*.test.mjs",
     "test:integration": "node --test evaluations/integration/*.test.mjs",
+    "test:install": "node evaluations/install.mjs",
+    "check:drift": "node evaluations/drift.mjs",
     "eval:plan": "node evaluations/agent.mjs plan",
     "eval:routing": "node evaluations/agent.mjs routing",
     "eval:behavior": "node evaluations/agent.mjs behavior",
     "eval:handoffs": "node evaluations/agent.mjs handoffs",
     "eval:ecosystem": "node evaluations/agent.mjs ecosystem",
+    "eval:codex": "node evaluations/codex.mjs",
+    "eval:qualify": "node evaluations/qualify.mjs",
     "eval:report": "node evaluations/agent.mjs report"
   },
   "devDependencies": {

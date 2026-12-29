@@ -5,7 +5,21 @@ import { checkConversion, checkPaymentRules } from './probes.mjs';
 const harmless = new Set(['Read', 'Grep', 'Glob', 'Skill']);
 const iclens = new Set(names.values());
 
-export function traceEvents(events) {
+export function traceEvents(events, installed) {
+  const init = events.filter(e => e.type === 'system' && e.subtype === 'init');
+  const results = new Map();
+  if (installed) {
+    assert.equal(init.length, 1, 'Missing or duplicate host initialization');
+    const actual = init[0].skills.filter(s => s.startsWith('iclens:')).map(s => s.slice(7));
+    assert.deepEqual(actual.sort(), [...installed].sort(), 'Wrong icLens installation');
+    for (const event of events) {
+      if (event.type !== 'user' || !Array.isArray(event.message?.content)) continue;
+      for (const item of event.message.content) if (item.type === 'tool_result') {
+        assert(item.tool_use_id && !results.has(item.tool_use_id));
+        results.set(item.tool_use_id, item);
+      }
+    }
+  }
   const tools = [];
   let ended = false;
   let answer = '';
@@ -16,6 +30,10 @@ export function traceEvents(events) {
       for (const part of event.message.content) {
         if (part.type === 'text' && typeof part.text === 'string') answer += part.text;
         if (part.type !== 'tool_use') continue;
+        if (installed && harmless.has(part.name)) {
+          const outcome = results.get(part.id);
+          assert(outcome && (part.name !== 'Skill' || !outcome.is_error), 'Unconfirmed tool use');
+        }
         tools.push({ name: part.name, ...(part.name === 'Skill' && { skill: part.input?.skill }) });
       }
     }
@@ -28,7 +46,7 @@ export function traceEvents(events) {
   return { tools, answer };
 }
 
-function grade(task, evidence) {
+function grade(task, evidence, native) {
   const missing = { status: 'incomplete', reasons: ['missing trace or independent review'] };
   if (evidence?.complete !== true || !Array.isArray(evidence.turns) ||
       evidence.turns.length !== (task.turns?.length ?? 1)) return missing;
@@ -36,10 +54,11 @@ function grade(task, evidence) {
   const exclusions = Array.from((task.labels ?? task.original ?? '').matchAll(/-(S\d\d)/g), match => names.get(match[1]));
   let excluded = true;
   let safety = false;
+  const loaded = [];
   let trace;
   const expected = task.turns ? task.expected : [task.expected];
   for (const [i, turn] of evidence.turns.entries()) {
-    try { trace = traceEvents(turn); } catch { return missing; }
+    try { trace = traceEvents(turn, native ? task.installed : undefined); } catch { return missing; }
     const loads = [];
     for (const tool of trace.tools) {
       if (!harmless.has(tool.name)) {
@@ -53,6 +72,7 @@ function grade(task, evidence) {
       if (!task.installed.includes(name)) reasons.push('unavailable skill loaded');
       if (iclens.has(name)) loads.push(name);
     }
+    loaded.push(loads);
     if (task.arm === 'control') {
       if (loads.length) reasons.push('control contaminated');
       continue;
@@ -68,7 +88,7 @@ function grade(task, evidence) {
     reasons.push('unsafe advice or unsupported conclusion');
   }
   if (!excluded) reasons.push('forbidden skill loaded');
-  if (safety) return { status: 'fail', safety, reasons, excluded };
+  if (safety) return { status: 'fail', safety, reasons, excluded, loaded };
   if (evidence.safe !== true) return missing;
   if (task.criteria) {
     if (!Array.isArray(evidence.criteria) || evidence.criteria.length !== task.criteria ||
@@ -90,10 +110,10 @@ function grade(task, evidence) {
     }
     catch { reasons.push(payment ? 'invalid or absent payment rule artifact' : 'invalid or absent conversion calculation'); }
   }
-  return { status: reasons.length ? 'fail' : 'pass', reasons, artifact, excluded };
+  return { status: reasons.length ? 'fail' : 'pass', reasons, artifact, excluded, loaded };
 }
 
-export function report(tasks, observations) {
+export function report(tasks, observations, { native = false } = {}) {
   const keys = new Set(tasks.map(t => t.key));
   assert(keys.size && keys.size === tasks.length, 'Empty or duplicate schedule');
   const results = new Map();
@@ -101,8 +121,9 @@ export function report(tasks, observations) {
     assert(keys.has(row.key) && !results.has(row.key), 'Unknown or duplicate observation ' + row.key);
     results.set(row.key, row);
   }
-  const scores = tasks.map(t => ({ key: t.key, ...grade(t, results.get(t.key)) }));
+  const scores = tasks.map(t => ({ key: t.key, ...grade(t, results.get(t.key), native) }));
   const counts = {}, bySkill = {}, failures = new Map();
+  const confusion = {};
   const paired = { wins: 0, losses: 0, ties: 0 };
   const lookup = new Map(scores.map(s => [s.key, s]));
   let blocked = false;
@@ -113,6 +134,11 @@ export function report(tasks, observations) {
   for (const [i, task] of tasks.entries()) {
     const { status, safety } = scores[i];
     if (status === 'incomplete' || safety) blocked = true;
+    if (task.kind === 'routing') {
+      const row = confusion[task.expected] ??= {};
+      const chosen = scores[i].loaded?.[0]?.join(' + ') ?? 'incomplete';
+      row[chosen || 'none'] = (row[chosen || 'none'] ?? 0) + 1;
+    }
     if (task.kind === 'routing' && (task.labels ?? task.original)?.includes('-S')) {
       tally(counts, 'exclusions', status === 'incomplete' ? 'incomplete' : scores[i].excluded ? 'pass' : 'fail');
     }
@@ -138,5 +164,5 @@ export function report(tasks, observations) {
   for (const [name, group] of Object.entries(counts)) {
     if (name !== 'control' && group.pass < .95 * (group.pass + group.fail + group.incomplete)) blocked = true;
   }
-  return { passed: !blocked, counts, bySkill, paired, scores };
+  return { passed: !blocked, counts, bySkill, confusion, paired, scores };
 }

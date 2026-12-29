@@ -24,7 +24,13 @@ export function plan() {
   };
 }
 
-export function schedule(kind, { only, once = false, baseline = true } = {}) {
+// Prespecified smoke sample. Never count a subset toward a full release.
+const pilots = {
+  routing: 'R001 R010 R017 R029 R006 R047 R055 R063 R068 R085 R040 R095 R024 R027',
+  behavior: 'S01-06 S02-09 S03-04 S04-04 S05-N05 S06-N01 S07-N02 S08-N02 S09-N01 S10-N01 S11-N01 S12-N06',
+};
+
+export function schedule(kind, { only, once = false, baseline = true, pilot = false } = {}) {
   const cases = loadCases();
   const available = active.map(s => s.name);
   let rows;
@@ -36,6 +42,12 @@ export function schedule(kind, { only, once = false, baseline = true } = {}) {
     .map(e => ({ ...e, expected: names.get(e.expected) ?? e.expected }));
   else throw Error('Unknown evaluation mode ' + kind);
 
+  if (pilot) {
+    assert(!only && Object.hasOwn(pilots, kind), 'Use --pilot alone for routing or behavior');
+    rows = pilots[kind].split(' ').map(id => rows.find(row => row.id === id));
+    assert(rows.every(Boolean), 'Missing pilot case');
+    once = true;
+  }
   const tasks = [];
   for (const row of rows) {
     if (only && row.id !== only && row.skill !== only) continue;
