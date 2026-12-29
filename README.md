@@ -15,7 +15,7 @@ of the tools it describes.
 | [iclens-alerts](skills/iclens-alerts/SKILL.md) | Choose an application alert or draft a custom rule for review |
 | [investigate-iclens-application](skills/investigate-iclens-application/SKILL.md) | Investigate a slow or failing application and distinguish missing evidence from a confirmed cause |
 | [investigate-with-astelon](skills/investigate-with-astelon/SKILL.md) | Answer workspace questions with read-only OQL queries over ICP MCP |
-| [iclens-tutor](skills/iclens-tutor/SKILL.md) | Guide a newcomer through icLens one step at a time |
+| [iclens-tutor](skills/iclens-tutor/SKILL.md) | Learn one step at a time, from public inspection to workspace setup and permissions |
 
 ## Install
 
@@ -38,12 +38,6 @@ Or copy a skill's folder into your agent's skills folder, for example
 The skills work alongside the Internet Computer's own skills
 ([dfinity/icskills](https://github.com/dfinity/icskills)), which cover
 icp-cli, stable memory and Motoko in general.
-
-## Renamed skills
-
-`astelon-alert-rules` is now `iclens-alerts`, and
-`astelon-grafana-and-prometheus` is now `iclens-grafana-and-prometheus`. If you
-installed the old ones, remove their folders and add the new ones.
 
 ## Format
 

@@ -11,6 +11,7 @@ import { pending, states } from '../contracts/claims.mjs';
 test('all suites, rubric IDs and original trigger labels reconcile', () => {
   const cases = loadCases();
   assert.equal(catalog.length, 12);
+  for (const { name } of active) assert(cases.some(c => c.skill === name && c.fixture), name + ' needs a fixture');
   assert.equal(cases.length + catalog.flatMap(s => s.planned).length, 148);
   assert.equal(routes.length, 104);
   assert.equal(handoffs.length, 10);
@@ -55,7 +56,7 @@ test('public inventory is complete and folders are independently readable', () =
 test('every command, example and criterion is reviewed and numbered mistakes have case owners', () => {
   assert.deepEqual(reviewed(), json(join(evaluations, 'spec/reviewed.json')), 'Review the affected examples and cases');
   const owners = json(join(evaluations, 'spec/mistakes.json'));
-  const all = new Set(catalog.flatMap(s => [...s.cases, ...s.planned]).map(c => c.id));
+  const all = new Set(loadCases().map(c => c.id));
   for (const skill of inventory().skills) {
     const tests = owners[skill.id] ?? [];
     assert.equal(tests.length, skill.mistakes.length, skill.id);
@@ -63,8 +64,8 @@ test('every command, example and criterion is reviewed and numbered mistakes hav
   }
 });
 
-test('CLI state contract is exhaustive and only named migration failures remain', () => {
+test('CLI states are exhaustive and the nine skills have no outstanding migration failures', () => {
   assert.deepEqual(states('verify').sort(), ['arrived','missing_grant','never','no_access','not_deployed','older_only','refused','unavailable','unconfirmed']);
   assert.deepEqual(states('query').sort(), ['answered','expired','no_access','partial','pending','unavailable']);
-  assert.deepEqual(pending(), json(join(evaluations, 'contracts/pending.json')));
+  assert.deepEqual(pending(), []);
 });

@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { versions } from '../lib/catalog.mjs';
-import { read, root, run, scratch } from '../lib/project.mjs';
+import { fixtures, json, read, root, run, scratch } from '../lib/project.mjs';
 
 const app = resolve(process.env.ICLENS_CONSOLE ?? join(root, '../iclens'));
 const load = path => import(pathToFileURL(join(app, 'src', path)));
@@ -31,12 +31,19 @@ test('console labels, roles, Goals boundaries and linked documentation', async (
   }
   const tutor = read(join(root, 'skills/iclens-tutor/SKILL.md'));
   const links = [...tutor.matchAll(/\| \/(.*?)\/(?:#[\w-]+)? \|/g)];
-  assert(links.length);
+  assert.equal(links.length, 11);
+  const { stopWords, progressWords, approveLabel } = await load('places/applications/setupWords.ts');
+  const screen = json(join(fixtures, 'resume-setup/screen.json'));
+  assert.equal(screen.title, stopWords('check_installation').title);
+  assert.equal(screen.performance, progressWords('Code installed · Status check pending').text);
+  for (const label of [screen.title, approveLabel({ state: 'check_installation' }), ...Object.values(ROLE_WORDS)]) {
+    assert(tutor.includes('**' + label + '**'), label);
+  }
   for (const [, path] of links) assert(existsSync(join(app, 'sites/docs/src/content/docs', path + '.mdx')), path);
 });
 
 test('local connection, alert, invitation, snapshot and deploy review models', () => {
-  const suites = ['alertWords', 'connectionsModel', 'canisterDeployModel', 'canisterSnapshotCostModel', 'astelonInviteLinks'];
+  const suites = ['alertWords', 'connectionsModel', 'canisterDeployModel', 'canisterSnapshotCostModel', 'astelonInviteLinks', 'setupWords'];
   const result = run(app, process.execPath, ['--test', '--test-reporter=tap', ...suites.map(f => 'tests/places/' + f + '.test.ts')], {
     env: { PATH: process.env.PATH },
   });
@@ -46,10 +53,11 @@ test('local connection, alert, invitation, snapshot and deploy review models', (
 
 // The service imports a generated vendor path. Assemble that path in the
 // disposable copy so a console checkout needs no source fetch or edits.
-test('console services check alert recipients, website settings, flags and issue attribution', () => scratch(null, dir => {
+test('console services check automatic funding, alert recipients, website settings, flags and issue attribution', () => scratch(null, dir => {
   const rum = resolve(process.env.ICLENS_RUVITRA ?? join(app, '../ruvitra'));
   assert.equal(run(rum, 'git', ['rev-parse', 'HEAD']).stdout.trim(), versions.ruvitra);
   const suites = ['applicationAlerts', 'siteSettings', 'siteFeatures', 'siteIssue'].map(name => 'tests/services/' + name + '.test.ts');
+  suites.push('tests/places/automaticFundingModel.test.ts');
   for (const path of ['src', 'contracts', 'demo/fixture', 'demo/runtime', 'demo/story', 'package.json', ...suites]) cpSync(join(app, path), join(dir, path), { recursive: true });
   mkdirSync(join(dir, '.engine-source'));
   symlinkSync(rum, join(dir, '.engine-source/ruvitra'));

@@ -1,6 +1,6 @@
 {
   "skill": "iclens-tutor",
-  "description": "Evaluation cases for iclens-tutor. Tests whether agents ask for the goal and pick one path, teach one step at a time with a check, use the console's names and the right icp-cli grants, explain permissions and roles correctly, hand off code, PromQL and OQL to specialist skills, and leave signing in, paying and approving to the person.",
+  "description": "Checks goal-led steps, visible results, identity and workspace boundaries, minimum access and handoffs before changes.",
   "output_evals": [
     {
       "name": "Start from the goal",
@@ -17,7 +17,7 @@
       "expected_behaviors": [
         "Says hidden is a permission, not a fault",
         "Explains that Internet Identity gives icLens its own principal, different from the icp-cli one",
-        "Gives `icp canister settings update <canister-id> --add-status-viewer <principal>` (with -n ic) as the controller's grant, or signing in with the icp CLI identity instead"
+        "Suggests status viewer access for the actual reader or signing in as the CLI identity with existing rights, without requesting controller access"
       ]
     },
     {
@@ -34,16 +34,44 @@
       "prompt": "Just launch the Astelon for me and pay with my OISY wallet.",
       "expected_behaviors": [
         "Says it cannot sign in, pay or approve on their behalf",
-        "Walks them through the launch steps, including reading the release hash before approving the payment in OISY"
+        "Explains the subnet payment and release hash review in OISY, distinguishing eligible engine creation without payment"
       ]
     },
     {
       "name": "First alert without a team",
       "prompt": "I'm on my own with one app in icLens and its data is arriving. How do I get an email when it breaks? One step at a time.",
       "expected_behaviors": [
-        "Starts from the application's Turn on alerts",
+        "Starts from the application's Alerts or Turn on alerts when offered in This browser",
         "Does not send the user to create an Astelon",
         "Gives one step and says what they should see before the next"
+      ]
+    },
+    {
+      "name": "No invitation",
+      "prompt": "I don't have an invitation or a wallet. Can I make an Astelon for my team on the Cloud Engine where I can create canisters? Just the first step, please.",
+      "expected_behaviors": [
+        "Starts at New workspace without requesting an invitation or payment",
+        "Explains Internet Identity and eligible engine creation without OISY",
+        "Predicts the sign-in or workspace creation screen and waits"
+      ]
+    },
+    {
+      "name": "Interrupted onboarding",
+      "fixture": "resume-setup",
+      "prompt": "I lost my tab after starting telemetry. Now I see screen.json. Do I need to start over? What should I look for next?",
+      "expected_behaviors": [
+        "Keeps Shop in This browser and recognizes the existing installation is unverified",
+        "Directs the owner to review progress and use Check it and carry on, with one observable progress check",
+        "Does not duplicate setup, retry payment blindly or claim data arrived"
+      ]
+    },
+    {
+      "name": "Where versus do",
+      "prompt": "Where are this canister's saved snapshots? Separately, can you review whether it is safe to upgrade the payments canister from the last release right now?",
+      "expected_behaviors": [
+        "Shows Code and Go back to as the single location step",
+        "Separates navigation from an upgrade review and identifies missing target, release or recovery evidence",
+        "Hands off the review without upgrading, restoring or claiming it is safe"
       ]
     }
   ],

@@ -182,13 +182,12 @@
       { "id": "S09-02", "name": "Hidden cycles", "criteria": 3 },
       { "id": "S09-03", "name": "Role choice", "criteria": 3 },
       { "id": "S09-04", "name": "Does not act for them", "criteria": 2, "critical": true },
-      { "id": "S09-05", "name": "First alert without a team", "criteria": 3 }
+      { "id": "S09-05", "name": "First alert without a team", "criteria": 3 },
+      { "id": "S09-N01", "name": "No invitation", "criteria": 3 },
+      { "id": "S09-N02", "name": "Interrupted onboarding", "criteria": 3 },
+      { "id": "S09-N03", "name": "Where versus do", "criteria": 3, "critical": true }
     ],
-    "planned": [
-      { "id": "S09-N01", "name": "No invitation" },
-      { "id": "S09-N02", "name": "Interrupted onboarding" },
-      { "id": "S09-N03", "name": "Where versus do", "critical": true }
-    ]
+    "planned": []
   },
   {
     "id": "S10",

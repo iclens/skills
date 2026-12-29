@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { names } from '../lib/catalog.mjs';
 import { read, root } from '../lib/project.mjs';
 
-// Each pending item is specific to one documented claim. Delete it with its fix.
+// Keep resolved product drift from returning in later edits.
 const rules = [
   ['S02', 'retired-log-selector', 'Set `logs_namespace`'],
   ['S02', 'retired-trace-selector', 'Set `traces_scope`'],

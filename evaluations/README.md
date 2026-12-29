@@ -49,12 +49,12 @@ unknown-field error. A new baseline must preserve that historical check.
    prompt. R027 now requires clarification. R040 switches to the website
    investigator when S11 becomes active.
 3. Link numbered mistakes to cases in [mistakes.json](spec/mistakes.json) in
-   reading order. An owner in `planned` is still outstanding. Give new examples
+   reading order. Each owner must be an active case. Give new examples
    a test in the appropriate lane. Review commands, structured examples and
    criteria before refreshing `node evaluations/lib/inventory.mjs --write`.
    Check the resulting changes to [reviewed.json](spec/reviewed.json).
-4. Remove resolved items from [pending.json](contracts/pending.json) with
-   their regression checks. New and stale findings both fail the suite.
+4. Keep the [regression checks](contracts/claims.mjs) current. Any known
+   drift in an active skill fails the suite.
    `npm run eval:plan -- --release` is a catalog preflight. It exits nonzero
    while skills, cases or known corrections are outstanding. A green preflight
    alone cannot qualify a release.
@@ -111,8 +111,8 @@ These commands are offline by default. Each schedule creates a new ignored
 directory with a manifest and inventory. Keep the first attempt. The manifest
 records the source revision, package and executable hashes, platform, models,
 installed skills, arms and repeat numbers. The catalog covers 12 skills.
-Until the three new folders land, their tasks remain planned. Model pass rates
-for the original nine are **unmeasured**.
+The nine active skills have 118 behavior cases. The three planned skills
+account for the remaining 30. Model pass rates are **unmeasured**.
 
 Routing uses three fresh trials per prompt. Behavior uses three pairs, or
 five for critical cases. The control has no icLens skills. Ecosystem pairs
