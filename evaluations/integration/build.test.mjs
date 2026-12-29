@@ -4,7 +4,7 @@ import { withCanister } from './local-canister.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
-import { cli, digest, fixtures, json, read, run, scratch, write } from '../lib/project.mjs';
+import { cli, digest, fixtures, json, read, root, run, scratch, write } from '../lib/project.mjs';
 import { versions } from '../lib/catalog.mjs';
 import { blocks, canister } from '../lib/examples.mjs';
 
@@ -18,7 +18,12 @@ function build(dir, flags = []) {
   assert.equal(result.status, 0, result.stderr.slice(-1000) + result.stdout);
   const out = JSON.parse(result.stdout);
   assert(out.ok);
-  const bytes = readFileSync(resolve(dir, out.targets[0].deployable));
+  const { coverage, deployable } = out.targets[0];
+  const guide = read(join(root, 'skills/investigate-iclens-application/SKILL.md'));
+  for (const field of ['propagated_outgoing', 'reused_outgoing']) {
+    assert(Object.hasOwn(coverage, field) && guide.includes('`' + field + '`'), field);
+  }
+  const bytes = readFileSync(resolve(dir, deployable));
   assert.deepEqual(bytes, readFileSync(join(dir, 'selected.wasm')));
   return { bytes, names: WebAssembly.Module.exports(new WebAssembly.Module(bytes)).map(e => e.name) };
 }

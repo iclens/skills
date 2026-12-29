@@ -75,7 +75,9 @@ With the wrong label a query is valid and returns nothing.
 5. **Assuming full Prometheus.** A store runs a bounded PromQL subset (see
    PromQL below). Composite durations such as `1h30m` are rejected. Long
    windows over many canisters can exhaust one query's budget and return 422
-   with `errorType: "execution"`. A client timeout can yield 503 `timeout`.
+   with `errorType: "execution"`. Confirm budget exhaustion in the message.
+   Other execution errors can also return 422. Unsupported expressions
+   return 400 `bad_data`. A client timeout can yield 503 `timeout`.
 
 6. **Expecting Logs or Requests.** The credential reads Performance
    only. The rest is read in icLens, which exports nothing over OTLP or Loki.
@@ -179,7 +181,7 @@ Discover before you write queries: `/api/v1/labels`, then
 | `iclens_canister_memory_bytes`, `iclens_canister_memory_stable_bytes`, `iclens_canister_memory_wasm_bytes` | bytes | the same |
 | `iclens_canister_status_code` | 0 running, 1 stopping, 2 stopped | use independent polling for downtime |
 | `iclens_canister_query_calls_total` | count | the same |
-| `iclens_canister_consumed_cycles_total` for the total, and `iclens_canister_consumed_*_cycles_total` for each kind | cycles | SDK, when `cycle_consumption` is on |
+| `iclens_canister_consumed_cycles_total` for the total, and `iclens_canister_consumed_*_cycles_total` for each kind | cycles | SDK, with `cycle_consumption` enabled and the canister already its own controller. Do not change controllers to collect a metric. |
 | `rpc_server_call_duration_seconds_count{rpc_method, error_type}` | calls received; `error_type` is there only if the call was rejected | SDK |
 | `rpc_server_call_duration_seconds_bucket`, `_sum` | seconds | SDK |
 | `rpc_client_call_duration_seconds_bucket`, `_count`, `_sum` | the same for calls it makes | SDK |

@@ -125,7 +125,7 @@ installed entity catalogue. If access is refused, check the address and grant.
 | `canister` | id, source_id, canister_id, name, tags, archived, revision, updated_at_nanos | Active registry. `tags` is comma-separated text |
 | `platform_metric` | id, unit, description | Built-in metric names to use in `metra_sample` |
 | `metra_sample` | id, source_id, expression, canister_id, labels, observed_at_nanos, value | Needs expression + time bounds |
-| `timeline_event` | id, source_id, canister_id, observed_at_nanos, category, title, summary, status, impact | Last 24 hours unless bounded; at most 30 days |
+| `timeline_event` | id, source_id, canister_id, observed_at_nanos, category, title, summary, status, impact | Last 24 hours unless bounded, at most 30 days. Combine predicates with `and` only. Even nested `or` and `not` are refused. |
 | `custra_rule` | id, revision, enabled, source, expression, every_nanos, max_age_nanos, condition, pending_nanos, subject | Alert and recording rules |
 | `custra_instance` | id, source_id, canister_id, observed_at_nanos, rule_id, episode, phase, health | Current state by rule and subject, filtered by last observation (24 hours by default, 30 days maximum). Earlier transitions may be overwritten |
 | `availability` | id, canister_id, revision, interval_seconds, state, observed_at_nanos, round_trip_nanos, replied | Availability checks and their last result |

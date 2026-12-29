@@ -154,7 +154,7 @@ observed wait. Check sampling and incomplete pages before naming a service.
 | Below it, a `server` step just as long | The time went inside the other canister. Look there next. |
 | Below it, nothing | The downstream step is unknown. Check trace propagation and access. |
 | Many `client` steps one after another | A loop of calls. Compare the number with the normal request. |
-| A long request without `client` steps | Inspect `outgoing` coverage and the running source before attributing the gap. |
+| A long request without `client` steps | Inspect outgoing coverage and the running source before attributing the gap. |
 | Close to 0 ms | Normal. Time stands still while a canister runs one message. Compare instructions for heavy work. |
 
 **Requests are sampled.** Compare `sampling` in the manifest with
@@ -202,10 +202,11 @@ specific code change produced the difference. Check for a rise in traffic.
 
 ## Step 6: Find the code
 
-Find the method in `updates` in the manifest's `coverage`. The canister's
-`project` and `entry` in `iclens.yaml` lead to its source. An `outgoing` entry
-such as `stock.reserve` names the variable and the method it calls. Methods in
-`uncovered_updates` are never recorded.
+In the manifest’s `coverage`, check `updates` and `uncovered_updates`.
+For outgoing calls, compare `propagated_outgoing` and `reused_outgoing`
+with `outgoing` and `reuse_outgoing` in `iclens.yaml`. For example,
+`stock.reserve` names the variable and the method it calls. Use the
+canister’s `project` and `entry` to locate the source.
 
 Read the version that was running then, not only the current one. If you cannot
 tell which it was, say so.

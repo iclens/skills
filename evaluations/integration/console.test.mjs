@@ -15,6 +15,12 @@ test('console labels, roles, Goals boundaries and linked documentation', async (
   assert.deepEqual(Object.values(alertName).sort(), ['Crashes', 'Gets slow', 'Goes quiet', 'Requests fail',
     'Requests fail in its code', 'The website has a new error']);
   const guide = read(join(root, 'skills/iclens-alerts/SKILL.md'));
+  const { parseCustraScalar } = await load('services/ic/astelon/custraScalar.ts');
+  for (const [goal, value] of [['Rejected calls, %', 5], ['One slow method, ms', 2000], ['A custom counter stalled', 1]]) {
+    const row = guide.split('\n').find(line => line.startsWith('| ' + goal + ' |'));
+    const limit = row.match(/(?:above|below) `([\d.]+)`/)[1];
+    assert.deepEqual(parseCustraScalar(limit), { decimal: value });
+  }
   const options = Object.keys(alertName).map(kind => ({ kind, available: true, above: 1, windowSeconds: 300 }));
   assert.equal(alertTiles({ options }, 1).length, 6);
   for (const [kind, name] of Object.entries(alertName)) {

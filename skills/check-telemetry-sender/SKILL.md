@@ -108,7 +108,7 @@ a current single-store setup for the intended destination.
 | `sender.metrics.stats.lost_observations` or `lost_gauge_values` rising (Rust) | Performance lost observations or gauge values. Check the cause before proposing changes |
 | `lifecycle: Revoked` (metrics) | Someone removed the grant |
 | `lifecycle: Fenced` (metrics) | Check the refusal and sender continuity for a gap, conflict, missing stream or lost state. A second writer is only one possible cause |
-| `metric_budget_refusals` above 0 (Rust) | Too many metric names or labels |
+| `metric_budget_refusals` rising (Rust) | New series exceed the 640 KiB estimated exposition budget. Check series count, label lengths and histogram samples. Invalid names fail separately. |
 | `sender.traces.stats.queue_dropped` rising (Rust) | Check the Requests queue and delivery history |
 | `sender.traces.stats.start_rejected` rising (Rust) | Span starts were refused. Check the grant and `refused_inactive` before inferring why |
 
@@ -132,9 +132,10 @@ timing. Verify the cause and current canister state separately. Treat
 ## Grants
 
 Check the active grant on the exact destination in **Explorer › Data connections**.
-In **This browser** use the store manager. In an Astelon ask an Admin.
-If the grant is missing, the owner can
-review **Let another canister send** for this signal and producer principal.
+For a store built into an Astelon, ask an Admin. For a separate store,
+even one linked in an Astelon, ask its manager to use **This browser**.
+The Astelon cannot list that store’s senders. If a grant is missing,
+review **Let another canister send** for the signal and producer principal.
 Do not rotate access, add controllers or change the store yourself.
 
 The sender shows its last delivery, **Nothing since …** or **Waiting for

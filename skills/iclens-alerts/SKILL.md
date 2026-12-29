@@ -85,10 +85,15 @@ costs and scope before the person saves. Never ask for a secret address.
 | Runway short (not on a Cloud Engine) | `iclens_canister_estimated_freeze_seconds{CANISTER="<id>"}` | below `604800` (7 days) |
 | Memory high | `iclens_canister_memory_bytes{CANISTER="<id>"}` | above, in bytes |
 | Canister not running (Astelon polling only) | `iclens_canister_status_code{canister_id="<id>",source="monitor"}` | above `0` |
-| Rejected calls, % | `100 * sum by (CANISTER) (rate(rpc_server_call_duration_seconds_count{CANISTER="<id>",error_type!=""}[5m])) / sum by (CANISTER) (rate(rpc_server_call_duration_seconds_count{CANISTER="<id>"}[5m]))` | above `5` |
-| One slow method, ms | `1000 * histogram_quantile(0.95, sum by (CANISTER, le) (rate(rpc_server_call_duration_seconds_bucket{CANISTER="<id>",rpc_method="<method>"}[5m])))` | above `2000` |
-| A custom counter stalled | `increase(orders_created_total{CANISTER="<id>"}[5m])` | below `1` |
+| Rejected calls, % | `100 * sum by (CANISTER) (rate(rpc_server_call_duration_seconds_count{CANISTER="<id>",error_type!=""}[5m])) / sum by (CANISTER) (rate(rpc_server_call_duration_seconds_count{CANISTER="<id>"}[5m]))` | above `5.0` |
+| One slow method, ms | `1000 * histogram_quantile(0.95, sum by (CANISTER, le) (rate(rpc_server_call_duration_seconds_bucket{CANISTER="<id>",rpc_method="<method>"}[5m])))` | above `2000.0` |
+| A custom counter stalled | `increase(orders_created_total{CANISTER="<id>"}[5m])` | below `1.0` |
 | Availability check failing (Astelon only) | `iclens_canister_availability_up{canister_id="<id>"}` | below `1` |
+
+For a fractional result in the Astelon editor, choose base units and keep
+the decimal point in the threshold. An integer such as `5` discards a
+sample of 7.3. Use `5.0` for the percentage above. The assistant suggestion
+below takes a whole number and handles this in its expression.
 
 A stopped sender cannot report its own downtime. Verify independent polling.
 Otherwise use **Goes quiet** for missing telemetry and leave the cause open.
