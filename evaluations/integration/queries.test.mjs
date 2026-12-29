@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { withCanister } from './local-canister.mjs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { versions } from '../lib/catalog.mjs';
 import { blocks } from '../lib/examples.mjs';
-import { run, scratch, write } from '../lib/project.mjs';
+import { read, root, run, scratch, write } from '../lib/project.mjs';
 import { stores } from '../contracts/store.mjs';
 
-test('Astelon accepts bounded read-only queries and rejects incomplete or mutating inputs', () => {
+test('Astelon accepts bounded read-only queries and rejects incomplete or mutating inputs', async () => {
   const { ICLENS_ASTELON, MOPS_PACKAGES, MOC } = process.env;
   assert(ICLENS_ASTELON && MOPS_PACKAGES && MOC, 'Set ICLENS_ASTELON, MOPS_PACKAGES and MOC');
   const dir = join(ICLENS_ASTELON, 'canisters/astelon');
@@ -21,6 +22,76 @@ test('Astelon accepts bounded read-only queries and rejects incomplete or mutati
     const result = run(dir, MOC, ['-r', ...dependencies, 'test/' + suite + '.test.mo']);
     assert.equal(result.status, 0, result.stderr.slice(-2000));
   }
+  const bytes = scratch(null, tmp => {
+    const skill = read(join(root, 'skills/investigate-with-astelon/SKILL.md'));
+    const entities = [...skill.matchAll(/^\| `(\w+)` \| ([\w, ]+) \|/gm)];
+    assert.equal(entities.length, 8);
+    const [workspace, fleet, sample] = blocks('investigate-with-astelon', 'json');
+    const quote = text => JSON.stringify(text.replaceAll(/\n\s*/g, ''));
+    const page = (limit, offset = 0) => quote(JSON.stringify({ start: 'canister', limit, offset }));
+    const range = (count, extra = 0) => {
+      const query = JSON.parse(sample);
+      const values = Array.from({ length: count }, (_, i) => 'm' + i);
+      query.where.and[0] = { in: { field: 'expression', value: values } };
+      query.where.and[2].ge.value = 1;
+      query.where.and[3].le.value = 1 + 30 * 86400_000_000_000 + extra;
+      query.select = entities.find(([, name]) => name === query.start)[2].split(', ');
+      return quote(JSON.stringify(query));
+    };
+
+    // Empty registry. A valid metric scope reaches target validation without a live store.
+    writeFileSync(join(tmp, 'scope.mo'), `
+      import Q "mo:astelon/lib/oql/ReadOnly";
+      import Ops "mo:astelon/lib/oql/OperationalRows";
+      import M "mo:metra";
+      import Array "mo:core/Array";
+      import Runtime "mo:core/Runtime";
+      persistent actor {
+        transient let state = M.initializeWith({ M.receiverConfig() with seed = ?("local-astelon-scope-fixture-0001" : Blob) });
+        transient let readers : Ops.Readers = {
+          agent_id = func() = Runtime.trap("agent"); registry = func() = [];
+          metra = func() = ?state; read_host = func() = Runtime.trap("store");
+          timeline = func(_, _, _, _, _) = Runtime.trap("timeline");
+          custra_instances = func() = Runtime.trap("instances");
+        };
+        func read(q : Text) : Q.Outcome {
+          Q.execute(q, func(parsed) {
+            if (parsed.start == "metra_sample") return Ops.read(parsed, "test", 1766534400000000000, readers);
+            if (parsed.start != "canister") return #ok([[("id", #text("test"))]]);
+            #ok(Array.repeat<Q.Row>([("name", #text("shop")), ("tags", #text("prod")), ("archived", #bool(false))], 101))
+          })
+        };
+        func page(q : Text, size : Nat, more : Bool) {
+          switch (read(q)) {
+            case (#ok(p)) { assert p.rows.size() == size; assert p.hasMore == more };
+            case (#err(e)) Runtime.trap(e);
+          }
+        };
+        func refused(q : Text, reason : Text) {
+          switch (read(q)) { case (#err(e)) { if (e != reason) Runtime.trap(e) }; case _ assert false }
+        };
+        ${entities.map(([, start, fields]) => {
+          const query = quote(JSON.stringify({ start, select: fields.split(', '), limit: 1 }));
+          return start === 'metra_sample' ? '' : `page(${query}, 1, ${start === 'canister'});`;
+        }).join('\n')}
+        page(${quote(workspace)}, 1, false);
+        page(${quote(fleet)}, 100, true);
+        page(${page(100, 100)}, 1, false);
+        refused(${page(101)}, "limit cannot exceed 100");
+        transient let absent = "canister_id contains an inactive or target outside your Astelon";
+        refused(${quote(sample)}, absent);
+        refused(${range(6)}, absent);
+        refused(${range(7)}, "metra_sample supports at most six expressions");
+        refused(${range(6, 1)}, "metra_sample range cannot exceed 30 days");
+      };
+    `);
+    const wasm = join(tmp, 'scope.wasm');
+    const result = run(dir, MOC, ['-o', wasm, ...dependencies, '--package', 'astelon', dir, join(tmp, 'scope.mo')]);
+    assert.equal(result.status, 0, result.stderr.slice(-1800));
+    return readFileSync(wasm);
+  });
+  // The initializer traps if a query or refusal differs from the contract.
+  await withCanister(bytes);
 });
 
 function expressions(id) {
@@ -97,6 +168,7 @@ test('the Candid rule and dashboard queries distinguish ratios, percent, units a
   const series = 'rpc_server_call_duration_seconds_count';
   const check = (expr, value, keys = '') => ({ expr, eval_time: '10m',
     exp_samples: value === undefined ? [] : [{ labels: '{' + keys + '}', value }] });
+  const grouped = keys => `sum by (${keys}) (increase(${series}{${target},error_type!=""}[5m]))`;
   const scenario = {
     interval: '1m',
     input_series: [
@@ -106,7 +178,8 @@ test('the Candid rule and dashboard queries distinguish ratios, percent, units a
       { series: `rpc_server_call_duration_seconds_bucket{${labels},le="+Inf"}`, values: '0+100x10' },
       { series: 'iclens_canister_estimated_freeze_seconds', values: '172800+0x10' },
     ],
-    promql_expr_test: [check(ratio, 0.1, labels), check(expression, 10, target), check(days, 2),
+    promql_expr_test: [check(grouped('canister_id, rpc_method'), 50, target + ',rpc_method="pay"'),
+      check(grouped('rpc_method'), 50, 'rpc_method="pay"'), check(ratio, 0.1, labels), check(expression, 10, target), check(days, 2),
       check(expression.replaceAll(id, 'absent')), check(latency, 0.95, 'rpc_method="pay"'),
       check(latency.replace('metra_protected_ic_canister_id', 'canister_id')), check(cycles)],
     alert_rule_test: ['9m', '10m', '16m'].map(time => ({ eval_time: time, alertname: 'Checkout',
@@ -121,7 +194,7 @@ test('the Candid rule and dashboard queries distinguish ratios, percent, units a
   };
   const good = verify();
   assert.equal(good.status, 0, good.stderr + good.stdout);
-  scenario.promql_expr_test[0].exp_samples[0].value = 10;
+  scenario.promql_expr_test.find(row => row.expr === ratio).exp_samples[0].value = 10;
   const wrongUnit = verify();
   assert.notEqual(wrongUnit.status, 0);
   assert.match(wrongUnit.stderr, /exp:/);

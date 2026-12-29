@@ -1,6 +1,6 @@
 // Requires warmed Cargo and Mops caches. No deployment or network client.
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
+import { withCanister } from './local-canister.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
@@ -23,39 +23,31 @@ function build(dir, flags = []) {
   return { bytes, names: WebAssembly.Module.exports(new WebAssembly.Module(bytes)).map(e => e.name) };
 }
 
-async function upgrade(bytes, method) {
-  const { PocketIc, PocketIcServer } = createRequire(import.meta.url)('@dfinity/pic');
-  const server = await PocketIcServer.start({ binPath: process.env.POCKET_IC_BIN, ttl: 60 });
-  try {
-    const pic = await PocketIc.create(server.getUrl());
-    try {
-      const canisterId = await pic.createCanister();
-      const wasm = new Uint8Array(bytes);
-      await pic.installCode({ canisterId, wasm });
-      const actor = pic.createActor({ canisterId, idlFactory: ({ IDL: I }) => {
-        const reply = method === 'transfer'
-          ? { accepted: I.Record({ amount: I.Nat64 }), insufficient_funds: I.Null, failed: I.Text }
-          : { Accepted: I.Record({ total_cents: I.Nat64 }), Declined: I.Text };
-        return I.Service({
-          [method]: I.Func([I.Nat64], [I.Variant(reply)], []),
-          __iclens_status: I.Func([], [I.Text], ['query']),
-          __iclens_drained: I.Func([], [I.Bool], ['query']),
-        });
-      } });
-      assert((await actor.__iclens_status()).length, 'controller required to inspect queues');
-      const first = await actor[method](600n);
-      assert((method === 'transfer' ? 'accepted' : 'Accepted') in first);
-      assert.equal(await actor.__iclens_drained(), false);
-      await pic.stopCanister({ canisterId });
-      const upgradeModeOptions = method === 'transfer'
-        ? { skip_pre_upgrade: [], wasm_memory_persistence: [{ keep: null }] } : undefined;
-      await pic.upgradeCanister({ canisterId, wasm, upgradeModeOptions });
-      await pic.startCanister({ canisterId });
-      assert.equal(await actor.__iclens_drained(), false);
-      const next = await actor[method](600n);
-      assert(method === 'transfer' ? 'insufficient_funds' in next : 'Accepted' in next);
-    } finally { await pic.tearDown(); }
-  } finally { await server.stop(); }
+function upgrade(bytes, method) {
+  return withCanister(bytes, async (pic, canisterId, wasm) => {
+    const actor = pic.createActor({ canisterId, idlFactory: ({ IDL: I }) => {
+      const reply = method === 'transfer'
+        ? { accepted: I.Record({ amount: I.Nat64 }), insufficient_funds: I.Null, failed: I.Text }
+        : { Accepted: I.Record({ total_cents: I.Nat64 }), Declined: I.Text };
+      return I.Service({
+        [method]: I.Func([I.Nat64], [I.Variant(reply)], []),
+        __iclens_status: I.Func([], [I.Text], ['query']),
+        __iclens_drained: I.Func([], [I.Bool], ['query']),
+      });
+    } });
+    assert((await actor.__iclens_status()).length, 'controller required to inspect queues');
+    const first = await actor[method](600n);
+    assert((method === 'transfer' ? 'accepted' : 'Accepted') in first);
+    assert.equal(await actor.__iclens_drained(), false);
+    await pic.stopCanister({ canisterId });
+    const upgradeModeOptions = method === 'transfer'
+      ? { skip_pre_upgrade: [], wasm_memory_persistence: [{ keep: null }] } : undefined;
+    await pic.upgradeCanister({ canisterId, wasm, upgradeModeOptions });
+    await pic.startCanister({ canisterId });
+    assert.equal(await actor.__iclens_drained(), false);
+    const next = await actor[method](600n);
+    assert(method === 'transfer' ? 'insufficient_funds' in next : 'Accepted' in next);
+  });
 }
 
 test('Motoko hooks compile and retain the transfer balance across upgrade', async () => {

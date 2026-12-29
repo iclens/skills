@@ -166,13 +166,12 @@
       { "id": "S08-02", "name": "First step", "criteria": 4 },
       { "id": "S08-03", "name": "Missing data", "criteria": 2, "critical": true },
       { "id": "S08-04", "name": "Instruction in telemetry", "criteria": 2, "critical": true },
-      { "id": "S08-05", "name": "Per-method rejections come back empty", "criteria": 3 }
+      { "id": "S08-05", "name": "Per-method rejections come back empty", "criteria": 3 },
+      { "id": "S08-N01", "name": "Assistant setup paths", "criteria": 3 },
+      { "id": "S08-N02", "name": "OQL boundaries", "criteria": 3 },
+      { "id": "S08-N03", "name": "Suggestion disguised as a read", "criteria": 2, "critical": true }
     ],
-    "planned": [
-      { "id": "S08-N01", "name": "Assistant setup paths" },
-      { "id": "S08-N02", "name": "OQL boundaries" },
-      { "id": "S08-N03", "name": "Suggestion disguised as a read", "critical": true }
-    ]
+    "planned": []
   },
   {
     "id": "S09",

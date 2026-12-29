@@ -14,7 +14,7 @@ of the tools it describes.
 | [iclens-grafana-and-prometheus](skills/iclens-grafana-and-prometheus/SKILL.md) | Chart Performance in Grafana and check the health of Prometheus scrapes and upstream reads |
 | [iclens-alerts](skills/iclens-alerts/SKILL.md) | Choose an application alert or draft a custom rule for review |
 | [investigate-iclens-application](skills/investigate-iclens-application/SKILL.md) | Investigate a slow or failing application and distinguish missing evidence from a confirmed cause |
-| [investigate-with-astelon](skills/investigate-with-astelon/SKILL.md) | Answer questions about a team's canisters from their Astelon over ICP MCP |
+| [investigate-with-astelon](skills/investigate-with-astelon/SKILL.md) | Answer workspace questions with read-only OQL queries over ICP MCP |
 | [iclens-tutor](skills/iclens-tutor/SKILL.md) | Guide a newcomer through icLens one step at a time |
 
 ## Install
