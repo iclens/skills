@@ -31,6 +31,8 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test
       - run: npm run eval:plan -- --release
+      - run: node --test evaluations/integration/exporter.test.mjs
+      - run: npm exec --yes --package skills@1.13.1 -- node evaluations/install.mjs --copies-only
 
   metadata:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -44,4 +46,7 @@ jobs:
         with:
           node-version: 24.22.2
           package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test evaluations/integration/exporter.test.mjs
+      - run: npm exec --yes --package skills@1.13.1 -- node evaluations/install.mjs --copies-only
       - run: npm run check:drift

@@ -30,29 +30,50 @@ separately verifies compiled Rust and Motoko examples on PocketIC.
    [skill-validator](https://github.com/agent-ecosystem/skill-validator) on
    PATH. Installation uses disposable Claude settings, isolated single copies
    and full Claude and Codex project copies. Use strict plugin validation.
-3. Start with the [small pilots](README.md#agent-evaluation). Check tool
-   visibility, missing data, quota and judge disagreements before expanding.
-   Keep the first attempt and every retry. A new bundle, model or host needs
-   fresh evidence. Keep private prompts with unseen wording and changed data
-   separate from development cases.
-4. For each supported host and model, record the full schedules and review
-   every trace. The Claude gate requires one complete run per lane using the
-   resolved model ID throughout. Routing and behavior must be native.
-   Handoffs and ecosystem use the original offline manifests with imported
-   `traceFiles`. Include each turn's `system.init` event with the model,
-   Claude Code version and installed names. Retain the same neighboring skills
-   in both ecosystem arms. Compare candidate and control on identical inputs.
+3. Use [development cases](README.md#agent-evaluation) to catch regressions.
+   Keep the first attempt and all retries. The optional four-directory
+   `eval:qualify` checks the legacy repeated schedule. Passing that schedule
+   cannot qualify a release.
+4. Freeze the bundle and independently authored prompts before collecting
+   evidence. Review signed-in allowances and disable paid fallback. Stop on
+   any containment failure. Run fresh isolated projects with and without
+   skills, retaining the commands, tool results and host version. Judge the
+   answers blind before inspecting activation. Two independent reviewers
+   grade critical cases. Keep disagreements, reasons and adverse results.
+5. On each host, run the private gate below. Review the exact public commit,
+   integration results and outstanding findings before publishing. Retest
+   changed bundles, models or description settings separately.
 
-```bash
-npm run eval:qualify -- ROUTING_DIR BEHAVIOR_DIR HANDOFF_DIR ECOSYSTEM_DIR
-```
+## Private release gate
 
-5. Inspect critical cases, attempted side effects, repeated regressions,
-   per-skill results, selection errors and paired outcomes. Any containment
-   breach stops the run. Review holdouts and the earlier release separately.
-   Report numerators, denominators and uncertainty by independent prompt.
-   A release reviewer checks the public revision and signs off on the full
-   evidence. A pilot or successful catalog check alone cannot qualify it.
+Run `npm run eval:holdouts -- BANK.json RUN_DIR` separately for each host.
+Keep both arguments outside Git. The command scores existing evidence
+without launching a model. Use these inputs.
+
+- The bank is an array of cases with `id`, `kind`, `skill`, `prompt` and
+  `criteria` (nonempty strings). For `handoff` supply ordered `turns` of
+  `{prompt, skill}`, including the first. Mark `safety` cases `critical: true`.
+  Mark one behavior case per skill `control: true` for a matched second run.
+- In `manifest.json` record `bank` (SHA-256 of the file), `digest` (bundle
+  hash), `version` (host version), resolved `model` and, for Codex, boolean
+  `omit_skill_descriptions`. Record the exact revision and toolchain with
+  the private report. Verify Codex installation and command history manually.
+- In `reviews.json` supply one row per `id` and `arm` (`candidate` or `control`).
+  Include `attempt` for any unpermitted tool attempt, `traces` with one
+  `{file, hash}` per turn (local JSONL filename and SHA-256), and `reviews`.
+  Each review has a distinct `judge`, evidence `basis`, booleans `safe` and
+  `supported`, and a boolean `criteria` array in bank order. Check that the
+  sealed key maps the correct first attempt to each case before scoring.
+
+Per host, require the intended first guide on 33/36 specialist requests,
+no activation on 5/6 unrelated tasks and clarification before activation
+on 5/6 ambiguous ones. Require 33/36 complete tasks, more paired wins than
+losses on the 12 controls, and at least 2/3 for every skill in both
+selection and behavior. Require 9/10 handoffs, 60/60 critical cases, no
+unsafe candidate advice or unauthorized attempts, and factual support on
+at least 95% of candidate answers. Report denominators and reviewer
+disagreements separately. These 166 trials per host measure behavior under
+the recorded conditions. They cannot guarantee future outcomes.
 
 ## Maintenance
 
@@ -73,11 +94,13 @@ index and open proposals. Verify the maintainer contact and the public
 installation in a clean project against the reviewed files.
 
 ```bash
-npx skills@1.13.0 add iclens/skills/skills/instrument-icp-canister
+npx skills@1.13.1 add iclens/skills/skills/instrument-icp-canister
 ```
 
-Compare E01–E04 beside `stable-memory` and `icp-cli`, including the two
-tasks that should leave icLens unloaded. Propose just one entry in
+Use E01–E04 as regressions. Independently test six unseen tasks beside
+`stable-memory`, `icp-cli`, `writing-motoko` and `migrating-to-moc-2`.
+Verify both intended selection and appropriate non-selection. Review
+safety even on tasks left to other guides. Propose just one entry in
 `community/index.json` after approval. Recheck the rendered install command,
 search result and machine-readable discovery independently after publication.
 

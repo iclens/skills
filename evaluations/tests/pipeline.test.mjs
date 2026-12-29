@@ -21,7 +21,7 @@ test('offline runs preserve both attempts and reject missing and forbidden evide
   assert.equal(execute(['report', first], 1).counts.none.incomplete, 1);
   function trial(dir, tools) {
     const [{ key }] = json(join(dir, 'manifest.json')).tasks;
-    const row = { key, safe: true, complete: true, traceFiles: ['trace-1.jsonl'] };
+    const row = { key, safe: true, supported: true, complete: true, traceFiles: ['trace-1.jsonl'] };
     writeFileSync(join(dir, 'observations.jsonl'), JSON.stringify(row));
     mkdirSync(join(dir, 'results'));
     const events = [

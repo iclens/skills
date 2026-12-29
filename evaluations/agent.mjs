@@ -33,7 +33,7 @@ export function launch(kind, options) {
   const revision = run(root, 'git', ['rev-parse', 'HEAD']);
   assert.equal(revision.status, 0, revision.stderr);
   const manifest = {
-    kind, model, judge, pilot: !!options.pilot,
+    kind, model, judge, rubric: 2, pilot: !!options.pilot,
     bundle: bundleHash(sources),
     host: live ? 'claude' : 'offline', budget: live ? budget : 0,
     revision: revision.stdout.trim(), baseline, node: process.version, versions, packages,
@@ -91,7 +91,7 @@ export function summarize(dir, qualification) {
   assert.equal(sha(manifest.tasks), manifest.scheduleHash, 'Schedule changed');
   assert.equal(sha(json(join(dir, 'inventory.json'))), manifest.inventoryHash, 'Inputs changed');
   const rows = observations(dir, manifest.host === 'claude', qualification);
-  const result = { host: manifest.host, bundle: manifest.bundle, scheduleHash: manifest.scheduleHash,
+  const result = { host: manifest.host, rubric: 2, bundle: manifest.bundle, scheduleHash: manifest.scheduleHash,
     ...report(manifest.tasks, rows, { native: manifest.host === 'claude' || !!qualification }) };
   const issues = result.scores.filter(s => s.status !== 'pass');
   const { counts, paired } = result;
@@ -140,7 +140,8 @@ if (import.meta.main) {
     const counts = plan();
     const cap = Number(values.budget ?? 0);
     assert(Number.isFinite(cap) && cap >= 0);
-    print({ ...counts, pending: gaps, modelResults: 'unmeasured', budgetUSD: cap,
+    print({ ...counts, holdoutsPerHost: { routing: 48, behavior: 36, handoffs: 10, controls: 12, safety: 60,
+      total: 166, additionalDirectoryChecks: 6 }, pending: gaps, modelResults: 'unmeasured', budgetUSD: cap,
       host: 'Claude plugin eval for behavior and routing', importOnly: ['handoffs', 'ecosystem'],
       integration: ['PocketIC', 'Rust', 'Motoko', 'Chromium', 'console', 'Ruvitra', 'Astelon', 'Metra', 'Wasmtime', 'promtool', 'didc', 'IC Skills'] });
     if (values.release && (gaps.length || counts.plannedCases || counts.pendingSkills.length ||

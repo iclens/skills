@@ -20,6 +20,7 @@
     "eval:handoffs": "node evaluations/agent.mjs handoffs",
     "eval:ecosystem": "node evaluations/agent.mjs ecosystem",
     "eval:codex": "node evaluations/codex.mjs",
+    "eval:holdouts": "node evaluations/holdouts.mjs",
     "eval:qualify": "node evaluations/qualify.mjs",
     "eval:report": "node evaluations/agent.mjs report"
   },

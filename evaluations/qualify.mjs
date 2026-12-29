@@ -19,6 +19,7 @@ export function requireMatrix(manifests) {
     const native = ['routing', 'behavior'].includes(m.kind);
     assert(!m.pilot && m.host === (native ? 'claude' : 'offline'), m.kind + ' needs a complete run');
     assert.equal(m.scheduleHash, digest(JSON.stringify(schedule(m.kind))), m.kind + ' schedule is partial or stale');
+    assert.equal(m.rubric, 2, 'Incompatible rubric');
     assert.equal(m.revision, revision);
     assert.equal(m.bundle, bundleHash(current));
     assert.equal(m.inventoryHash, digest(JSON.stringify(current)));

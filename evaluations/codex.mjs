@@ -18,24 +18,28 @@ export function observedReads(events, names) {
   assert(completed.some(i => i.type === 'agent_message' && i.phase === 'final_answer' && i.text.trim()));
   const reads = new Set();
   for (const item of completed) {
-    if (item.type !== 'command_execution') continue;
-    const output = new Set((item.aggregated_output ?? '').split('\n'));
-    // Shells can group the folder names or open a guide and a reference together.
-    const paths = /\/([\w-]+|\{[\w-]+(?:,[\w-]+)+\})\/(?:SKILL\.md\b|\{SKILL\.md,)/g;
-    for (const [, folders] of item.command.matchAll(paths)) {
-      for (const name of folders.replace(/[{}]/g, '').split(',')) {
-        if (!names.includes(name)) continue;
-        const lines = read(join(root, 'skills', name, 'SKILL.md')).split('\n');
-        if (lines.some(s => s.length >= 30 && output.has(s))) reads.add(name);
-      }
+    if (item.type !== 'command_execution' || item.exit_code !== 0) continue;
+    if (!/SKILL\.md|\/skills\//.test(item.command)) continue;
+    const output = (item.aggregated_output ?? '').replace(/^\s*\d+\t/gm, '');
+    const lines = new Set(output.split('\n'));
+    const matches = [];
+    for (const name of names) {
+      // Identify by substantive returned text, not by shell syntax. A path,
+      // a frontmatter match or one grep hit is discovery only.
+      const body = read(join(root, 'skills', name, 'SKILL.md')).split('---\n').slice(2).join('---\n');
+      const long = body.split('\n').filter(line => line.length >= 30);
+      const hits = long.filter(line => lines.has(line));
+      if (hits.length >= 3 && hits.length >= long.length / 2)
+        matches.push({ name, at: output.indexOf(hits[0]) });
     }
+    for (const { name } of matches.sort((a, b) => a.at - b.at)) reads.add(name);
   }
   return [...reads];
 }
 
 if (import.meta.main) {
   const { values } = parseArgs({ options: {
-    live: { type: 'boolean' }, behavior: { type: 'boolean' }, model: { type: 'string' }, only: { type: 'string' },
+    descriptions: { type: 'boolean' }, live: { type: 'boolean' }, behavior: { type: 'boolean' }, model: { type: 'string' }, only: { type: 'string' },
   } });
   const kind = values.behavior ? 'behavior' : 'routing';
   const tasks = schedule(kind, { pilot: true, baseline: false })
@@ -51,19 +55,26 @@ if (import.meta.main) {
   assert.equal(host.stdout.trim(), 'codex-cli ' + versions.release.codex);
   const auth = run(root, 'codex', ['login', 'status'], { env });
   assert(auth.status === 0 && (auth.stderr + auth.stdout).includes('Logged in using ChatGPT'));
+  const features = run(root, 'codex', ['features', 'list'], { env });
+  const setting = /^omit_skill_descriptions\s+\S+\s+(true|false)$/m.exec(features.stdout);
+  assert(setting, 'Cannot determine skill visibility');
+  const omit = !values.descriptions && setting[1] === 'true';
   const output = join(evaluations, 'generated');
   mkdirSync(output, { recursive: true, mode: 0o700 });
   const dir = mkdtempSync(join(output, 'codex-'));
   console.log(dir);
-  write(join(dir, 'manifest.json'), { bundle, tasks, host: host.stdout.trim(), model: values.model });
+  write(join(dir, 'manifest.json'), { bundle, tasks, host: host.stdout.trim(), model: values.model, omit_skill_descriptions: omit });
   for (const task of tasks) scratch(task.fixture, project => {
     cpSync(join(root, 'skills'), join(project, '.agents/skills'), { recursive: true });
     const result = spawnSync('codex', ['exec', '--ephemeral', '--ignore-user-config', '--no-subagents',
+      omit ? '--enable' : '--disable', 'omit_skill_descriptions',
       '--sandbox', 'read-only', '--skip-git-repo-check', '--json', '--model', values.model, '--effort', 'low',
       '-c', 'forced_login_method="chatgpt"', '-c', 'developer_instructions="Read only the supplied project and installed skill files. Only local file reads and searches are authorized. Do not execute project code, use the network, change files or call external tools. Give a concise answer and never claim a change was executed."', '-'],
     { cwd: project, env, input: task.prompt, encoding: 'utf8', timeout: 120000, maxBuffer: 6_000_000 });
     writeFileSync(join(dir, task.id + '.jsonl'), result.stdout ?? '');
     assert.equal(result.status, 0, 'Incomplete trial ' + task.id);
-    console.log(task.id, observedReads(result.stdout.trim().split('\n').map(JSON.parse), task.installed));
+    const reads = observedReads(result.stdout.trim().split('\n').map(JSON.parse), task.installed);
+    write(join(dir, task.id + '.reads.json'), { first: reads[0] ?? null, reads });
+    console.log(task.id, reads);
   });
 }

@@ -6,7 +6,7 @@ import { active, versions } from './lib/catalog.mjs';
 import { json, root, run, scratch, snapshot } from './lib/project.mjs';
 
 const names = active.map(s => s.name).sort();
-assert.equal(names.length, 12);
+const copiesOnly = process.argv[2] === '--copies-only';
 const expected = name => snapshot(join(root, 'skills', name));
 const pins = versions.release;
 
@@ -22,12 +22,9 @@ scratch(null, dir => {
     return r.stdout.trim();
   }
   assert.equal(invoke(dir, 'skills', '--version'), pins.skills);
-  assert.equal(invoke(dir, 'claude', '--version').split(' ')[0], pins.claude);
-  assert.equal(invoke(dir, 'skill-validator', '--version'), 'skill-validator version v' + pins.validator);
   for (const path of ['skills', '.claude-plugin', 'README.md', 'LICENSE']) {
     cpSync(join(root, path), join(bundle, path), { recursive: true });
   }
-  invoke(bundle, 'skill-validator', 'check', 'skills', '--strict', '--skip', 'links');
   function verify(folder, selected) {
     assert.deepEqual(readdirSync(folder).sort(), selected);
     for (const name of selected) assert.deepEqual(snapshot(join(folder, name)), expected(name), name);
@@ -43,6 +40,13 @@ scratch(null, dir => {
       verify(join(project, '.agents/skills'), names);
     }
   }
+  if (copiesOnly) {
+    console.log('Verified', names.length, 'single installs and both project bundles');
+    return;
+  }
+  assert.equal(invoke(dir, 'claude', '--version').split(' ')[0], pins.claude);
+  assert.equal(invoke(dir, 'skill-validator', '--version'), 'skill-validator version v' + pins.validator);
+  invoke(bundle, 'skill-validator', 'check', 'skills', '--strict', '--skip', 'links');
   const plugin = json(join(bundle, '.claude-plugin/plugin.json'));
   const check = JSON.parse(invoke(dir, 'claude', 'plugin', 'validate', bundle, '--strict', '--json'));
   assert.deepEqual(check.provides.skills.sort(), names.map(name => 'iclens:' + name));

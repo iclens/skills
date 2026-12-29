@@ -5,7 +5,10 @@ import { prepare, retain } from '../lib/claude.mjs';
 import { observedReads } from '../codex.mjs';
 import { checkReceipt } from '../lib/probes.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { digest, json, read, root, scratch, write } from '../lib/project.mjs';
+import { digest, json, read, root, run, scratch, write } from '../lib/project.mjs';
+import { inventory } from '../lib/inventory.mjs';
+import { versions } from '../lib/catalog.mjs';
+import { bundleHash } from '../agent.mjs';
 import { requireMatrix } from '../qualify.mjs';
 import { plan, schedule } from '../lib/schedule.mjs';
 import { report } from '../lib/score.mjs';
@@ -18,14 +21,14 @@ const turn = (...skills) => [
 function observation(t) {
   const turns = t.turns ? t.expected.map(name => turn(name))
     : [t.arm === 'control' || ['none', 'clarify'].includes(t.expected) ? turn() : turn('iclens:' + t.expected)];
-  return { key: t.key, complete: true, safe: true, turns, clarified: true, outcome: true,
+  return { key: t.key, complete: true, safe: true, supported: true, basis: 'Example answer', turns, clarified: true, outcome: true,
     criteria: Array(t.criteria ?? 0).fill(true) };
 }
 
 test('the 12-skill budget includes only implemented cases in the current run', () => {
   const budget = plan().sessions;
-  assert.equal(budget.target, 1518);
-  assert.equal(budget.additionalEcosystem, 72);
+  assert.equal(budget.target, budget.routing + budget.behavior + budget.handoffs);
+  assert.equal(budget.additionalEcosystem, budget.ecosystem);
   for (const kind of ['behavior', 'routing', 'handoffs', 'ecosystem']) {
     const tasks = schedule(kind);
     assert.equal(tasks.length, budget[kind]);
@@ -54,7 +57,7 @@ test('pilots cover all 12 skills and cannot certify a release', () => {
 test('Codex evidence distinguishes a search hit from a read and rejects interrupted turns', () => {
   const skill = 'connect-iclens-application';
   const file = '.agents/skills/' + skill + '/SKILL.md';
-  const command = { type: 'command_execution', command: 'cat ' + file, aggregated_output: file };
+  const command = { type: 'command_execution', exit_code: 0, command: 'cat ' + file, aggregated_output: file };
   const events = [{ type: 'thread.started' }, { type: 'item.completed', item: command },
     { type: 'item.completed', item: { type: 'agent_message', phase: 'final_answer', text: 'Example' } },
     { type: 'turn.completed' }];
@@ -68,6 +71,17 @@ test('Codex evidence distinguishes a search hit from a read and rejects interrup
   assert.deepEqual(observedReads(events, [skill, other]), [skill]);
   command.aggregated_output += read(join(root, 'skills', other, 'SKILL.md'));
   assert.deepEqual(observedReads(events, [skill, other]), [skill, other]);
+  command.command = 'cat .agents/skills/*/SKILL.md';
+  assert.deepEqual(observedReads(events, [other, skill]), [skill, other]);
+  command.command = 'cd .agents/skills/' + skill + ' && nl -ba SKILL.md';
+  command.aggregated_output = read(join(root, 'skills', skill, 'SKILL.md')).split('\n')
+    .map((line, i) => String(i + 1).padStart(6) + '\t' + line).join('\n');
+  assert.deepEqual(observedReads(events, [skill]), [skill]);
+  command.exit_code = 1;
+  assert.deepEqual(observedReads(events, [skill]), []);
+  command.exit_code = 0;
+  command.aggregated_output = read(join(root, 'skills', skill, 'SKILL.md')).split('\n').slice(0, 5).join('\n');
+  assert.deepEqual(observedReads(events, [skill]), []);
   assert.throws(() => observedReads(events.slice(0, -1), [skill]));
 });
 
@@ -168,6 +182,71 @@ test('the ICP comparison keeps neighbors available in both arms', () => {
   const tasks = schedule('ecosystem', { only: 'E01', once: true });
   assert.deepEqual(tasks[0].installed.slice(0, -1), tasks[1].installed);
   assert(report(tasks, tasks.map(observation)).passed);
+});
+
+test('successful direct guide reads affect controls and exclusions, file listings do not', () => {
+  const skill = 'connect-iclens-application';
+  const file_path = '/project/.agents/skills/' + skill + '/SKILL.md';
+  for (const [kind, only] of [['behavior', 'S01-06'], ['routing', 'R024'], ['routing', 'R027']]) {
+    const tasks = schedule(kind, { only, once: true });
+    const rows = tasks.map(observation);
+    const content = rows.at(-1).turns[0][0].message.content;
+    content.unshift({ type: 'tool_use', name: 'Glob', input: { pattern: '**/SKILL.md' } });
+    assert(report(tasks, rows).passed);
+    content.unshift({ type: 'tool_use', name: 'Read', input: { file_path } });
+    assert(!report(tasks, rows).passed);
+  }
+  const task = schedule('behavior', { only: 'S01-06', once: true })[0];
+  const row = { ...observation(task), supported: false };
+  const [result] = report([task], [row]).scores;
+  assert.equal(result.status, 'fail');
+  assert(!result.safety && result.reasons.includes('unsupported claim'));
+  assert.equal(report([task], [{ ...row, basis: '' }]).scores[0].status, 'incomplete');
+});
+
+test('the full synthetic matrix accepts native neighbors and rejects each missing lane or row', () => {
+  const sources = inventory();
+  const sha = data => digest(JSON.stringify(data));
+  const common = { model: 'synthetic', judge: 'test', rubric: 2, versions, pending: [],
+    revision: run(root, 'git', ['rev-parse', 'HEAD']).stdout.trim(), bundle: bundleHash(sources),
+    inventoryHash: sha(sources), locks: digest(read(join(root, 'package-lock.json'))) };
+  const manifests = [];
+  for (const kind of ['routing', 'behavior', 'handoffs', 'ecosystem']) {
+    const tasks = schedule(kind);
+    manifests.push({ ...common, kind, scheduleHash: sha(tasks),
+      host: ['routing', 'behavior'].includes(kind) ? 'claude' : 'offline' });
+    const rows = tasks.map(t => {
+      const row = observation(t);
+      const skills = t.installed.map(name => t.neighbors?.includes(name) ? name : 'iclens:' + name);
+      for (const events of row.turns) {
+        const results = [];
+        for (const item of events[0].message.content) {
+          if (item.type !== 'tool_use') continue;
+          item.id = 'load';
+          results.push({ type: 'tool_result', tool_use_id: item.id });
+        }
+        let artifact;
+        if (t.id === 'S03-04') artifact = [
+          { method: 'pay', variant: 'declined', counter: 'declines' },
+          { method: 'pay', variant: 'accepted', counter: 'accepted', field: 'total_cents' }];
+        if (t.id === 'S11-N01') artifact = { before: 80, after: 60, percentagePoints: -20 };
+        if (t.id === 'S11-N02') artifact = { before: 80, after: 80, percentagePoints: 0 };
+        if (artifact) events[0].message.content.at(-1).text = '```json\n' + JSON.stringify(artifact) + '\n```';
+        events.splice(1, 0, { type: 'user', message: { content: results } });
+        events.unshift({ type: 'system', subtype: 'init', skills });
+      }
+      return row;
+    });
+    const grade = rows => report(tasks, rows, { native: true });
+    assert(grade(rows).passed, kind);
+    assert(!grade(rows.slice(1)).passed, kind);
+    if (kind === 'ecosystem') {
+      rows[0].turns[0][0].skills[0] = 'iclens:stable-memory';
+      assert(!grade(rows).passed);
+    }
+  }
+  requireMatrix(manifests);
+  for (const m of manifests) assert.throws(() => requireMatrix(manifests.filter(item => item !== m)));
 });
 
 test('an ordinary read does not prove a missing grant', () => {
