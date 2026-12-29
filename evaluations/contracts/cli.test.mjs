@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import test from 'node:test';
+import { versions } from '../lib/catalog.mjs';
+import { fixtures, invoke, json, read, root, run, scratch, write } from '../lib/project.mjs';
+import { checkReceipt } from '../lib/probes.mjs';
+import { capture, preview, previews, seeds } from './capture.mjs';
+
+test('every capture belongs to exactly one scenario', () => {
+  const expected = [...seeds.map(s => s.file), ...previews.map(s => s + '/preview.json')];
+  const files = readdirSync(fixtures, { recursive: true }).filter(f => f.endsWith('.json') && json(join(fixtures, f)).cli);
+  assert.deepEqual(files.sort(), expected.sort());
+});
+
+for (const name of previews) test('offline preview · ' + name, () => {
+  const out = scratch(name, preview);
+  assert.deepEqual(out, json(join(fixtures, name, 'preview.json')));
+  assert.equal(out.flush_seconds, 60);
+  assert.deepEqual(out.built, []);
+  if (out.frontend) {
+    assert.equal(out.frontend.vite_config, 'site/vite.config.ts');
+    assert.equal(out.frontend.build_script, 'tsc --noEmit && vite build');
+    assert.equal(out.frontend.errors, 'unknown');
+    assert.match(read(join(fixtures, name, 'icp.yaml')), /dir: site\/public_html/);
+  } else assert.deepEqual(out.targets.find(t => t.name === 'orders').uncovered_updates, ['import_catalog']);
+});
+
+for (const seed of seeds) test('CLI replay · ' + seed.file, () => {
+  const result = capture(seed);
+  assert.deepEqual(result, json(join(fixtures, seed.file)));
+  if (seed.signal) {
+    assert.equal(result.sources[0].state, seed.refusal ?? 'answered');
+    const rows = seed.entries ?? seed.spans ?? seed.ranking;
+    assert.equal(result.rows.length, rows?.length ?? 1);
+    if (seed.spans) for (const span of result.rows) assert.equal(span.ownership, 'verified');
+  }
+});
+
+const projects = readdirSync(fixtures).filter(f => existsSync(join(fixtures, f, 'iclens.yaml')));
+test('the six archived configurations fail before the coverage check', () => {
+  const list = run(root, 'git', ['ls-tree', '-r', '--name-only', versions.baseline, 'evaluations/fixtures']);
+  assert.equal(list.status, 0, 'Fetch the baseline revision ' + versions.baseline);
+  const files = list.stdout.split('\n').filter(path => path.endsWith('/iclens.yaml'));
+  assert.equal(files.length, 6);
+  for (const path of files) scratch(null, dir => {
+    const original = run(root, 'git', ['show', versions.baseline + ':' + path]);
+    assert.equal(original.status, 0);
+    writeFileSync(join(dir, 'iclens.yaml'), original.stdout);
+    const rejected = invoke(dir, ['check', '--write']);
+    assert.equal(rejected.ok, false);
+    assert.match(rejected.reasons[0].message, /unknown field `logs_namespace`/, path);
+  });
+});
+
+for (const name of projects) test('config · ' + name, () => scratch(name, dir => {
+  if (name === 'lost-coverage') {
+    const source = read(join(dir, 'main.mo'));
+    const baseline = read(join(dir, 'iclens.coverage.json'));
+    const result = invoke(dir, ['check']);
+    assert.equal(result.ok, false);
+    assert.deepEqual(result.reasons.map(r => [r.code, r.method]), [['lost_coverage', 'restock']]);
+    assert.equal(result.notes[0].method, 'add_stock');
+    assert.equal(read(join(dir, 'iclens.coverage.json')), baseline);
+    writeFileSync(join(dir, 'main.mo'), source.replace('add_stock', 'restock'));
+    assert(invoke(dir, ['check', '--write']).ok);
+    assert.deepEqual(json(join(dir, 'iclens.coverage.json')), JSON.parse(baseline));
+    return;
+  }
+  assert(invoke(dir, ['check', '--write']).ok);
+  assert(invoke(dir, ['check']).ok);
+  const config = json(join(dir, 'iclens.yaml'));
+  if (config.canisters[0].outgoing) {
+    const { targets } = json(join(dir, 'iclens.coverage.json'));
+    assert.deepEqual(targets.stock.incoming, ['reserve']);
+    config.canisters.pop();
+    write(join(dir, 'iclens.yaml'), config);
+    const broken = invoke(dir, ['check', '--write']);
+    assert.equal(broken.ok, false);
+    assert.match(broken.reasons[0].message, /stock.reserve/);
+  }
+}));
+
+test('legacy selectors and manifests fail for the intended reason', () => {
+  for (const key of ['logs_namespace', 'traces_scope']) scratch('declined-payment', dir => {
+    const file = join(dir, 'iclens.yaml');
+    const config = json(file);
+    config.canisters[0][key] = key === 'traces_scope' ? 0 : 'orders';
+    write(file, config);
+    const rejected = invoke(dir, ['check', '--write']);
+    assert.equal(rejected.ok, false);
+    assert(rejected.reasons[0].message.includes('unknown field `' + key + '`'));
+  });
+  scratch(null, dir => {
+    write(join(dir, 'manifest.json'), { schema: 1 });
+    const result = invoke(dir, ['verify', 'manifest.json']);
+    assert.match(result.reasons[0].message, /Legacy connect manifest/);
+  });
+});
+
+test('same receipt evidence, different read guarantees', () => {
+  const seed = seeds.find(s => s.file === 'mixed-access/verify.json');
+  for (const embedded of [false, true]) {
+    const state = strict => capture(seed, { strict, embedded }).producers[1].signals.logs.state;
+    const ordinary = { state: state(false) };
+    const strict = { state: state(true) };
+    const grant = { state: 'missing_grant', next: 'review_sender_access' };
+    assert.equal(ordinary.state, 'unconfirmed');
+    assert(!checkReceipt(ordinary, grant));
+    assert(checkReceipt(strict, grant));
+  }
+  const sample = structuredClone(seed);
+  sample.producers[0].refused = '2026-03-10T14:10:00.000Z';
+  assert.equal(capture(sample).producers[0].signals.logs.state, 'refused');
+  sample.producers[0].accepted = null;
+  delete sample.producers[0].refused;
+  assert.equal(capture(sample).producers[0].signals.logs.state, 'never');
+});
+
+test('partial, pending, expired and unreadable sources preserve uncertainty', () => {
+  const logs = seeds.find(s => s.signal === 'logs');
+  for (const [refusal, state] of Object.entries({ pending: 'pending', expired: 'expired', denied: 'no_access', unavailable: 'unavailable' })) {
+    const out = capture({ ...logs, refusal });
+    assert.equal(out.ok, false);
+    assert.equal(out.sources[0].state, state);
+  }
+  const partial = capture({ ...seeds.find(s => s.signal === 'metrics'), partial: true });
+  assert.equal(partial.sources[0].state, 'partial');
+  assert(partial.rows.length > 0);
+});

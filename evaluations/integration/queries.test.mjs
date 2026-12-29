@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import test from 'node:test';
+import { versions } from '../lib/catalog.mjs';
+import { blocks } from '../lib/examples.mjs';
+import { run, scratch, write } from '../lib/project.mjs';
+import { stores } from '../contracts/store.mjs';
+
+test('Astelon accepts bounded read-only queries and rejects incomplete or mutating inputs', () => {
+  const { ICLENS_ASTELON, MOPS_PACKAGES, MOC } = process.env;
+  assert(ICLENS_ASTELON && MOPS_PACKAGES && MOC, 'Set ICLENS_ASTELON, MOPS_PACKAGES and MOC');
+  const dir = join(ICLENS_ASTELON, 'canisters/astelon');
+  assert.equal(run(dir, 'git', ['rev-parse', 'HEAD']).stdout.trim(), versions.astelon);
+  assert(run(dir, MOC, ['--version']).stdout.includes('compiler ' + versions.toolchain.moc));
+  const dependencies = ['core@2.6.2', 'caffeineai-oql@0.6.2', 'base@0.14.9', 'xtended-numbers@0.3.1',
+    'json@1.4.0', 'sha2@0.2.5'].flatMap(pkg => ['--package', pkg.split('@')[0], join(MOPS_PACKAGES, pkg, 'src')]);
+  for (const pkg of ['metra', 'custra', 'veyra']) dependencies.push('--package', pkg, '../../vendor/' + pkg + '/packages/' + pkg + '/src');
+  dependencies.push('--package', 'iclens-core', '../../vendor/iclens-core/src');
+  for (const suite of ['OqlReadOnly', 'OqlOperationalRows']) {
+    const result = run(dir, MOC, ['-r', ...dependencies, 'test/' + suite + '.test.mo']);
+    assert.equal(result.status, 0, result.stderr.slice(-2000));
+  }
+});
+
+function expressions(id) {
+  const rule = blocks('iclens-alerts', 'candid')[0].replaceAll(/<(?:canister-)?id>/g, id);
+  const expression = JSON.parse(rule.match(/native_query = (".*");/)[1]);
+  const queries = blocks('iclens-grafana-and-prometheus', 'promql')[0]
+    .replaceAll('<id>', id).replace(/^#.*$/gm, '').trim().split(/\n\s*\n/);
+  assert.equal(queries.length, 4);
+  return { rule, expression, queries };
+}
+
+test('Metra evaluates each documented query and rejects a malformed selector', () => scratch(null, dir => {
+  const { ICLENS_METRA, MOC, MOPS_PACKAGES, WASMTIME } = process.env;
+  assert(ICLENS_METRA && MOC && MOPS_PACKAGES && WASMTIME, 'Set ICLENS_METRA, MOC, MOPS_PACKAGES and WASMTIME');
+  assert(run(dir, WASMTIME, ['--version']).stdout.startsWith('wasmtime ' + versions.toolchain.wasmtime + ' '));
+  assert.equal(run(ICLENS_METRA, 'git', ['rev-parse', 'HEAD']).stdout.trim(), versions.metra);
+  const { expression, queries } = expressions(stores.metrics);
+  const source = `
+    import M "mo:fixture/src/lib";
+    import Seeds "mo:fixture/test/EngineSeeds";
+    import Host "mo:fixture/test/ReadAuthorityFixture";
+    import Counter "mo:fixture/test/EngineFixtures";
+    import Runtime "mo:core/Runtime";
+    let state = Seeds.operational().state;
+    let limits = M.Query.defaultLimits();
+    let index = switch (M.Query.currentIndex(state, limits)) {
+      case (#ok(v)) v;
+      case (_) Runtime.trap("seed index");
+    };
+    let context = M.Query.defaultAcceptedReadContext(#prometheusV1, #hostReplicated, Counter.idleCounter(), Host.host());
+    func accepted(q : Text) : Bool {
+      switch (M.PromQL.instant(state, index, {
+        expression = { text = q; bindings = [] };
+        timeUnixNano = 360_000_000_000;
+        lookbackNanos = 300_000_000_000;
+      }, context, M.PromQL.defaultLimits())) {
+        case (#ok(_)) true;
+        case (#err(_)) false;
+      }
+    };
+    for (q in ${JSON.stringify([expression, ...queries])}.values()) {
+      if (not accepted(q)) Runtime.trap(q);
+    };
+    assert not accepted("count(metric{)");
+  `;
+  writeFileSync(join(dir, 'queries.mo'), source);
+  const result = run(dir, MOC, ['-wasi-system-api', '-o', 'queries.wasm', '--package', 'core', join(MOPS_PACKAGES, 'core@2.6.2/src'),
+    '--package', 'sha2', join(MOPS_PACKAGES, 'sha2@0.2.5/src'),
+    '--package', 'iclens-core', join(ICLENS_METRA, '.cache/dependencies/iclens-core/src'),
+    '--package', 'fixture', join(ICLENS_METRA, 'packages/metra'), 'queries.mo']);
+  assert.equal(result.status, 0, result.stderr.slice(-1400));
+  const checked = run(dir, WASMTIME, ['queries.wasm']);
+  assert.equal(checked.status, 0, checked.stderr + checked.stdout);
+}));
+
+test('the Candid rule and dashboard queries distinguish ratios, percent, units and missing data', () => scratch(null, dir => {
+  const { DIDC, PROMTOOL } = process.env;
+  assert(DIDC && PROMTOOL, 'Set DIDC and PROMTOOL');
+  assert.equal(run(dir, DIDC, ['--version']).stdout.trim(), 'didc ' + versions.toolchain.didc);
+  assert(run(dir, PROMTOOL, ['--version']).stdout.includes('version ' + versions.toolchain.promtool + ' '));
+  const id = stores.metrics;
+  const { rule, expression, queries } = expressions(id);
+  const encoded = run(dir, DIDC, ['encode', '(' + rule + ')']);
+  assert.equal(encoded.status, 0, encoded.stderr);
+  assert.match(encoded.stdout, /^4449444c/);
+  assert.match(rule, /comparator = variant \{ above \}/);
+  const threshold = Number(rule.match(/threshold = (\d+) : nat/)[1]);
+  const [ratio, latency, days, cycles] = queries;
+  const target = `canister_id="${id}"`;
+  const protectedId = 'metra_protected_ic_' + target;
+  const labels = protectedId + ',rpc_method="pay"';
+  const series = 'rpc_server_call_duration_seconds_count';
+  const check = (expr, value, keys = '') => ({ expr, eval_time: '10m',
+    exp_samples: value === undefined ? [] : [{ labels: '{' + keys + '}', value }] });
+  const scenario = {
+    interval: '1m',
+    input_series: [
+      { series: `${series}{${target},${labels}}`, values: '_ _ _ _ 0+90x6' },
+      { series: `${series}{${target},${labels},error_type="rejected"}`, values: '_ _ _ _ 0+10x6' },
+      { series: 'iclens_canister_estimated_freeze_seconds', values: '172800+0x10' },
+    ],
+    promql_expr_test: [check(ratio, 0.1, labels), check(expression, 10, target), check(days, 2),
+      check(expression.replaceAll(id, 'absent')), check(latency), check(cycles)],
+    alert_rule_test: ['9m', '10m', '16m'].map(time => ({ eval_time: time, alertname: 'Checkout',
+      exp_alerts: time === '10m' ? [{ exp_labels: { canister_id: id } }] : [] })),
+  };
+  write(join(dir, 'alerts.yml'), { groups: [{ name: 'checkout', rules: [
+    { alert: 'Checkout', expr: '(' + expression + ') > ' + threshold, for: '5m' },
+  ] }] });
+  const verify = () => {
+    write(join(dir, 'test.yml'), { rule_files: ['alerts.yml'], evaluation_interval: '1m', fuzzy_compare: true, tests: [scenario] });
+    return run(dir, PROMTOOL, ['test', 'rules', 'test.yml']);
+  };
+  const good = verify();
+  assert.equal(good.status, 0, good.stderr + good.stdout);
+  scenario.promql_expr_test[0].exp_samples[0].value = 10;
+  const wrongUnit = verify();
+  assert.notEqual(wrongUnit.status, 0);
+  assert.match(wrongUnit.stderr, /exp:/);
+}));

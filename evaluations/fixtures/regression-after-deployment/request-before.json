@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "cli": "0.2.0",
+  "cli": "0.4.0",
   "ok": true,
   "signal": "traces",
   "manifest": ".iclens/connect-1/manifest.json",
@@ -26,15 +26,27 @@
       "name": "reserve",
       "kind": "server",
       "service_name": "stock",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
       "canister_id": "g5yf6-ryaaa-aaad7-qaaba-cai",
+      "ownership": "verified",
+      "resource": {
+        "service.name": "stock"
+      },
+      "resource_schema_url": null,
+      "instrumentation_scope": {
+        "name": "iclens.sdk",
+        "version": null,
+        "attributes": {},
+        "schema_url": null
+      },
       "start": "2026-03-10T14:00:01.041Z",
-      "end": "2026-03-10T14:00:01.267Z",
+      "end": "2026-03-10T14:00:01.266753000Z",
       "duration_ms": 225.753,
       "status": "unset",
       "status_message": "",
       "attributes": {
-        "rpc.system.name": "icp",
-        "rpc.method": "reserve"
+        "rpc.method": "reserve",
+        "rpc.system.name": "icp"
       },
       "events": [],
       "links": []
@@ -46,15 +58,27 @@
       "name": "reserve",
       "kind": "client",
       "service_name": "shop",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
       "canister_id": "gu3oc-hqaaa-aaad7-qaaaq-cai",
+      "ownership": "verified",
+      "resource": {
+        "service.name": "shop"
+      },
+      "resource_schema_url": null,
+      "instrumentation_scope": {
+        "name": "iclens.sdk",
+        "version": null,
+        "attributes": {},
+        "schema_url": null
+      },
       "start": "2026-03-10T14:00:01.041Z",
-      "end": "2026-03-10T14:00:01.267Z",
+      "end": "2026-03-10T14:00:01.266753000Z",
       "duration_ms": 225.753,
       "status": "unset",
       "status_message": "",
       "attributes": {
-        "rpc.system.name": "icp",
         "rpc.method": "reserve",
+        "rpc.system.name": "icp",
         "server.address": "g5yf6-ryaaa-aaad7-qaaba-cai"
       },
       "events": [],
@@ -67,15 +91,27 @@
       "name": "checkout",
       "kind": "server",
       "service_name": "shop",
+      "destination": "g2zdk-4aaaa-aaad7-qaabq-cai",
       "canister_id": "gu3oc-hqaaa-aaad7-qaaaq-cai",
+      "ownership": "verified",
+      "resource": {
+        "service.name": "shop"
+      },
+      "resource_schema_url": null,
+      "instrumentation_scope": {
+        "name": "iclens.sdk",
+        "version": null,
+        "attributes": {},
+        "schema_url": null
+      },
       "start": "2026-03-10T14:00:01.041Z",
-      "end": "2026-03-10T14:00:01.267Z",
+      "end": "2026-03-10T14:00:01.266753000Z",
       "duration_ms": 225.753,
       "status": "unset",
       "status_message": "",
       "attributes": {
-        "rpc.system.name": "icp",
-        "rpc.method": "checkout"
+        "rpc.method": "checkout",
+        "rpc.system.name": "icp"
       },
       "events": [],
       "links": []

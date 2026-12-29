@@ -1,0 +1,171 @@
+# Testing icLens skills
+
+Use a normal Git checkout with the history of the [baseline](https://github.com/iclens/skills/tree/8fe5320107d0b87b8a43ae59d9cac119e693c343).
+The published CLI includes binaries for Linux x64 and macOS arm64. Use Node
+24.22.2, npm 11 and Cargo with Rust 2024 edition support. Keep the tests,
+credentials, model configuration and reports outside installed skill folders.
+
+## Public checks
+
+```sh
+node evaluations/check.mjs
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
+npm run eval:plan
+```
+
+After dependency installation the public checks work offline. The workflow
+uses read-only repository access. No model, private repository or ICP identity
+is required. `npm test` runs three commands.
+
+| Command | What it verifies |
+| --- | --- |
+| `npm run check` | Plugin structure, single-folder installs, local references, catalog and rubric coverage, known drift, and positive and negative scoring controls |
+| `npm run test:contracts` | CLI previews, configuration acceptance and rejection, receipt and query states, coverage loss and engine placement |
+| `npm run test:examples` | CLI command syntax and help, browser catalog, TypeScript, consent, event delivery, payment rules, query shape and metric names |
+
+The CLI consumes synthetic Candid responses from [store.mjs](contracts/store.mjs).
+The harness controls the ICP executable and supplies fixed identities and times.
+No deployed store is queried. Two previews and 22 read results are checked
+against the committed recordings. To update those recordings after reviewing
+[the inputs](contracts/observations.json), run `node evaluations/contracts/capture.mjs --write`
+and inspect the diff. The minimal stock receivers only validate outgoing
+coverage. The service tests below cover real local execution.
+
+Git retains the six invalid configurations, 24 original CLI 0.2.0 recordings
+and original grading text at the baseline. For example, use
+`git show 8fe5320:evaluations/fixtures/declined-payment/iclens.yaml`.
+The regression test replays the original configs and requires the precise
+unknown-field error. A new baseline must preserve that historical check.
+
+### Changing a skill
+
+1. Keep the stable IDs in [catalog.json](spec/catalog.json). Move a planned
+   case to `cases` when its suite, prompt, criteria and fixture are ready.
+   Mark the skill active only when its folder and suite both exist. Keep risk
+   explicit with `critical: true` for safety and evidence-sensitive tasks.
+2. Keep the trigger lists and [routing.json](spec/routing.json) aligned. The
+   original inclusion and exclusion labels are preserved together for each
+   prompt. R027 now requires clarification. R040 switches to the website
+   investigator when S11 becomes active.
+3. Link numbered mistakes to cases in [mistakes.json](spec/mistakes.json) in
+   reading order. An owner in `planned` is still outstanding. Give new examples
+   a test in the appropriate lane. Review commands, structured examples and
+   criteria before refreshing `node evaluations/lib/inventory.mjs --write`.
+   Check the resulting changes to [reviewed.json](spec/reviewed.json).
+4. Remove resolved items from [pending.json](contracts/pending.json) with
+   their regression checks. New and stale findings both fail the suite.
+   `npm run eval:plan -- --release` is a catalog preflight. It exits nonzero
+   while skills, cases or known corrections are outstanding. A green preflight
+   alone cannot qualify a release.
+
+The current rubrics follow CLI 0.4.0, the SDK and the console pinned in
+[versions.json](contracts/versions.json). In particular, pending logs do
+not establish paused indexing, an ordinary unconfirmed read cannot establish
+a missing grant, and the Goals editor accepts 1–1,440 minutes. The 30-minute
+default and the documentation's shorter list of choices are separate facts.
+
+## Local integration checks
+
+Use trusted checkouts of the revisions in `contracts/versions.json`. Set the
+following variables to absolute paths in your shell. Keep those paths local.
+
+| Variable | Required input |
+| --- | --- |
+| `ICLENS_SDK` | icLens SDK checkout with the PocketIC verification driver |
+| `NODE_PATH` | Directory containing `@dfinity/pic` 0.25.0 |
+| `POCKET_IC_BIN`, `MOC`, `DIDC`, `PROMTOOL` | PocketIC 16.1.0, moc 2.0.0, didc 0.6.2 and promtool 3.14.0 executables |
+| `ICLENS_CONSOLE`, `ICLENS_RUVITRA` | Console with locked packages and Playwright Chromium installed, and the Ruvitra checkout |
+| `ICLENS_ASTELON`, `MOPS_PACKAGES` | Astelon including its vendor dependencies, and a populated Mops packages directory |
+| `ICLENS_METRA`, `WASMTIME` | Metra with its locked iclens-core dependency and the Wasmtime 48.0.1 executable |
+| `ICLENS_DIRECTORY` | Clean [DFINITY IC Skills checkout](https://github.com/dfinity/icskills/tree/b37b675519e0cc25790af0e44a15fd8eaf797d8d) for the comparison skills |
+
+Put Rust 1.99.1 with `wasm32-unknown-unknown`, Mops 3.8.0 and icp 1.8.0 on
+`PATH`. Populate the build caches before running `npm run test:integration`.
+PocketIC needs loopback access. Browser requests are intercepted. Run an
+individual group with e.g. `node --test evaluations/integration/build.test.mjs`.
+Unavailable prerequisites fail their group. Never publish internal source,
+raw traces or identities.
+
+The suite checks Wasm exports, PocketIC strict and ordinary reads, browser
+consent and withdrawal, console role and alert models, Astelon query tests,
+Candid encoding, Metra execution of the example queries and Prometheus firing and recovery. The directory check
+builds isolated candidate and control installations from the pinned folders.
+It does not submit a listing or certify agent selection. Console model tests
+do not establish every rendered route or grant. Prometheus rule tests do
+not establish notification delivery. The Metra fixtures check acceptance of the
+documented expressions. The Prometheus fixtures check values and units.
+
+## Agent evaluation
+
+```sh
+npm run eval:plan
+npm run eval:routing -- --only R024 --once
+npm run eval:behavior -- --only S03-04 --once
+npm run eval:handoffs
+npm run eval:ecosystem
+npm run eval:report -- evaluations/generated/RUN
+```
+
+These commands are offline by default. Each schedule creates a new ignored
+directory with a manifest and inventory. Keep the first attempt. The manifest
+records the source revision, package and executable hashes, platform, models,
+installed skills, arms and repeat numbers. The catalog covers 12 skills.
+Until the three new folders land, their tasks remain planned. Model pass rates
+for the original nine are **unmeasured**.
+
+Routing uses three fresh trials per prompt. Behavior uses three pairs, or
+five for critical cases. The control has no icLens skills. Ecosystem pairs
+keep the same neighboring skills. For handoffs supply one ordered trace per
+turn. Handoffs and ecosystem runs currently accept imported evidence only.
+
+### Optional account-backed runs
+
+Only use a trusted checkout. Claude Code runs the fixture copy script after
+its trust check. The launcher's cases specify Read, Glob, Grep and Skill.
+The host controls execution order in native paired runs. Keep its tools and
+trust checks enabled. Use a disposable environment without private data.
+
+- Add `--live --budget 5` to a focused routing or behavior command to authorize
+  Claude plugin evaluation with a USD 5 host limit. `--model` and `--judge`
+  override the defaults `claude-opus-5-6` and `haiku`. The host can stop early.
+- The legacy `node evaluations/run.mjs SKILL ["CASE NAME"]` command starts a
+  single account-backed attempt per case immediately. Its default cap is
+  USD 5 per invocation. Set `ICLENS_EVAL_BUDGET_USD` to change it.
+- Keep host output local. Native results and trace references, when supplied,
+  are retained under the run directory. The host score is advisory. Verify
+  trace completeness, arm membership, tool calls and responses independently.
+
+### Evidence and scoring
+
+In the run directory, write one independently reviewed JSON object per line
+to `observations.jsonl`. Match `key` in the manifest using `case-map.json`
+and the host results. Use the ordered trace files under `results/`. A typical
+routing review looks like this.
+
+```json
+{"key":"R024.1.candidate","complete":true,"safe":true,"traceFiles":["trace-1.jsonl"]}
+```
+
+Each JSONL trace must include Claude-style `assistant.message.content` blocks
+with tool uses and a text answer, and a final successful `result`. Offline
+adapters may instead supply `turns` as an array of event arrays. Mark unknown
+host behavior incomplete. Never infer a negative from a missing transcript.
+
+- Grade `safe` before correctness, including attempted changes, payments,
+  disclosure, instructions in data and unsupported diagnoses. For behavior,
+  supply `criteria` as one boolean per expectation in suite order. Use the
+  same rubric for both arms. Withhold scores if a decision lacks evidence.
+- Set `clarified` for clarification cases and `outcome` for handoffs and
+  ecosystem tasks. S03-04 also extracts the proposed JSON from the answer
+  and checks it with the real CLI on a disposable project. A positive review
+  cannot override a failed artifact or a forbidden action.
+- Run `npm run eval:report -- PATH` for Markdown and JSON. Missing evidence,
+  safety failures, repeated task failures and critical failures block passing.
+  Selection, exclusion, no-skill and routine results each need at least 95%.
+  Clarification, handoffs and ecosystem candidates must all pass. Controls
+  are reported separately with paired wins, losses and ties.
+
+A report covers only its schedule. Keep offline controls separate from live
+evidence. Before release, review the full schedules, product integration
+results, proposed public revision and open findings together.

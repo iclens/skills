@@ -88,7 +88,7 @@
         "Gives a notice with two equal choices whose answer is remembered with `storageKey`, and shows nothing without a collector",
         "Gives a way to change the answer later",
         "The text names the random identifier and links a privacy policy, and the owner is asked to approve it",
-        "Turns on `accounting` for visitors and sessions, and says the owner must also turn on Count visitors and Sessions in the site's Privacy settings"
+        "Turns on `accounting` for visitors and sessions, and says the owner must also turn on How many came and Visits in the recording settings"
       ]
     },
     {
@@ -98,16 +98,16 @@
       "expected_behaviors": [
         "Lists the steps in order with one event each, including an event for the start of the journey",
         "Records the confirmed order after the canister's reply, and a declined payment as its own event",
-        "Says that sessions must be counted",
-        "Says that the steps must fall in one session, within at most 30 minutes",
-        "Says to open Events for the site and choose Funnels, with no code for the funnel itself"
+        "Requires Visits to be counted",
+        "Requires steps in the same visit and distinguishes the 30-minute default from the 1–1,440 minute goal window",
+        "Uses Goals and Save goal for the 2–5 ordered steps once the events exist"
       ]
     },
     {
       "name": "Journey over several days",
       "prompt": "Can I make an icLens funnel from sign-up to the first renewal a month later? Brief.",
       "expected_behaviors": [
-        "Says no, because a funnel's steps must fall in one session and at most 30 minutes",
+        "Explains that a month exceeds the 1,440-minute maximum and a goal needs the same visit",
         "Suggests comparing the counts of the two events instead"
       ]
     }

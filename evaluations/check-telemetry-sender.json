@@ -7,7 +7,7 @@
       "prompt": "`npm exec -- iclens status <canister-id> --json` shows `\"grant\": \"WaitingForGrant\"` for metrics, logs and traces. What does it mean and what is the fix? Brief.",
       "expected_behaviors": [
         "Says the store answers but has no grant for this canister for those signals",
-        "Says the user adds the canister's principal (not the developer's identity) as a sender under Observability › Data connections",
+        "Says the user adds the canister's principal (not the developer's identity) as a sender through Data connections in Explorer (This browser) or Settings (Astelon)",
         "Does not suggest changing canister code or redeploying as the fix"
       ]
     },

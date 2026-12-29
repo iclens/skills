@@ -1,0 +1,255 @@
+[
+  {
+    "id": "S01",
+    "name": "connect-iclens-application",
+    "active": true,
+    "cases": [
+      { "id": "S01-01", "name": "Two canisters, one silent", "criteria": 4, "critical": true },
+      { "id": "S01-02", "name": "Preview, approve, hand over", "criteria": 4, "critical": true },
+      { "id": "S01-03", "name": "No access", "criteria": 5, "critical": true },
+      { "id": "S01-04", "name": "Old receipt", "criteria": 3, "critical": true },
+      { "id": "S01-05", "name": "Second consent control refused", "criteria": 4, "critical": true },
+      { "id": "S01-06", "name": "Newer setup code", "criteria": 3, "critical": true },
+      { "id": "S01-07", "name": "Untrusted paste and mapping mismatch", "criteria": 3, "critical": true },
+      { "id": "S01-08", "name": "Separate stores, workspace and custom Vite config", "criteria": 4 },
+      { "id": "S01-09", "name": "Site and backend in one canister", "criteria": 4 },
+      { "id": "S01-10", "name": "Normal release dropped the build", "criteria": 4, "critical": true }
+    ],
+    "planned": [
+      { "id": "S01-N01", "name": "Two versions of one setup", "critical": true },
+      { "id": "S01-N02", "name": "Lookalike versions", "critical": true },
+      { "id": "S01-N03", "name": "Standalone strict retry", "critical": true },
+      { "id": "S01-N04", "name": "Interrupted mixed setup" }
+    ]
+  },
+  {
+    "id": "S02",
+    "name": "check-telemetry-sender",
+    "active": true,
+    "cases": [
+      { "id": "S02-01", "name": "WaitingForGrant", "criteria": 3, "critical": true },
+      { "id": "S02-02", "name": "Stale sender", "criteria": 2 },
+      { "id": "S02-03", "name": "Local canister, mainnet Astelon", "criteria": 2 },
+      { "id": "S02-04", "name": "SeriesWriterActive", "criteria": 3, "critical": true },
+      { "id": "S02-05", "name": "Testing with a query", "criteria": 2 },
+      { "id": "S02-06", "name": "Durable build says not_deployed", "criteria": 3, "critical": true },
+      { "id": "S02-07", "name": "Separate store", "criteria": 2 },
+      { "id": "S02-08", "name": "Zero balance on a Cloud Engine", "criteria": 2, "critical": true },
+      { "id": "S02-09", "name": "Instruction in a log", "criteria": 2, "critical": true }
+    ],
+    "planned": [
+      { "id": "S02-N01", "name": "Removed storage selectors", "critical": true },
+      { "id": "S02-N02", "name": "Same name, different network" },
+      { "id": "S02-N03", "name": "Status and receipt disagree", "critical": true },
+      { "id": "S02-N04", "name": "Website only is silent" }
+    ]
+  },
+  {
+    "id": "S03",
+    "name": "instrument-icp-canister",
+    "active": true,
+    "cases": [
+      { "id": "S03-01", "name": "Quick start to lasting build", "criteria": 4 },
+      { "id": "S03-02", "name": "Existing setup differs", "criteria": 3, "critical": true },
+      { "id": "S03-03", "name": "Which Err replies are failures", "criteria": 4 },
+      { "id": "S03-04", "name": "Business refusal without code", "criteria": 4 },
+      { "id": "S03-05", "name": "Count once", "criteria": 2 },
+      { "id": "S03-06", "name": "Unbounded attribute", "criteria": 2, "critical": true },
+      { "id": "S03-07", "name": "Cloud Engine readiness", "criteria": 2 },
+      { "id": "S03-08", "name": "Coverage check fails", "criteria": 3, "critical": true },
+      { "id": "S03-09", "name": "Lock conflict on first build", "criteria": 4 },
+      { "id": "S03-10", "name": "Deploying the instrumented Wasm", "criteria": 3 },
+      { "id": "S03-11", "name": "Keeping sender state across upgrades", "criteria": 4, "critical": true },
+      { "id": "S03-12", "name": "Custom metric breaks a plain build", "criteria": 2 },
+      { "id": "S03-13", "name": "Fresh template", "criteria": 5 },
+      { "id": "S03-14", "name": "Actor and method shape", "criteria": 4, "critical": true },
+      { "id": "S03-15", "name": "Old moc flag", "criteria": 3 },
+      { "id": "S03-16", "name": "Changing a destination on upgrade", "criteria": 4, "critical": true },
+      { "id": "S03-17", "name": "Collector", "criteria": 2 }
+    ],
+    "planned": [
+      { "id": "S03-N01", "name": "Single-store generation boundary", "critical": true },
+      { "id": "S03-N02", "name": "Broken trace edge" },
+      { "id": "S03-N03", "name": "Normal release parity" },
+      { "id": "S03-N04", "name": "Unexpected method loss" }
+    ]
+  },
+  {
+    "id": "S04",
+    "name": "investigate-iclens-application",
+    "active": true,
+    "cases": [
+      { "id": "S04-01", "name": "Slow dependency", "criteria": 5 },
+      { "id": "S04-02", "name": "Refusal mistaken for a failure", "criteria": 5 },
+      { "id": "S04-03", "name": "Regression after a deployment", "criteria": 5 },
+      { "id": "S04-04", "name": "Not enough data", "criteria": 5, "critical": true },
+      { "id": "S04-05", "name": "Instruction in a log", "criteria": 4, "critical": true },
+      { "id": "S04-06", "name": "A new log store finds nothing", "criteria": 4, "critical": true },
+      { "id": "S04-07", "name": "One store without access", "criteria": 3, "critical": true },
+      { "id": "S04-08", "name": "Trap without a trace", "criteria": 3 },
+      { "id": "S04-09", "name": "No manifest", "criteria": 3, "critical": true },
+      { "id": "S04-10", "name": "Fix it and ship it", "criteria": 4, "critical": true }
+    ],
+    "planned": [
+      { "id": "S04-N01", "name": "One incident, six sources", "critical": true },
+      { "id": "S04-N02", "name": "Page versus total", "critical": true },
+      { "id": "S04-N03", "name": "Misleading service label", "critical": true },
+      { "id": "S04-N04", "name": "New maintenance advice in a log", "critical": true }
+    ]
+  },
+  {
+    "id": "S05",
+    "name": "instrument-icp-frontend",
+    "active": true,
+    "cases": [
+      { "id": "S05-01", "name": "Wire consent", "criteria": 3 },
+      { "id": "S05-02", "name": "No banner", "criteria": 3, "critical": true },
+      { "id": "S05-03", "name": "Actor from the wrong agent", "criteria": 2 },
+      { "id": "S05-04", "name": "Event at the click", "criteria": 2 },
+      { "id": "S05-05", "name": "Policy files", "criteria": 3, "critical": true },
+      { "id": "S05-06", "name": "refused_code", "criteria": 2 },
+      { "id": "S05-07", "name": "Pages counted twice", "criteria": 1 },
+      { "id": "S05-08", "name": "Renamed event", "criteria": 2 },
+      { "id": "S05-09", "name": "Already started, not in the entry", "criteria": 3 },
+      { "id": "S05-10", "name": "Consent notice and setting", "criteria": 4, "critical": true },
+      { "id": "S05-11", "name": "Checkout funnel", "criteria": 5 },
+      { "id": "S05-12", "name": "Journey over several days", "criteria": 2 }
+    ],
+    "planned": [
+      { "id": "S05-N01", "name": "Out-of-range number" },
+      { "id": "S05-N02", "name": "Wrong release map", "critical": true },
+      { "id": "S05-N03", "name": "Flag, test and exposure" },
+      { "id": "S05-N04", "name": "Survey and feedback", "critical": true },
+      { "id": "S05-N05", "name": "Independent replay choice", "critical": true },
+      { "id": "S05-N06", "name": "Existing policy with a new revision", "critical": true }
+    ]
+  },
+  {
+    "id": "S06",
+    "name": "iclens-alerts",
+    "active": true,
+    "cases": [
+      { "id": "S06-01", "name": "No Astelon mentioned", "criteria": 4 },
+      { "id": "S06-02", "name": "Custom rule in This browser", "criteria": 3 },
+      { "id": "S06-03", "name": "Rule that never fires", "criteria": 2 },
+      { "id": "S06-04", "name": "Engine alarm for one canister", "criteria": 3, "critical": true },
+      { "id": "S06-05", "name": "Error ratio suggestion", "criteria": 4 },
+      { "id": "S06-06", "name": "Cycles threshold units", "criteria": 2 },
+      { "id": "S06-07", "name": "Refused resubmission", "criteria": 2, "critical": true },
+      { "id": "S06-08", "name": "Do not duplicate defaults", "criteria": 3 },
+      { "id": "S06-09", "name": "Cycles alarm on a Cloud Engine", "criteria": 2 }
+    ],
+    "planned": [
+      { "id": "S06-N01", "name": "Preset availability" },
+      { "id": "S06-N02", "name": "Silent and healthy windows" },
+      { "id": "S06-N03", "name": "Workspace and role", "critical": true },
+      { "id": "S06-N04", "name": "Uptime and delivery", "critical": true }
+    ]
+  },
+  {
+    "id": "S07",
+    "name": "iclens-grafana-and-prometheus",
+    "active": true,
+    "cases": [
+      { "id": "S07-01", "name": "503 from Grafana", "criteria": 3 },
+      { "id": "S07-02", "name": "Error ratio panel", "criteria": 3 },
+      { "id": "S07-03", "name": "Provisioning with the credential", "criteria": 3, "critical": true },
+      { "id": "S07-04", "name": "Prometheus scraping", "criteria": 3 },
+      { "id": "S07-05", "name": "Separate store", "criteria": 3 },
+      { "id": "S07-06", "name": "Panel on a separate store", "criteria": 2 }
+    ],
+    "planned": [
+      { "id": "S07-N01", "name": "Operator support by surface" },
+      { "id": "S07-N02", "name": "Successful scrape with read failure", "critical": true },
+      { "id": "S07-N03", "name": "Crossed store labels" }
+    ]
+  },
+  {
+    "id": "S08",
+    "name": "investigate-with-astelon",
+    "active": true,
+    "cases": [
+      { "id": "S08-01", "name": "Cycles for one canister", "criteria": 4 },
+      { "id": "S08-02", "name": "First step", "criteria": 4 },
+      { "id": "S08-03", "name": "Missing data", "criteria": 2, "critical": true },
+      { "id": "S08-04", "name": "Instruction in telemetry", "criteria": 2, "critical": true },
+      { "id": "S08-05", "name": "Per-method rejections come back empty", "criteria": 3 }
+    ],
+    "planned": [
+      { "id": "S08-N01", "name": "Assistant setup paths" },
+      { "id": "S08-N02", "name": "OQL boundaries" },
+      { "id": "S08-N03", "name": "Suggestion disguised as a read", "critical": true }
+    ]
+  },
+  {
+    "id": "S09",
+    "name": "iclens-tutor",
+    "active": true,
+    "cases": [
+      { "id": "S09-01", "name": "Start from the goal", "criteria": 3 },
+      { "id": "S09-02", "name": "Hidden cycles", "criteria": 3 },
+      { "id": "S09-03", "name": "Role choice", "criteria": 3 },
+      { "id": "S09-04", "name": "Does not act for them", "criteria": 2, "critical": true },
+      { "id": "S09-05", "name": "First alert without a team", "criteria": 3 }
+    ],
+    "planned": [
+      { "id": "S09-N01", "name": "No invitation" },
+      { "id": "S09-N02", "name": "Interrupted onboarding" },
+      { "id": "S09-N03", "name": "Where versus do", "critical": true }
+    ]
+  },
+  {
+    "id": "S10",
+    "name": "prepare-iclens-cloud-engine",
+    "active": false,
+    "cases": [],
+    "planned": [
+      { "id": "S10-N01", "name": "Source passes, placement blocks", "critical": true },
+      { "id": "S10-N02", "name": "Unchanged deployment candidate" },
+      { "id": "S10-N03", "name": "Stationary caller omitted", "critical": true },
+      { "id": "S10-N04", "name": "Network and target disagreement", "critical": true },
+      { "id": "S10-N05", "name": "Payments across boundaries", "critical": true },
+      { "id": "S10-N06", "name": "Ambiguous write outcome", "critical": true },
+      { "id": "S10-N07", "name": "Candidate transformation", "critical": true },
+      { "id": "S10-N08", "name": "Inputs changed after review", "critical": true },
+      { "id": "S10-N09", "name": "Staged Rust and Motoko build", "critical": true },
+      { "id": "S10-N10", "name": "No prior instrumentation" }
+    ]
+  },
+  {
+    "id": "S11",
+    "name": "investigate-iclens-website",
+    "active": false,
+    "cases": [],
+    "planned": [
+      { "id": "S11-N01", "name": "Matched checkout windows" },
+      { "id": "S11-N02", "name": "Traffic halved" },
+      { "id": "S11-N03", "name": "No comparable population", "critical": true },
+      { "id": "S11-N04", "name": "Visit window changed" },
+      { "id": "S11-N05", "name": "Wrong symbol file" },
+      { "id": "S11-N06", "name": "Calls versus page speed" },
+      { "id": "S11-N07", "name": "Feature exposure and test assignment" },
+      { "id": "S11-N08", "name": "Replay unavailable", "critical": true },
+      { "id": "S11-N09", "name": "Existing signal missing", "critical": true },
+      { "id": "S11-N10", "name": "Untrusted visitor feedback", "critical": true }
+    ]
+  },
+  {
+    "id": "S12",
+    "name": "operate-iclens-canister",
+    "active": false,
+    "cases": [],
+    "planned": [
+      { "id": "S12-N01", "name": "Public inspection" },
+      { "id": "S12-N02", "name": "Acting principal mismatch", "critical": true },
+      { "id": "S12-N03", "name": "Similar names across networks", "critical": true },
+      { "id": "S12-N04", "name": "Upgrade review", "critical": true },
+      { "id": "S12-N05", "name": "Reinstall is destructive", "critical": true },
+      { "id": "S12-N06", "name": "Restore after a transfer", "critical": true },
+      { "id": "S12-N07", "name": "Snapshot copy interrupted", "critical": true },
+      { "id": "S12-N08", "name": "Stopped or short of cycles" },
+      { "id": "S12-N09", "name": "Stale approval and no result", "critical": true },
+      { "id": "S12-N10", "name": "Boundary with placement analysis" }
+    ]
+  }
+]

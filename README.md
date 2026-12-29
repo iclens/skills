@@ -53,13 +53,13 @@ skill and when not to. Test prompts for each skill are in
 `evaluations/<name>.json`, and the files some of them need are in
 `evaluations/fixtures/`.
 
-Run `node evaluations/check.mjs` before every pull request. It needs Node 24
-and checks the skills, cases and plugin files without an agent.
+Run `node evaluations/check.mjs` for a dependency-free structural check.
+For the public pull request checks, use Node 24.22.2 and Cargo, then run
+`npm ci --ignore-scripts` and `npm test`. These checks use no model account.
 
-`node evaluations/run.mjs SKILL ["CASE NAME"]` has an agent answer the cases and
-a model judge them. Both are Claude Opus 5.6 (`claude-opus-5-6`), whatever your
-terminal defaults to. It uses your Claude account. Run it in a terminal, because
-Claude Code asks once whether you trust this folder. The agent can only read.
+See the [evaluation guide](evaluations/README.md) for the offline schedule,
+local integration tests and scoring rules. The optional
+`node evaluations/run.mjs SKILL ["CASE NAME"]` uses your Claude account.
 
 ## Contributing
 

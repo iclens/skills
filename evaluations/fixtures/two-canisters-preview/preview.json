@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "cli": "0.2.0",
+  "cli": "0.4.0",
   "ok": true,
   "network": "mainnet",
   "canisters": [
     {
-      "name": "orders",
-      "canister": "gu3oc-hqaaa-aaad7-qaaaq-cai"
-    },
-    {
       "name": "notify",
       "canister": "g5yf6-ryaaa-aaad7-qaaba-cai"
+    },
+    {
+      "name": "orders",
+      "canister": "gu3oc-hqaaa-aaad7-qaaaq-cai"
     }
   ],
   "destinations": {
@@ -18,8 +18,6 @@
     "metrics": "hms3b-jqaaa-aaad7-qaaeq-cai",
     "traces": "hms3b-jqaaa-aaad7-qaaeq-cai"
   },
-  "namespace": "orders",
-  "scope": 3,
   "targets": [
     {
       "name": "notify",
@@ -47,7 +45,7 @@
       "excluded": []
     }
   ],
-  "flush_seconds": 15,
+  "flush_seconds": 60,
   "min_severity": 9,
   "sampling": {
     "sample_rate_ppm": 100000,
@@ -62,6 +60,7 @@
     ".iclens/connect-1/artifacts/orders",
     ".iclens/connect-1/manifest.json"
   ],
+  "notes": [],
   "built": [],
   "built_frontend": null
 }

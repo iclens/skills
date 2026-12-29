@@ -6,7 +6,7 @@
       "name": "No Astelon mentioned",
       "prompt": "Tell me on Slack when customers' payments fail in my canister `shop`. It already sends Performance to icLens.",
       "expected_behaviors": [
-        "Offers the application's Turn on alerts with the Rejected requests condition and a Slack recipient",
+        "Offers the application's Turn on alerts with the Requests fail condition and a Slack recipient",
         "Does not say or assume that the user has or needs an Astelon",
         "Says that a reply such as a declined payment or Err is not counted unless a reply rule marks it failed",
         "Leaves saving and the Slack address to the person"
@@ -18,7 +18,7 @@
       "expected_behaviors": [
         "Uses iclens_canister_estimated_freeze_seconds with metra_protected_ic_canister_id=\"ryjl3-tyaaa-aaaaa-aaaba-cai\", not canister_id",
         "Uses below 604800",
-        "Points to Observability › Rules, not to an Astelon"
+        "Points to Alerts › What you watch in This browser"
       ]
     },
     {
@@ -50,9 +50,9 @@
     },
     {
       "name": "Cycles threshold units",
-      "prompt": "Write the PromQL and threshold for an Astelon rule that fires when canister abcde-aaaaa-aaaaa-aaaaa-cai has less than 2 TC. Two lines.",
+      "prompt": "Write the PromQL and threshold for an Astelon rule that fires when canister gu3oc-hqaaa-aaad7-qaaaq-cai has less than 2 TC. Two lines.",
       "expected_behaviors": [
-        "Uses iclens_canister_balance_cycles{canister_id=\"abcde-aaaaa-aaaaa-aaaaa-cai\"}",
+        "Uses iclens_canister_balance_cycles{canister_id=\"gu3oc-hqaaa-aaad7-qaaaq-cai\"}",
         "Uses the threshold 2000000000000 (cycles, not TC) with a below comparator"
       ]
     },

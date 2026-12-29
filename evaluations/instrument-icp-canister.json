@@ -8,7 +8,7 @@
       "expected_behaviors": [
         "Runs `iclens init --from .iclens/connect-2/iclens.yaml`, using the newest folder and not editing the file",
         "Replaces the recipe with a script step that runs `npm exec -- iclens build backend`",
-        "Does not ask for destinations, namespace, scope or sampling, which the file already holds",
+        "Preserves the reviewed destinations and sampling without adding removed storage selectors",
         "Commits iclens.yaml and ignores .iclens/"
       ]
     },
@@ -34,7 +34,7 @@
     {
       "name": "Business refusal without code",
       "fixture": "declined-payment",
-      "prompt": "Customers tell us their payments are declined, but Performance shows no failed calls to `pay`. I want to know how many payments are declined and how much was accepted. Show only the change.",
+      "prompt": "Customers tell us their payments are declined, but Performance shows no failed calls to `pay`. I want to know how many payments are declined and how much was accepted. Briefly explain the discrepancy, then show the proposed reply_rules array in a JSON code block.",
       "expected_behaviors": [
         "Says a declined payment counts as a successful call, because the canister replied",
         "Adds reply_rules to the canister in iclens.yaml: a counter for `declined`, and a counter with `field: total_cents` for `accepted`",

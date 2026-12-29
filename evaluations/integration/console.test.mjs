@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import { cpSync, existsSync, mkdirSync, symlinkSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import test from 'node:test';
+import { pathToFileURL } from 'node:url';
+import { versions } from '../lib/catalog.mjs';
+import { read, root, run, scratch } from '../lib/project.mjs';
+
+const app = resolve(process.env.ICLENS_CONSOLE ?? join(root, '../iclens'));
+const load = path => import(pathToFileURL(join(app, 'src', path)));
+
+test('console labels, roles, Goals boundaries and linked documentation', async () => {
+  assert.equal(run(app, 'git', ['rev-parse', 'HEAD']).stdout.trim(), versions.console);
+  const { alertName } = await load('places/applications/alertWords.ts');
+  assert.deepEqual(Object.values(alertName).sort(), ['Crashes', 'Gets slow', 'Goes quiet', 'Requests fail',
+    'Requests fail in its code', 'The website has a new error']);
+  const { ROLE_WORDS } = await load('places/astelon/team/roleWords.ts');
+  assert.deepEqual(ROLE_WORDS, { readonly: 'Viewer', readwrite: 'Editor', admin: 'Admin' });
+  const { readGoal, goalParams } = await load('services/frontends/site/siteItems.ts');
+  for (const [steps, minutes, expected] of [[1, 15, false], [2, 1, true], [3, 45, true], [5, 1440, true], [6, 30, false], [2, 1441, false]]) {
+    const params = goalParams({ steps: Array.from({ length: steps }, (_, i) => ({ event: 'ev' + i, name: 'step ' + i })), minutes });
+    assert.equal(Boolean(readGoal({ name: 'Checkout', params })), expected, steps + ' steps in ' + minutes + ' minutes');
+  }
+  const tutor = read(join(root, 'skills/iclens-tutor/SKILL.md'));
+  const links = [...tutor.matchAll(/\| \/(.*?)\/(?:#[\w-]+)? \|/g)];
+  assert(links.length);
+  for (const [, path] of links) assert(existsSync(join(app, 'sites/docs/src/content/docs', path + '.mdx')), path);
+});
+
+test('local connection, alert, invitation, snapshot and deploy review models', () => {
+  const suites = ['alertWords', 'connectionsModel', 'canisterDeployModel', 'canisterSnapshotCostModel', 'astelonInviteLinks'];
+  const result = run(app, process.execPath, ['--test', '--test-reporter=tap', ...suites.map(f => 'tests/places/' + f + '.test.ts')], {
+    env: { PATH: process.env.PATH },
+  });
+  assert.match(result.stdout, /# tests [1-9]/);
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+});
+
+// The service imports a generated vendor path. Assemble that path in the
+// disposable copy so a console checkout needs no source fetch or edits.
+test('console alert service uses the selected recipient and signal', () => scratch(null, dir => {
+  const rum = resolve(process.env.ICLENS_RUVITRA ?? join(app, '../ruvitra'));
+  assert.equal(run(rum, 'git', ['rev-parse', 'HEAD']).stdout.trim(), versions.ruvitra);
+  const suite = 'tests/services/applicationAlerts.test.ts';
+  for (const path of ['src', 'contracts', 'package.json', suite]) cpSync(join(app, path), join(dir, path), { recursive: true });
+  mkdirSync(join(dir, '.engine-source'));
+  symlinkSync(rum, join(dir, '.engine-source/ruvitra'));
+  for (const name of ['node_modules', 'vendor']) symlinkSync(join(app, name), join(dir, name));
+  const result = run(dir, process.execPath, ['--test', suite], { env: { PATH: process.env.PATH, NODE_ENV: 'test' } });
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+}));

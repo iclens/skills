@@ -13,8 +13,7 @@
       "language": "motoko",
       "project": ".",
       "entry": "main.mo",
-      "package": "shop",
-      "logs_namespace": "orders"
+      "package": "shop"
     }
   ]
 }

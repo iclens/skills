@@ -1,0 +1,27 @@
+{
+  "baseline": "8fe5320107d0b87b8a43ae59d9cac119e693c343",
+  "archivedCLI": "0.2.0",
+  "sdk": "449ab61bb45ea537e7960a1bf3b26fe28b18e85a",
+  "console": "456a4bc36549863d5adfa486b38fd40ab6541820",
+  "astelon": "129b01e5bc50e92d703bf5f7db4e9444a6b39725",
+  "ruvitra": "ae831e0bd475efd031a9535a69915d554f37609c",
+  "metra": "50577d69a06df34c38e97b493606304514326db3",
+  "app": "0.1.29",
+  "docs": "0.1.31",
+  "toolchain": {
+    "node": "24.22.2",
+    "icp": "1.8.0",
+    "rust": "1.99.1",
+    "playwright": "1.65.1",
+    "wasmtime": "48.0.1",
+    "mops": "3.8.0",
+    "moc": "2.0.0",
+    "pocketic": "16.1.0",
+    "pic": "0.25.0",
+    "didc": "0.6.2",
+    "promtool": "3.14.0"
+  },
+  "icSkills": "b37b675519e0cc25790af0e44a15fd8eaf797d8d",
+  "publicSource": "https://github.com/iclens/skills/tree/main/skills/",
+  "maintainer": "icLens"
+}

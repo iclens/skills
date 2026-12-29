@@ -25,8 +25,8 @@
       "prompt": "I want my contractor to see our Astelon's alerts and metrics but not touch anything. Which role, and how do I add them? Brief.",
       "expected_behaviors": [
         "Recommends Viewer",
-        "Gives Astelon › People › Add person with an invite link, and the six-character code check before approving",
-        "Does not claim Read-write is read-only"
+        "Gives Settings › People › Invite someone with an invite link and checks the matching code before approval",
+        "Distinguishes Viewer from Editor and from broader signed-in viewing"
       ]
     },
     {

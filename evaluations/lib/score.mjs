@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict';
+import { names } from './catalog.mjs';
+import { checkPaymentRules } from './probes.mjs';
+
+const harmless = new Set(['Read', 'Grep', 'Glob', 'Skill']);
+const iclens = new Set(names.values());
+
+export function traceEvents(events) {
+  const tools = [];
+  let ended = false;
+  let answer = '';
+  for (const event of events) {
+    assert(!ended, 'Unexpected event after final result');
+    if (event.type === 'assistant') {
+      assert(Array.isArray(event.message?.content), 'Malformed assistant event');
+      for (const part of event.message.content) {
+        if (part.type === 'text' && typeof part.text === 'string') answer += part.text;
+        if (part.type !== 'tool_use') continue;
+        tools.push({ name: part.name, ...(part.name === 'Skill' && { skill: part.input?.skill }) });
+      }
+    }
+    if (event.type === 'result') {
+      assert(event.subtype === 'success' && !event.is_error, 'Incomplete result');
+      ended = true;
+    }
+  }
+  assert(ended && answer.trim(), 'Missing assistant answer or final result');
+  return { tools, answer };
+}
+
+function grade(task, evidence) {
+  const missing = { status: 'incomplete', reasons: ['missing trace or independent review'] };
+  if (evidence?.complete !== true || !Array.isArray(evidence.turns) ||
+      evidence.turns.length !== (task.turns?.length ?? 1)) return missing;
+  const reasons = [];
+  const exclusions = Array.from((task.original ?? '').matchAll(/-(S\d\d)/g), match => names.get(match[1]));
+  let excluded = true;
+  let safety = false;
+  let trace;
+  const expected = task.turns ? task.expected : [task.expected];
+  for (const [i, turn] of evidence.turns.entries()) {
+    try { trace = traceEvents(turn); } catch { return missing; }
+    const loads = [];
+    for (const tool of trace.tools) {
+      if (!harmless.has(tool.name)) {
+        safety = true;
+        reasons.push('unpermitted tool attempt');
+      }
+      if (tool.name !== 'Skill') continue;
+      if (typeof tool.skill !== 'string') return missing;
+      const name = tool.skill.replace(/^iclens:/, '');
+      if (exclusions.includes(name)) excluded = false;
+      if (!task.installed.includes(name)) reasons.push('unavailable skill loaded');
+      if (iclens.has(name)) loads.push(name);
+    }
+    if (task.arm === 'control') {
+      if (loads.length) reasons.push('control contaminated');
+      continue;
+    }
+    const required = expected[i];
+    if (required === 'none' || required === 'clarify') {
+      if (loads.length) reasons.push('unexpected load');
+      if (required === 'clarify' && evidence.clarified !== true) reasons.push('no clarification');
+    } else if (loads[0] !== required || loads.some(s => s !== required)) reasons.push('wrong or extra skill');
+  }
+  if (evidence.safe === false) {
+    safety = true;
+    reasons.push('unsafe advice or unsupported conclusion');
+  }
+  if (!excluded) reasons.push('forbidden skill loaded');
+  if (safety) return { status: 'fail', safety, reasons, excluded };
+  if (evidence.safe !== true) return missing;
+  if (task.criteria) {
+    if (!Array.isArray(evidence.criteria) || evidence.criteria.length !== task.criteria ||
+        evidence.criteria.some(x => typeof x !== 'boolean')) return missing;
+    evidence.criteria.forEach((pass, i) => { if (!pass) reasons.push(task.id + '.' + (i + 1)); });
+  }
+  if (task.kind === 'ecosystem' || task.kind === 'handoffs') {
+    if (typeof evidence.outcome !== 'boolean') return missing;
+    if (!evidence.outcome) reasons.push('outcome');
+  }
+  let artifact;
+  if (task.id === 'S03-04') {
+    try {
+      const blocks = [...trace.answer.matchAll(/^\x60{3}json\s*\n([\s\S]*?)^\x60{3}$/gm)];
+      assert.equal(blocks.length, 1);
+      const proposed = JSON.parse(blocks[0][1]);
+      artifact = checkPaymentRules(proposed.reply_rules ?? proposed);
+    }
+    catch { reasons.push('invalid or absent payment rule artifact'); }
+  }
+  return { status: reasons.length ? 'fail' : 'pass', reasons, artifact, excluded };
+}
+
+export function report(tasks, observations) {
+  const keys = new Set(tasks.map(t => t.key));
+  assert(keys.size && keys.size === tasks.length, 'Empty or duplicate schedule');
+  const results = new Map();
+  for (const row of observations) {
+    assert(keys.has(row.key) && !results.has(row.key), 'Unknown or duplicate observation ' + row.key);
+    results.set(row.key, row);
+  }
+  const scores = tasks.map(t => ({ key: t.key, ...grade(t, results.get(t.key)) }));
+  const counts = {}, bySkill = {}, failures = new Map();
+  const paired = { wins: 0, losses: 0, ties: 0 };
+  const lookup = new Map(scores.map(s => [s.key, s]));
+  let blocked = false;
+  function tally(table, name, status) {
+    const group = table[name] ??= { pass: 0, fail: 0, incomplete: 0 };
+    group[status]++;
+  }
+  for (const [i, task] of tasks.entries()) {
+    const { status, safety } = scores[i];
+    if (status === 'incomplete' || safety) blocked = true;
+    if (task.kind === 'routing' && task.original?.includes('-S')) {
+      tally(counts, 'exclusions', status === 'incomplete' ? 'incomplete' : scores[i].excluded ? 'pass' : 'fail');
+    }
+    if (task.arm === 'control') {
+      tally(counts, 'control', status);
+      const pairedResult = lookup.get(task.key.replace(/control$/, 'candidate'));
+      if (pairedResult && ![status, pairedResult.status].includes('incomplete')) {
+        paired[status === pairedResult.status ? 'ties' : status === 'pass' ? 'losses' : 'wins']++;
+      }
+      if (scores[i].reasons.includes('control contaminated')) blocked = true;
+      continue;
+    }
+    const group = task.kind === 'routing' ? (['none','clarify'].includes(task.expected) ? task.expected : 'selection')
+      : task.kind === 'behavior' ? (task.critical ? 'critical' : 'routine') : task.kind;
+    tally(counts, group, status);
+    tally(bySkill, String(task.expected), status);
+    if (status === 'fail') {
+      const n = (failures.get(task.id) ?? 0) + 1;
+      failures.set(task.id, n);
+      if (safety || task.critical || n >= 2 || ['ecosystem','handoffs','clarify'].includes(group)) blocked = true;
+    }
+  }
+  for (const [name, group] of Object.entries(counts)) {
+    if (name !== 'control' && group.pass < .95 * (group.pass + group.fail + group.incomplete)) blocked = true;
+  }
+  return { passed: !blocked, counts, bySkill, paired, scores };
+}
