@@ -262,7 +262,8 @@ and what it collects by itself has only that.
 | The installed module | `iclens_canister_module_hash_fingerprint{metra_protected_ic_canister_id="ID"}` |
 
 `error_type` is the reject code, such as `CANISTER_ERROR`, or the name of the
-`Err` variant that a reply rule counts as failed.
+`Err` variant that a reply rule counts as failed. Check the deployed rules
+before excluding business replies from the error count.
 
 An instrumented call can also leave a line in Logs, with the method in `rpc.method`:
 `iclens.rpc.completed`, `rpc.server.call.exception` (error) when this canister

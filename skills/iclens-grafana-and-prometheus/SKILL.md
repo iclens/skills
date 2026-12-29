@@ -225,7 +225,8 @@ for percentiles and `rpc_method` for per-method aggregation.
 
 ### 4. Scrape one canister with Prometheus
 
-Two routes, both from the canister's own registry. Choose with the user.
+Both routes read the canister's own registry. Verify freshness using the
+snapshot timestamp for A. Only B exposes `iclens_target_read_success`.
 
 **A. A certified HTTP route** (the canister serves `/metrics`). In
 `iclens.yaml`:
@@ -241,7 +242,9 @@ Review the instrumented build and its HTTP and certification behavior with
 the owner. After their release a controller sets
 `http_token_digest` in the canister's policy to the 32-byte SHA-256 of the
 full header value `Bearer <token>` (with `certified: false`, the digest of the
-token alone). Prometheus:
+token alone). With certification off, an authorized HTTP query requests
+an upgrade to an update. Budget for those calls. For the certified
+example configure Prometheus as follows.
 
 ```yaml
 scrape_configs:
@@ -256,7 +259,7 @@ scrape_configs:
 ```
 
 The build refuses this route if the canister already has its own HTTP handler
-or writes certified data. Use B then. HTTP scrapes read the last certified
+or writes certified data. Use B then. Certified scrapes read the last
 snapshot, written every `metrics.scrape.snapshot_seconds` (15 by default).
 
 **B. A signed query through a loopback exporter**, with no canister changes:
@@ -284,8 +287,9 @@ the push and removes private reads.
    `Prometheus HTTP is disabled` means no credential is active.
 2. Grafana's **Save & test** succeeds, and **Explore** returns
    `iclens_canister_balance_cycles` for a canister that sends data.
-3. `rpc_server_call_duration_seconds_count`, selected with the right label for
-   the store, returns rows after one update call and one flush (60 s by default).
+3. For a repeatable store check, use a known instrumented update and wait
+   for a flush (60 s by default). Look for `rpc_server_call_duration_seconds_count`
+   with the store's label. Other metric groups can arrive independently.
 4. On the loopback exporter, confirm `iclens_target_read_success 1` and
    fresh samples for the intended target. On the certified route check whether
    `iclens_metrics_snapshot_timestamp_seconds` advances at the configured interval.

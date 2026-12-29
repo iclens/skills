@@ -81,10 +81,12 @@ const { ICLENS_RUM_COLLECTOR: id, ICLENS_RUM_APP: app } = process.env;
 iclensRum({ collector: id && app ? { id, app: Number(app) } : null })
 ```
 
-Set both variables only in the build that is released. Without them nothing is
-sent. They are not secrets. Do not set `quickStart`, which is for sites without
+This example reads both public values in the release build and disables
+collection if either is missing. Existing plugins may supply the collector
+directly. Do not set `quickStart`, which is for sites without
 `@iclens/rum` in their code. If the site has a Content Security Policy, for
-example in `.ic-assets.json5`, its `connect-src` must allow `https://icp-api.io`.
+example in `.ic-assets.json5`, allow the configured host in `connect-src`
+(default `https://icp-api.io`).
 
 ## Step 3: Name things once
 
@@ -161,11 +163,16 @@ export function startAnalytics() {
 }
 ```
 
-Start once in the browser. Have `subscribe` notify on every choice and
-return its unsubscribe function. For a stored choice, `storageKey` reads
-at startup and follows changes from other tabs. Same-tab writes alone leave
-tracking active. Have the control call `await rum.setTrackingConsent(choice)`
-for each change, or use the manager above. Test refusal without reloading.
+Start once in the browser. Choose one source of consent.
+
+- The manager above owns the decision. Change it in the manager and have
+  `subscribe` notify on every change and return an unsubscribe function.
+  This adapter has no `set`, so `rum.setTrackingConsent` rejects.
+- With `storageKey`, call `await rum.setTrackingConsent(choice)` for each
+  change. It reads storage at startup and follows changes from other tabs.
+  A direct write in this tab can leave tracking active.
+
+Test refusal without reloading.
 
 `errors: true` counts errors. The `events.errors.origins` line opts into
 grouping handled errors with `captureError`. Remove it unless the site and
@@ -258,9 +265,10 @@ before proposing new instrumentation.
 
 ## Step 10: Review collector rules
 
-For metrics, `refused_code` signals a code outside policy. For events check
-`rum.current?.status().events` and `rejected`, including the active site,
-build and collector revision. Follow
+For metrics, `refused_code` signals a code outside policy. Check
+`rum.current?.status()` for `revision` and event diagnostics including
+`rejected`. Verify the site and build separately against the loaded bundle
+and its collector settings. Follow
 [Collector policies](references/collector-policies.md) before release.
 Never renumber an event to bypass a rejection.
 
@@ -297,5 +305,7 @@ After the release they open the site and make their own choice. After a refusal,
 no measurements should be sent. A few minutes after agreeing, the visit shows
 in the site's visit reports if accounting and policy permit it.
 
-If nothing arrives, check in this order: the build had both variables, the
-visitor agreed, `connect-src` allows the host, then compare metric and event diagnostics with the active policy. Report the first failing step.
+If nothing arrives, check in this order: the released collector ID
+and app number, visitor opt-in, then access to the configured host through
+`connect-src`. Compare metric and event diagnostics with the active
+policy. Report the first failing step.

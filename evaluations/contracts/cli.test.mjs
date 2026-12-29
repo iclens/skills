@@ -6,7 +6,7 @@ import { IDL } from '@icp-sdk/core/candid';
 import { versions } from '../lib/catalog.mjs';
 import { cli, fixtures, invoke, json, packages, read, root, run, scratch, write } from '../lib/project.mjs';
 import { checkReceipt } from '../lib/probes.mjs';
-import { ids } from './store.mjs';
+import { ids, stores } from './store.mjs';
 import { capture, preview, previews, seeds } from './capture.mjs';
 
 test('every capture belongs to exactly one scenario', () => {
@@ -28,6 +28,42 @@ for (const name of previews) test('offline preview · ' + name, () => {
     assert.equal(out.frontend.errors, 'unknown');
     assert.match(read(join(fixtures, name, 'icp.yaml')), /dir: site\/public_html/);
   } else assert.deepEqual(out.targets.find(t => t.name === 'orders').uncovered_updates, ['import_catalog']);
+});
+
+test('connect respects an existing sampling policy and refuses duplicate deployment IDs', () => {
+  scratch('two-canisters-preview', dir => {
+    const rate = ['--sample-rate-ppm', '20000'];
+    const first = preview(dir, {}, rate);
+    assert.equal(first.sampling.sample_rate_ppm, 20000);
+    const canisters = first.targets.map(({ name, language, entry }) =>
+      ({ name, language, project: name, package: name, entry: entry.slice(name.length + 1) }));
+    write(join(dir, 'iclens.yaml'), { schema: 1, destination: stores.metrics, signals: ['logs', 'metrics', 'traces'],
+      sample_rate_ppm: 20000, flush_seconds: 60, min_severity: 9, canisters });
+    assert.match(preview(dir, {}, rate).reasons[0].message, /already sets the sampling policy/);
+    assert.equal(preview(dir).sampling.sample_rate_ppm, 20000);
+  });
+  scratch('two-canisters-preview', dir => {
+    const path = join(dir, '.icp/data/mappings/production.ids.json');
+    const ids = json(path);
+    write(path, { ...ids, duplicate: ids.orders });
+    const [reason] = preview(dir, { canisters: Object.values(ids).sort() }).reasons;
+    assert.equal(reason.code, 'ambiguous_match');
+    assert.doesNotMatch(reason.message, /duplicate|orders/);
+  });
+});
+
+test('a site error is a note only when a backend can still be instrumented', () => {
+  scratch('workspace-and-vite', dir => {
+    const site = json(join(dir, '.icp/data/mappings/production.ids.json')).site;
+    writeFileSync(join(dir, 'site/src/main.ts'), "import '@iclens/rum';\n");
+    const mixed = preview(dir);
+    assert(mixed.ok && mixed.targets.length > 0);
+    assert.equal(mixed.frontend, null);
+    assert.equal(mixed.notes[0].code, 'existing_instrumentation');
+    const only = preview(dir, { canisters: [site], hosts: { visitors: stores.logs } });
+    assert.equal(only.ok, false);
+    assert.equal(only.reasons[0].code, mixed.notes[0].code);
+  });
 });
 
 test('retired setup selectors require a new setup, unknown fields require a compatible CLI', () => {

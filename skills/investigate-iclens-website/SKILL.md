@@ -27,7 +27,9 @@ nonresponses, and avoid inferring visitor prevalence or reasons for nonresponse.
 1. Confirm the workspace, **Websites** entry, site, release, metric and
    permission to read it. If you lack access, ask for the smallest relevant
    aggregate or redacted view. `iclens query` reads backend signals only.
-2. Record both windows with timezone, route and audience filters. Check
+2. Record both windows with timezone and the filters actually available.
+   If a comparison needs a breakdown the report lacks, request a suitable
+   aggregate or leave the question open. Check
    whether a figure covers whole UTC days. Prefer complete, equal periods
    with comparable traffic patterns and time to finish.
 3. Check what each period actually recorded. Compare consent, sampling,

@@ -130,6 +130,17 @@ installed entity catalogue. If access is refused, check the address and grant.
 | `custra_instance` | id, source_id, canister_id, observed_at_nanos, rule_id, episode, phase, health | Current state by rule and subject, filtered by last observation (24 hours by default, 30 days maximum). Earlier transitions may be overwritten |
 | `availability` | id, canister_id, revision, interval_seconds, state, observed_at_nanos, round_trip_nanos, replied | Availability checks and their last result |
 
+For alerts alone, exclude recording rules. Inspect `enabled` separately.
+
+```json
+{
+  "start": "custra_rule",
+  "where": {"ne": {"field": "condition", "value": "record"}},
+  "select": ["id", "enabled", "condition"],
+  "limit": 100
+}
+```
+
 Read a sample before filtering enum text. Category, status, impact, phase,
 health and availability state can include a leading `#`, such as `#code`.
 Fix the end in the past before paging. A moving end changes the evaluation

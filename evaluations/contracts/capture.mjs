@@ -7,7 +7,7 @@ import { ids, stores, replies } from './store.mjs';
 export const seeds = json(join(import.meta.dirname, 'observations.json'));
 export const previews = ['two-canisters-preview', 'workspace-and-vite'];
 
-export function preview(dir, extra = {}) {
+export function preview(dir, extra = {}, flags = []) {
   const mapping = json(join(dir, '.icp/data/mappings/production.ids.json'));
   const setup = { network: 'mainnet', canisters: Object.values(mapping).sort(),
     hosts: mapping.site ? { logs: ids.shop, metrics: stores.metrics, visitors: stores.logs }
@@ -21,7 +21,7 @@ export function preview(dir, extra = {}) {
     copyFileSync(join(root, 'node_modules/vite/package.json'), join(vite, 'package.json'));
   }
   const before = snapshot(dir);
-  const output = invoke(dir, ['connect', '-', '--preview'], {
+  const output = invoke(dir, ['connect', '-', '--preview', ...flags], {
     input, env: { ...offlineCargo, ICLENS_ICP: join(dir, 'no-network') },
   });
   assert.deepEqual(snapshot(dir), before, 'Preview modified project files');

@@ -41,7 +41,9 @@ which ones and stop short of a readiness decision.
 npm exec --no -- iclens engine preflight --environment staging --network pocketic --placement placement.json --json
 ```
 
-Capture the exit code and both output streams. Inspect each target's
+Preflight checks source and placement. It does not build the artifact.
+Keep build failures separate. Capture the exit code and both output
+streams. Inspect each target's
 `intent`, `mismatch` and `findings`, including the file, line, route and reason.
 
 | Exit | Decision |
@@ -51,7 +53,10 @@ Capture the exit code and both output streams. Inspect each target's
 | 2 | Review required. Resolve unsupported or uncertain calls individually. |
 | 3 | Blocked. Identify the conflicting mapping, route, payment or wait. |
 
-Only `unknown_outcome` and `review_read` can carry a review ID for approval.
+Treat findings as static analysis. A `review_read` needs evidence of a
+side-effect-free read and an acceptable timeout. For `unknown_outcome`
+require a way to reconcile a write before any retry. Only these findings
+can carry a review ID for approval.
 An unsupported import such as a Motoko package outside `mo:core/` or
 `mo:base/` can leave exit 2 without an ID. Report the unresolved finding
 and stop. Do not remove dependencies to force a clear result.

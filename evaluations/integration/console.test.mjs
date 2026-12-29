@@ -85,12 +85,13 @@ test('console fixtures verify website reports, funding, roles, deployment and sn
   assert.equal(run(rum, 'git', ['rev-parse', 'HEAD']).stdout.trim(), versions.ruvitra);
   const suites = [
     'applicationAlerts', 'siteSettings', 'siteFeatures', 'siteIssue', 'sitePages', 'siteProblems',
+    'workspaceBackup', 'localModeConnection',
     'canisterStatusAccessClassification', 'astelonRoleAuthority', 'deployWasm', 'reviewedStoppedDeployment',
     'directStagingRecovery', 'astelonManagedCode', 'astelonOperationReconciliation',
     'astelonSnapshotRecovery', 'astelonSnapshotTransfer', 'snapshotTransferCycles',
   ].map(name => 'tests/services/' + name + '.test.ts');
   suites.push('tests/places/automaticFundingModel.test.ts');
-  for (const path of ['src', 'contracts', 'demo/fixture', 'demo/runtime', 'demo/story', 'package.json', 'tests/support/certifiedReject.ts', ...suites]) cpSync(join(app, path), join(dir, path), { recursive: true });
+  for (const path of ['src', 'contracts', 'public/_headers', 'demo/fixture', 'demo/runtime', 'demo/story', 'package.json', 'tests/support/certifiedReject.ts', ...suites]) cpSync(join(app, path), join(dir, path), { recursive: true });
   mkdirSync(join(dir, '.engine-source'));
   symlinkSync(rum, join(dir, '.engine-source/ruvitra'));
   for (const name of ['node_modules', 'vendor']) symlinkSync(join(app, name), join(dir, name));

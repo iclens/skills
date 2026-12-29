@@ -15,11 +15,13 @@ test('the published payment example passes the same CLI probe as an agent answer
 });
 
 test('the OQL examples select a bounded workspace, fleet and time range', () => {
-  const [workspace, fleet, query] = blocks('investigate-with-astelon', 'json').map(s =>
+  const [workspace, fleet, alerts, query] = blocks('investigate-with-astelon', 'json').map(s =>
     JSON.parse(s, (key, value, context) => typeof value === 'number' && !Number.isSafeInteger(value) ? BigInt(context.source) : value));
   assert.deepEqual(workspace, { start: 'workspace', limit: 1 });
   assert.equal(fleet.start, 'canister');
   assert(fleet.select.includes('canister_id'));
+  assert.equal(alerts.start, 'custra_rule');
+  assert.deepEqual(alerts.where, { ne: { field: 'condition', value: 'record' } });
   assert.equal(query.start, 'metra_sample');
   assert(query.limit > 0 && query.limit <= 100);
   const terms = Object.assign({}, ...query.where.and);

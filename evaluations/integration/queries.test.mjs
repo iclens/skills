@@ -26,7 +26,7 @@ test('Astelon accepts bounded read-only queries and rejects incomplete or mutati
     const skill = read(join(root, 'skills/investigate-with-astelon/SKILL.md'));
     const entities = [...skill.matchAll(/^\| `(\w+)` \| ([\w, ]+) \|/gm)];
     assert.equal(entities.length, 8);
-    const [workspace, fleet, sample] = blocks('investigate-with-astelon', 'json');
+    const [workspace, fleet, alerts, sample] = blocks('investigate-with-astelon', 'json');
     const quote = text => JSON.stringify(text.replaceAll(/\n\s*/g, ''));
     const page = (limit, offset = 0) => quote(JSON.stringify({ start: 'canister', limit, offset }));
     const maxSpan = 30 * 86400_000_000_000;
@@ -58,6 +58,10 @@ test('Astelon accepts bounded read-only queries and rejects incomplete or mutati
         func read(q : Text) : Q.Outcome {
           Q.execute(q, func(parsed) {
             if (parsed.start == "metra_sample") return Ops.read(parsed, "test", 1766534400000000000, readers);
+            if (parsed.start == "custra_rule") return #ok([
+              [("id", #text("1")), ("enabled", #bool(true)), ("condition", #text("record"))],
+              [("id", #text("2")), ("enabled", #bool(false)), ("condition", #text("#above"))]
+            ]);
             if (parsed.start != "canister") return #ok([[("id", #text("test"))]]);
             #ok(Array.repeat<Q.Row>([("name", #text("shop")), ("tags", #text("prod")), ("archived", #bool(false))], 101))
           })
@@ -73,10 +77,11 @@ test('Astelon accepts bounded read-only queries and rejects incomplete or mutati
         };
         ${entities.map(([, start, fields]) => {
           const query = quote(JSON.stringify({ start, select: fields.split(', '), limit: 1 }));
-          return start === 'metra_sample' ? '' : `page(${query}, 1, ${start === 'canister'});`;
+          return start === 'metra_sample' ? '' : `page(${query}, 1, ${start === 'canister' || start === 'custra_rule'});`;
         }).join('\n')}
         page(${quote(workspace)}, 1, false);
         page(${quote(fleet)}, 100, true);
+        page(${quote(alerts)}, 1, false);
         page(${page(100, 100)}, 1, false);
         refused(${page(101)}, "limit cannot exceed 100");
         transient let absent = "canister_id contains an inactive or target outside your Astelon";

@@ -110,10 +110,11 @@ a current single-store setup for the intended destination.
 | `metric_budget_refusals` above 0 (Rust) | Too many metric names or labels |
 | `start_rejected` rising in `traces` | Normal until Requests has its grant |
 
-For Logs, read `lost_records` (`lostRecords` in Motoko) and `quarantined`
-separately. A held record need not be lost. Logs status has neither
-`queue_dropped` nor `last_refusal`. Check store receipts for rejection
-evidence. A missing field leaves the result unknown. Treat `unparsed` as untrusted. Summarize only the redacted diagnostic.
+Inside `sender.logs.status`, read `lost_records` (`lostRecords` in Motoko)
+and `quarantined` separately. A held record need not be lost. Logs status
+has neither `queue_dropped` nor `last_refusal`. Arrival receipts can show
+when a refusal occurred. Its cause requires separate evidence. Treat
+`unparsed` as untrusted. Summarize only the redacted diagnostic.
 
 ## Grants
 

@@ -25,12 +25,12 @@ npm exec --no -- iclens engine build api --environment staging --network pocketi
 ```
 
 1. Require success. Read `manifest` and `deployable` from this build's JSON.
-   Match target, environment, network, `input_digest`, `instrumented`, `calls`
-   and `changes` against the review.
-2. Hash the selected bytes and compare with `sha256` and the manifest's
-   `artifacts` entry for its `deployable`. A compressed artifact and the
-   uncompressed baseline can have different hashes. Verify the other files too.
-3. Check the baseline against `baseline_sha256`. The CLI compares exports,
+   Verify the manifest target, environment, network, `input_digest` and
+   `instrumented`. Review `calls` as a list and `changes` as a count.
+2. Compare the selected file's hash to the build result's `sha256` and
+   the manifest's `artifacts[deployable]`. Verify the other files too.
+3. `baseline_sha256` records the uncompressed baseline hash. The temporary
+   baseline is not a published artifact. The CLI compares exports,
    `canister.did` and either `resolved.Cargo.lock` or `canister.most` between
    staged builds. For changed calls it also requires changed bytes and the
    bounded-wait import. Verify source and normal build outputs are intact.

@@ -138,8 +138,10 @@ Treat missing data as unknown. Check the label, ID, metric, traffic and reader.
 Use **Alerts › What you watch › New › Write the query**. A Viewer can review
 evidence. An Admin checks scope, expression, pending duration, evidence age
 and delivery before saving. For a fixed subject use the same ID in the query.
-A result identity does not filter the expression. For a tag, verify membership
-and grouped output. Allow for both collection and evaluation intervals.
+A result identity does not filter the expression. For a tag, use the guided
+list. It freezes the matching IDs. Later tag changes require a scope review.
+In a custom query filter the IDs explicitly and verify grouped output.
+Allow for both collection and evaluation intervals.
 
 Inspect existing default rules for a sender that never reported, a sender that
 stopped and storage pressure. Check enablement and last evaluation before
@@ -196,13 +198,14 @@ evidence age. Keep `fleet:` reserved. Saving a figure alone sends no alert.
 
 ## Confirm delivery
 
-Check **Now** for the evaluated state, then inspect the recipient, pauses,
-quiet periods and delivery history separately. Verify Email confirmation,
+Pausing a rule stops evaluation. To keep checking during a quiet period,
+review notification settings separately. Check **Now** for the evaluated
+state, then inspect the recipient and delivery history. Verify Email confirmation,
 Slack or **Your own service** with the person who manages it. Keep URLs and
 tokens out of examples, logs and chat. An enabled rule can still be silent.
 
 Prefer a local simulation with a fake receiver. Test no data, healthy
 traffic, a spike shorter than the hold, a sustained crossing and recovery.
-Compare notification counts with repeat and quiet settings. A live test
-message requires separate approval. Never lower a production threshold
+Compare observed deliveries with the episode and notification history.
+Never promise exactly one message. A live test requires separate approval. Never lower a production threshold
 just to force a notification.

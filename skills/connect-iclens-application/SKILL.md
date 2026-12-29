@@ -28,8 +28,8 @@ It gives a baseline. The JSON names signals by key:
 | `traces` | Requests | Sampled requests, step by step |
 | `visitors` | Visitors | Page speed, after a visitor opts in |
 
-Not every failure is recorded: most traps leave nothing, and a reply such as
-`Err` counts as a success. Never read "no rejected calls" as "nothing failed".
+Most traps leave no record. An `Err` reply counts as success unless a reply
+rule marks it failed. Zero rejected calls cannot establish success.
 
 Choose the intended workspace and application. Use **Turn on telemetry**
 for a new setup. For an interrupted setup, inspect what already succeeded
@@ -90,27 +90,34 @@ instead. Check them for an omitted site even if `ok` is true.
 npm exec --no -- iclens connect CODE --preview --json
 ```
 
-This writes nothing. For a named deployment add `--environment NAME`. If the
-user wants a fixed sampling rate, add `--sample-rate-ppm N` (`20000` is 2%).
+This writes nothing. For a named deployment add `--environment NAME`.
+For backends with an existing `iclens.yaml`, omit `--sample-rate-ppm` even
+if the value matches. The file owns the policy. Otherwise the user can request
+a fixed rate via `--sample-rate-ppm N` (`20000` is 2%).
 Pass the same options again in step 3. For a code too long for an argument,
 use `-` as CODE and send it as one line on standard input.
 
 Explain the result in plain words:
 
-- **Where:** `network`, and each name and ID in `canisters`.
+- **Where:** read `network` from the preview or built manifest. Compare each
+  name and ID in `canisters` with the deployment mapping.
 - **What is covered:** for each of `targets`, its `updates`. Name every one of
   its `uncovered_updates`, which will not be recorded. `null` means the CLI
   could not tell.
 - **Where data goes:** the canister ID for each signal in `destinations`. One
   ID for everything and one per signal are both normal.
 - **Sampling:** the share of requests kept, `sample_rate_ppm` per million.
-  With `warmup: true` it keeps every new request at first, then that share.
+  With `warmup: true`, new root traces start at 100% until the first receipt,
+  100 queued spans or five minutes, whichever comes first. Then the default
+  is 10%. Owner policy takes precedence.
 - **The site:** if `frontend` is set, every built page gains an unticked opt-in
   and sends nothing until a visitor ticks it. With `errors: allowed` it then
   counts errors too. With `not_allowed`, or `unknown` when the collector could
   not be asked, it does not. List the packages in `installs`.
-- **A site left out:** `frontend` is null and `notes` says why. The canisters
-  are still built. There will be no Visitors from this build.
+- **A site left out:** check whether a site was requested. With a backend,
+  a site error can leave `frontend` null with an explanation in `notes`.
+  Only the backend will be built. For a site alone the same error stops
+  the preview and appears in `reasons`.
 - **What is written:** `writes`, all inside `output`.
 
 Say that the build runs the project's own build tools and, for a site, the file
@@ -127,10 +134,11 @@ Repeat the preview if the code, source, environment or build options change.
 npm exec --no -- iclens connect CODE --yes --json
 ```
 
-`built` lists each canister's `deployable` file and `coverage`, and
-`built_frontend` is the site folder. It is null if the build found a reason to
-leave the site out, so read `notes` again. `manifest.json` in the `output` folder
-records what should report and where. Keep it for step 5. Report any
+For each entry in `built` give the exact `deployable` path. Under `output`,
+`artifacts/NAME/` contains `canister.wasm` (or the selected `canister.wasm.gz`)
+and `coverage.json`. Use the reported path. `built_frontend` is the site
+folder. If a requested site is missing, read `notes` again. The output
+`manifest.json` records what should report and where. Keep it for step 5. Report any
 `uncovered_updates` in `coverage` that the preview did not show.
 
 ## Step 4: Hand over the deployment
@@ -191,22 +199,24 @@ If an update ran and the signal is still `never` a few minutes later, use
 
 ## When a command refuses
 
-These codes are in `reasons`. The two about a site can also be in `notes`.
+Check `reasons` on failure and `notes` for site issues on success.
 
 | `code` | Do |
 | --- | --- |
 | `setup_code_newer` | Follow step 1. Never edit the code to bypass the version check. |
 | `setup_code_invalid` | For a removed selector request a current setup. Otherwise ask for a fresh complete code. |
-| `unmatched_canister` | Check you are at the project root and in the right deployment, and try `--environment NAME`. The deployed name must match a Cargo or Mops canister, or the site's folder. Never invent a mapping or leave a canister out. |
-| `ambiguous_match` | Show the candidates from `message` and let the user settle which is right. Do not pick one. |
+| `unmatched_canister` | Check you are at the project root and in the right deployment, and try `--environment NAME`. Match backend names to Cargo or Mops canisters. For a site look for `package.json` beside `index.html` or a Vite config. Never invent a mapping or leave a canister out. |
+| `ambiguous_match` | Messages can omit the candidates. Compare deployment IDs by principal and inspect Vite roots. Have the owner resolve the ambiguity before previewing again. |
 | `existing_instrumentation` | The canister or site already contains icLens code. In `notes`, only the site is left out: say that the canisters are still built and that `verify` will not check Visitors. Leave the code in place and work on it with `instrument-icp-canister` or `instrument-icp-frontend`. |
-| `routing_conflict` | `iclens.yaml` sends somewhere else. Show both and let the user decide. Do not edit or delete it. |
+| `routing_conflict` | Compare the signal set and each destination with `iclens.yaml`. Show the difference and let the user decide. Do not edit or delete it. |
 | `unsupported_vite` | Report what `message` says the site needs. In `notes`, only the site is left out. Do not change the Vite version or configuration to get past it. |
 | `tool_missing` | Name the tool and version from `message`. Ask before installing it. |
 | `failed` | `message` is all there is. Report it as it is. |
 
-Workspace members and custom Vite configurations are supported, so neither is
-a reason to restructure a project.
+For a site the CLI prefers one directory matching the deployed name. It
+can also select the only page root or, with no pages, the only configured
+Vite root. Verify the proposed folder. Workspace members and custom Vite
+configurations are supported.
 
 ## Finish
 

@@ -118,7 +118,10 @@ Sampled Requests can illustrate a case but cannot establish a total.
 
 Read the reply type of every update `doctor` lists. Count each business
 refusal and only the successes the user needs. Set `reply_rules` on the
-canister's entry under `canisters`. No source change is needed.
+canister's entry under `canisters` for supported variants. Rust requires a
+unit variant or one unnamed payload. For inline named fields such as
+`Paid { amount: u64 }`, use a hook at the confirmed outcome. Preserve the
+public reply type.
 
 ```json
 [
@@ -153,7 +156,8 @@ free-text reason.
 `doctor` lists each rule it accepted. The reference explains its refusals.
 
 **Then choose which `Err` replies are failures.** For a method that returns
-`Err` or `#err`, one rule makes such a call count as rejected:
+`Err` or `#err`, this rule makes that reply count as rejected. The CLI
+refuses `failed: true` on other selectors such as `declined`:
 
 ```json
 { "method": "pay", "variant": "Err", "failed": true }
@@ -187,7 +191,9 @@ accepted payments, do not also count them in the code. Count beside the state
 change, after any `await` it depends on. A trap rolls back only the current
 message segment. Earlier commits across an `await` can survive.
 
-A canister may have 64 metric names of its own.
+A canister may have 64 metric names of its own. The Rust and Motoko
+counter and gauge hooks take no custom labels. For a few distinct
+outcomes, choose fixed metric names within that budget.
 
 For a traced call, pair `outgoing: ["stock.reserve"]` on the caller with
 `incoming: ["reserve"]` on exactly one receiving canister. Match the actual

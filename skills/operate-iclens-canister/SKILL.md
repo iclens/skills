@@ -71,8 +71,15 @@ estimate. If an input, authority or outcome changed, invalidate the old
 review. Name the blocker and next evidence needed. Otherwise identify the
 decision still reserved for the human.
 
+After a stopped snapshot transfer to a new ID, the source stays stopped
+until explicitly restarted. Reconcile writes before considering a return.
+
 Changing creation flags cannot move an ID. Treat `icp canister migrate-id`
-as a separate operation requiring an eligibility, recovery and cutover review. Pass the application
+as irreversible. It moves only the ID. Verify state transfer, settings and
+recovery separately. For mainnet, check control of both stopped canisters,
+different subnets, a migration-ready source with at least 10 TC and no
+snapshots on the target. Completion deletes the source and burns its
+remaining cycles. Never promise a fallback to it. Pass the application
 scope, proposed placement and caller dependencies to
 `prepare-iclens-cloud-engine` for compatibility. Use `check-telemetry-sender`
 for missing telemetry and `investigate-with-astelon` for fleet comparisons.

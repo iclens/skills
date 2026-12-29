@@ -76,6 +76,20 @@ remaining cost. The owner can choose **Check it and carry on** to verify the
 existing installation first. Look for the updated step or the next blocker.
 Never start a duplicate or assume a payment failed.
 
+## Browser data and Local
+
+A backup restores browser records. It cannot restore sign-in, ownership
+or access.
+For canisters matched by network and principal, the file supplies the name
+and tags. Entries found only here stay. Review changes before import.
+
+For **Local** from the hosted console use the replica's HTTP gateway port
+on `localhost`, `*.localhost` or `127.0.0.1`. A listening address such as
+`0.0.0.0` is unsuitable. Check the browser's local network permission.
+Use a dedicated local CLI identity with no mainnet authority. Delegations
+carry no network restriction. icLens checks the selected network before
+using a grant, but the signature itself can work across networks.
+
 ## Mistakes That Confuse Newcomers
 
 1. **Treating hidden cycles as an outage.** Check status visibility first.
@@ -90,7 +104,9 @@ Never start a duplicate or assume a payment failed.
    **Anyone signed in can look** shares canisters and alerts more broadly.
 5. **Overgranting roles.** **Editor** can operate managed canisters, including
    changing code. **Admin** manages people, policy and funding. Only the
-   **Owner** can invite an Admin.
+   **Owner** can invite an Admin. Ownership stays with the creating
+   identity. Admin access and renaming cannot transfer it. Preserve the
+   owner's access and verify recovery before any staff handover.
 6. **Equating balance with time left.** Check burn and estimated runway.
    An engine pays for its canisters. Automatic top-ups need a readable
    balance, funds and limits.
