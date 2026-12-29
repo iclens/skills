@@ -32,7 +32,7 @@ test('build the published catalog and type-check the actual browser examples', (
   assert.equal(rename.status, 1);
   assert.match(rename.stdout + rename.stderr, /renamed|order_placed/);
 
-  const [vite, analytics, routesOnly, agent, event] = blocks(frontend, 'ts');
+  const [vite, analytics, routesOnly, router, agent, event] = blocks(frontend, 'ts');
   const { schema, sampling, routes } = catalog;
   write(join(dir, 'minimal.json'), { schema, sampling, routes });
   const minimal = rum('build', 'minimal.json', '--module', 'minimal/iclens.catalog.ts');
@@ -42,6 +42,7 @@ test('build the published catalog and type-check the actual browser examples', (
     'vite.ts': 'declare const process: {env: Record<string, string | undefined>};\n' + vite,
     'analytics.ts': analytics,
     'minimal/analytics.ts': routesOnly,
+    'minimal/router.ts': router,
     'agent.ts': agent,
     'consentManager.d.ts': 'export declare const consentManager: {state(): {analytics?: boolean}, onChange(f:()=>void):()=>void};',
     'event.ts': `import {track} from './iclens.catalog';

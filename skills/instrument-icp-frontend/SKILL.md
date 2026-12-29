@@ -213,7 +213,23 @@ export function startRoutes(consent: ConsentOption) {
 While collecting, `routes: routePaths` observes the current matching
 `location.pathname` and distinct matching paths after `pushState`,
 `replaceState` or `popstate`. Query-only, hash-only and memory-router
-changes without a new pathname need a separate approved page signal.
+changes without a new pathname need a router hook instead.
+
+For router-owned tracking, remove automatic `instrumentation.routes`.
+After opt-in, report the initial visible page once and each subsequent
+committed navigation once, including Back and Forward. Map the route
+locally to a generated numeric code. Never send raw URLs, hashes or
+parameters. A business event does not create a page view.
+
+```ts
+import { rum } from '@iclens/rum/facade';
+import { routes } from './iclens.catalog';
+
+// Call from the router when an order page becomes visible.
+export function orderPageVisible() {
+  rum.trackPageView(routes.order);
+}
+```
 
 With React and TanStack Router, put the names on the routes instead, and
 **remove `routes` from `instrumentation`**, or each page counts twice:

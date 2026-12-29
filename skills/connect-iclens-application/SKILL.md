@@ -213,7 +213,9 @@ Check `reasons` on failure and `notes` for site issues on success.
 | `tool_missing` | Name the tool and version from `message`. Ask before installing it. |
 | `failed` | `message` is all there is. Report it as it is. |
 
-For a site the CLI prefers one directory matching the deployed name. It
+For a site verify the deployed frontend mapping, Node 24 and Vite 7 or
+later installed for the selected project. The CLI prefers one directory
+matching the deployed name. It
 can also select the only page root or, with no pages, the only configured
 Vite root. Verify the proposed folder. Workspace members and custom Vite
 configurations are supported.

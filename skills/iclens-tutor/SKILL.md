@@ -36,11 +36,14 @@ grant access, pay, deploy, restore or approve on the person's behalf.
 | Create a shared workspace | Choose **New workspace** in the workspace menu. Expect sign-in or **Create your workspace**. | /tutorials/launch-your-astelon/ |
 | Invite a teammate | Open **Settings › People › Invite someone**. Look for **Send them a link** and the role choice. | /tutorials/invite-your-team/ |
 | Connect an application | Choose **Turn on telemetry** in the application. Check the signals and destinations. | /telemetry/connect-an-application/ |
-| Follow a call | Open **Requests** and look for the sampled request in the time window. | /tutorials/follow-a-slow-request/ |
+| Follow a slow call | In **Explorer › Metrics**, compare response time for the method. Keep the same time range in **Requests › Slowest**. Inspect a sampled call. | /tutorials/follow-a-slow-request/ |
 | See site visits | Open **Websites**. Look for the site or **Add a website**. | /telemetry/frontends/ |
 | Get an email when the app fails | Open the application's **Alerts**, or **Turn on alerts** when offered. Check the available conditions or missing data. | /monitor/application-alerts/ |
 | Find automatic top-ups | In the Astelon, open **Cycles › How long**. Look for **Top up automatically** beside the canister. | /tutorials/never-run-out-of-cycles/ |
 | Connect an outside assistant | Open **Settings › Outside tools**. Find **Your own AI assistant**. Built-in **Ask AI** is separate. | /ask/connect-an-assistant/ |
+
+If the slow call is absent, check the selected canister, time range and
+sampling. A missing sample cannot rule out a slowdown.
 
 ## Create or resume
 

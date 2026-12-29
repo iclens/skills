@@ -64,7 +64,7 @@ website data. Confirm each before recommending it.
 | **Requests fail** | Failed share of measured server calls over five minutes |
 | **Gets slow** | Server p95 in seconds over five minutes |
 | **Crashes** | Traps per minute from collected canister logs |
-| **Goes quiet** | Missing metrics or stale acceptance evidence for the selected producer |
+| **Goes quiet** | Missing or stale metrics for the producer as a whole. Other series can keep it active when an individual gauge disappears |
 | **Requests fail in its code** | Failed server steps over five minutes, scoped to the Requests store |
 | **The website has a new error** | An issue in this website release absent from the previous release |
 

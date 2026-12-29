@@ -22,8 +22,9 @@ It does not see every failure, so say this to the user:
 
 - **An update that throws** is recorded as rejected. Only Motoko can do this.
 - **A trap** is recorded as rejected in Rust when it comes after an `await`. An
-  earlier trap, and any trap in Motoko, leaves no record. Read
-  `icp canister logs` with permission. `platform_logs` reports counts, not the trap text.
+  earlier trap, and any trap in Motoko, rolls back the call's own record.
+  Separately, `platform_logs` can report aggregate trap counts. Read
+  `icp canister logs` with permission for the trap text.
 - **A reply such as `Err`, `#err` or `declined`** counts as replied in both
   languages, until a reply rule says otherwise (step 2).
 - **Failed downstream calls** need instrumentation. In Motoko only calls
