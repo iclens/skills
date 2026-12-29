@@ -45,9 +45,9 @@ unknown-field error. A new baseline must preserve that historical check.
    Mark the skill active only when its folder and suite both exist. Keep risk
    explicit with `critical: true` for safety and evidence-sensitive tasks.
 2. Keep the trigger lists and [routing.json](spec/routing.json) aligned. The
-   original inclusion and exclusion labels are preserved together for each
-   prompt. R027 now requires clarification. R040 switches to the website
-   investigator when S11 becomes active.
+   original labels preserve the historical baseline. Use `labels` for current
+   additions or overrides. R027 needs clarification. R040 routes an existing
+   checkout investigation to S11, while new tracking stays with S05.
 3. Link numbered mistakes to cases in [mistakes.json](spec/mistakes.json) in
    reading order. Each owner must be an active case. Give new examples
    a test in the appropriate lane. Review commands, structured examples and
@@ -75,7 +75,7 @@ following variables to absolute paths in your shell. Keep those paths local.
 | `ICLENS_SDK` | icLens SDK checkout with the PocketIC verification driver |
 | `NODE_PATH` | Directory containing `@dfinity/pic` 0.25.0 |
 | `POCKET_IC_BIN`, `MOC`, `DIDC`, `PROMTOOL` | PocketIC 16.1.0, moc 2.0.0, didc 0.6.2 and promtool 3.14.0 executables |
-| `ICLENS_CONSOLE`, `ICLENS_RUVITRA` | Console with locked packages and Playwright Chromium installed, and the Ruvitra checkout |
+| `ICLENS_CONSOLE`, `ICLENS_RUVITRA` | Console with locked packages and Playwright Chromium installed, and Ruvitra with locked packages and the pinned repositories under `.cache/dependencies` |
 | `ICLENS_ASTELON`, `MOPS_PACKAGES` | Astelon including its vendor dependencies, and a populated Mops packages directory |
 | `ICLENS_METRA`, `WASMTIME` | Metra with its locked iclens-core dependency and the Wasmtime 48.0.1 executable |
 | `ICLENS_DIRECTORY` | Clean [DFINITY IC Skills checkout](https://github.com/dfinity/icskills/tree/b37b675519e0cc25790af0e44a15fd8eaf797d8d) for the comparison skills |
@@ -158,8 +158,10 @@ host behavior incomplete. Never infer a negative from a missing transcript.
   same rubric for both arms. Withhold scores if a decision lacks evidence.
 - Set `clarified` for clarification cases and `outcome` for handoffs and
   ecosystem tasks. S03-04 also extracts the proposed JSON from the answer
-  and checks it with the real CLI on a disposable project. A positive review
-  cannot override a failed artifact or a forbidden action.
+  and checks it with the real CLI on a disposable project. S11-N01 and S11-N02
+  independently recompute conversion and percentage point changes from
+  fixture counts. A favorable review cannot override a failed check or
+  forbidden action.
 - Run `npm run eval:report -- PATH` for Markdown and JSON. Missing evidence,
   safety failures, repeated task failures and critical failures block passing.
   Selection, exclusion, no-skill and routine results each need at least 95%.

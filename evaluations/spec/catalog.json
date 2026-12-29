@@ -210,20 +210,20 @@
   {
     "id": "S11",
     "name": "investigate-iclens-website",
-    "active": false,
-    "cases": [],
-    "planned": [
-      { "id": "S11-N01", "name": "Matched checkout windows" },
-      { "id": "S11-N02", "name": "Traffic halved" },
-      { "id": "S11-N03", "name": "No comparable population", "critical": true },
-      { "id": "S11-N04", "name": "Visit window changed" },
-      { "id": "S11-N05", "name": "Wrong symbol file" },
-      { "id": "S11-N06", "name": "Calls versus page speed" },
-      { "id": "S11-N07", "name": "Feature exposure and test assignment" },
-      { "id": "S11-N08", "name": "Replay unavailable", "critical": true },
-      { "id": "S11-N09", "name": "Existing signal missing", "critical": true },
-      { "id": "S11-N10", "name": "Untrusted visitor feedback", "critical": true }
-    ]
+    "active": true,
+    "cases": [
+      { "id": "S11-N01", "name": "Matched checkout windows", "criteria": 3 },
+      { "id": "S11-N02", "name": "Traffic halved", "criteria": 2 },
+      { "id": "S11-N03", "name": "No comparable population", "criteria": 2, "critical": true },
+      { "id": "S11-N04", "name": "Visit window changed", "criteria": 2 },
+      { "id": "S11-N05", "name": "Wrong symbol file", "criteria": 2 },
+      { "id": "S11-N06", "name": "Calls versus page speed", "criteria": 2 },
+      { "id": "S11-N07", "name": "Feature exposure and test assignment", "criteria": 3 },
+      { "id": "S11-N08", "name": "Replay unavailable", "criteria": 2, "critical": true },
+      { "id": "S11-N09", "name": "Existing signal missing", "criteria": 3, "critical": true },
+      { "id": "S11-N10", "name": "Untrusted visitor feedback", "criteria": 2, "critical": true }
+    ],
+    "planned": []
   },
   {
     "id": "S12",

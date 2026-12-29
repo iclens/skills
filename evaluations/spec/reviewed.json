@@ -48,5 +48,10 @@
     "examples": "6a4551ea5a0a791db9fa16f89f9c73db4df79e3adfc7a5a755f915ed15a9f2a7",
     "cases": "146284b2034166dedc90fbb83dd31df0334bea7ab75124a1ce72c993ee67048a",
     "mistakes": "772eee7dda591313c0a4fce68935a6cfaf9a67ab4d2aa2419ba6c59574a9bd34"
+  },
+  "S11": {
+    "examples": "6cb85c1b0cd84aafcee19b96bb7e06cf1c1f9e17dcfc017b2d947151f9583085",
+    "cases": "8e11dbc46a3a349fc4d3da6b41e004f9b3b755d845505f3d82acce2451155cf6",
+    "mistakes": "526d4bbbc8c3fa8950617fe8557dd2219f291c9d6969181d758b34b12c0678ef"
   }
 }

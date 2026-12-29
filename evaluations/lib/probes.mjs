@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { invoke, json, scratch, snapshot, write } from './project.mjs';
+import { fixtures, invoke, json, scratch, snapshot, write } from './project.mjs';
 
 // The host may propose data only. The driver owns every path and executable.
 export function checkPaymentRules(rules) {
@@ -28,6 +28,16 @@ export function checkPaymentRules(rules) {
     assert.equal(before['main.mo'], after['main.mo']);
     return { before, after, coverage: targets.shop.reply_rules };
   });
+}
+
+// Recompute the rates from eligible starts, independently of the answer and judge.
+export function checkConversion(id, proposed) {
+  const data = json(join(fixtures, 'website-checkout/goals.json'));
+  const rate = steps => 100 * steps.at(-1) / steps[0];
+  const before = rate(data.before);
+  const after = rate(id === 'S11-N01' ? data.after : data.lowerTraffic);
+  assert.deepEqual(proposed, { before, after, percentagePoints: after - before });
+  return proposed;
 }
 
 // No arbitrary fixes or automatic billed retries on an inconclusive ordinary read.

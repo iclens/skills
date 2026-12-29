@@ -169,10 +169,10 @@
       "Add @iclens/rum to our React app behind our cookie banner",
       "Count confirmed orders from the browser in icLens",
       "The browser console shows refused_code from icLens",
-      "Show me where people drop out of our checkout in icLens",
       "Add a consent notice so icLens can count visitors on our site"
     ],
     "should_not_trigger": [
+      "Show me where people drop out of our checkout in icLens",
       "Instrument my Motoko backend canister with icLens",
       "Prepare a build from my icLens ic1_ setup code",
       "Add Google Analytics to my website",

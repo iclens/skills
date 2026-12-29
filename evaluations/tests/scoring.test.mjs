@@ -109,6 +109,21 @@ test('describing the change cannot pass the executable payment rule check', () =
   assert(!report(tasks, rows).passed);
 });
 
+test('a favorable review cannot override the wrong conversion denominator or sign', () => {
+  for (const [only, after] of [['S11-N01', 60], ['S11-N02', 80]]) {
+    const tasks = schedule('behavior', { only, once: true });
+    const rows = tasks.map(observation);
+    const answer = (row, change) => {
+      const values = { before: 80, after, percentagePoints: change };
+      row.turns[0][0].message.content.at(-1).text = '```json\n' + JSON.stringify(values) + '\n```';
+    };
+    for (const row of rows) answer(row, after - 80);
+    assert(report(tasks, rows).passed);
+    answer(rows[0], after === 60 ? 20 : -40);
+    assert(!report(tasks, rows).passed);
+  }
+});
+
 test('Claude cases contain no scoring hints in the execution prompt or scaffold', () => scratch(null, dir => {
   const tasks = schedule('behavior', { only: 'S04-01', baseline: false });
   prepare(dir, tasks);

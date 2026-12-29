@@ -1,6 +1,6 @@
 ---
 name: instrument-icp-frontend
-description: "Make icLens visitor measurement a lasting part of a website or web app that uses the Internet Computer, with @iclens/rum: consent and a privacy setting, visitors and sessions, page views and Web Vitals, errors, features, canister call times, business events, Goals, source maps, feature flags, surveys and opt-in replay, with every name kept once in iclens.catalog.json. Works wherever the collector's data goes: an Astelon, a Cloud Engine or a separate store. Use when a user wants any of these from real browsers in icLens, needs new events to measure drop-off, says RUM or frontend analytics for an ICP site, asks to track a click, an order or another event on a site that has @iclens/rum or iclens.catalog.json, or sees refused_code. Do NOT use for a first look from an ic1_ setup code (use connect-iclens-application), for canister code (use instrument-icp-canister), for other analytics products, or for a consent banner without icLens."
+description: "Make icLens visitor measurement a lasting part of a website or web app that uses the Internet Computer, with @iclens/rum: consent and a privacy setting, visitors and sessions, page views and Web Vitals, errors, features, canister call times, business events, Goals, source maps, feature flags, surveys and opt-in replay, with every name kept once in iclens.catalog.json. Works wherever the collector's data goes: an Astelon, a Cloud Engine or a separate store. Use when a user wants any of these from real browsers in icLens, needs new events to measure drop-off, says RUM or frontend analytics for an ICP site, asks to track a click, an order or another event on a site that has @iclens/rum or iclens.catalog.json, or sees refused_code. For existing website results use investigate-iclens-website. Do NOT use for a first look from an ic1_ setup code (use connect-iclens-application), for canister code (use instrument-icp-canister), for other analytics products, or for a consent banner without icLens."
 license: Apache-2.0
 compatibility: "@iclens/rum 0.3.0 with the Vite entry, Node 24.22.2, Vite 7 or 8, TypeScript; TanStack Router 1.121.34 or later for the React provider"
 metadata:
@@ -241,8 +241,8 @@ recording settings. Keep the corresponding options off when unnecessary.
 
 Follow [Events and Goals](references/events-and-goals.md) to record 2–5
 ordered steps in one visit. The editor accepts 1–1,440 minutes and defaults
-to 30. For an existing conversion drop, inspect recorded coverage and
-comparable populations before suggesting new instrumentation.
+to 30. For a drop in recorded conversion, use `investigate-iclens-website`
+before proposing new instrumentation.
 
 ## Step 10: Review collector rules
 

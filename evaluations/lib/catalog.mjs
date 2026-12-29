@@ -85,8 +85,7 @@ export function loadCases() {
 export function routingCases() {
   const enabled = new Set(active.map(s => s.id));
   return routes.flatMap(row => {
-    // Preserve the published nine-skill destinations until the new specialists ship.
-    const expected = row.id === 'R040' && !enabled.has('S11') ? 'S05' : row.expected;
+    const { expected } = row;
     if (names.has(expected) && !enabled.has(expected)) return [];
     return [{ ...row, expected: names.get(expected) ?? expected }];
   });

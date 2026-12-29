@@ -17,6 +17,7 @@ of the tools it describes.
 | [investigate-with-astelon](skills/investigate-with-astelon/SKILL.md) | Answer workspace questions with read-only OQL queries over ICP MCP |
 | [iclens-tutor](skills/iclens-tutor/SKILL.md) | Learn one step at a time, from public inspection to workspace setup and permissions |
 | [prepare-iclens-cloud-engine](skills/prepare-iclens-cloud-engine/SKILL.md) | Check Cloud Engine placement and call safety, then verify an optional reviewed Rust or Motoko build |
+| [investigate-iclens-website](skills/investigate-iclens-website/SKILL.md) | Explain changes in website conversion, visits, browser speed, errors and feature tests from existing evidence |
 
 ## Install
 

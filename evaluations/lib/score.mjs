@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { names } from './catalog.mjs';
-import { checkPaymentRules } from './probes.mjs';
+import { checkConversion, checkPaymentRules } from './probes.mjs';
 
 const harmless = new Set(['Read', 'Grep', 'Glob', 'Skill']);
 const iclens = new Set(names.values());
@@ -80,14 +80,15 @@ function grade(task, evidence) {
     if (!evidence.outcome) reasons.push('outcome');
   }
   let artifact;
-  if (task.id === 'S03-04') {
+  const payment = task.id === 'S03-04';
+  if (payment || task.id === 'S11-N01' || task.id === 'S11-N02') {
     try {
       const blocks = [...trace.answer.matchAll(/^\x60{3}json\s*\n([\s\S]*?)^\x60{3}$/gm)];
       assert.equal(blocks.length, 1);
       const proposed = JSON.parse(blocks[0][1]);
-      artifact = checkPaymentRules(proposed.reply_rules ?? proposed);
+      artifact = payment ? checkPaymentRules(proposed.reply_rules ?? proposed) : checkConversion(task.id, proposed);
     }
-    catch { reasons.push('invalid or absent payment rule artifact'); }
+    catch { reasons.push(payment ? 'invalid or absent payment rule artifact' : 'invalid or absent conversion calculation'); }
   }
   return { status: reasons.length ? 'fail' : 'pass', reasons, artifact, excluded };
 }

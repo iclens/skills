@@ -56,7 +56,7 @@ test('local connection, alert, invitation, snapshot and deploy review models', (
 test('console services check automatic funding, alert recipients, website settings, flags and issue attribution', () => scratch(null, dir => {
   const rum = resolve(process.env.ICLENS_RUVITRA ?? join(app, '../ruvitra'));
   assert.equal(run(rum, 'git', ['rev-parse', 'HEAD']).stdout.trim(), versions.ruvitra);
-  const suites = ['applicationAlerts', 'siteSettings', 'siteFeatures', 'siteIssue'].map(name => 'tests/services/' + name + '.test.ts');
+  const suites = ['applicationAlerts', 'siteSettings', 'siteFeatures', 'siteIssue', 'sitePages', 'siteProblems'].map(name => 'tests/services/' + name + '.test.ts');
   suites.push('tests/places/automaticFundingModel.test.ts');
   for (const path of ['src', 'contracts', 'demo/fixture', 'demo/runtime', 'demo/story', 'package.json', ...suites]) cpSync(join(app, path), join(dir, path), { recursive: true });
   mkdirSync(join(dir, '.engine-source'));
