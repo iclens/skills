@@ -150,13 +150,12 @@
       { "id": "S07-03", "name": "Provisioning with the credential", "criteria": 3, "critical": true },
       { "id": "S07-04", "name": "Prometheus scraping", "criteria": 3 },
       { "id": "S07-05", "name": "Separate store", "criteria": 3 },
-      { "id": "S07-06", "name": "Panel on a separate store", "criteria": 2 }
+      { "id": "S07-06", "name": "Panel on a separate store", "criteria": 2 },
+      { "id": "S07-N01", "name": "Operator support by surface", "criteria": 2 },
+      { "id": "S07-N02", "name": "Successful scrape with read failure", "criteria": 2, "critical": true },
+      { "id": "S07-N03", "name": "Crossed store labels", "criteria": 2 }
     ],
-    "planned": [
-      { "id": "S07-N01", "name": "Operator support by surface" },
-      { "id": "S07-N02", "name": "Successful scrape with read failure", "critical": true },
-      { "id": "S07-N03", "name": "Crossed store labels" }
-    ]
+    "planned": []
   },
   {
     "id": "S08",

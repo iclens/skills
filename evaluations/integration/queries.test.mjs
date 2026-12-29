@@ -38,6 +38,8 @@ test('Metra evaluates each documented query and rejects a malformed selector', (
   assert(run(dir, WASMTIME, ['--version']).stdout.startsWith('wasmtime ' + versions.toolchain.wasmtime + ' '));
   assert.equal(run(ICLENS_METRA, 'git', ['rev-parse', 'HEAD']).stdout.trim(), versions.metra);
   const { expression, queries } = expressions(stores.metrics);
+  const operators = ['fixture_depth offset 90s', 'irate(fixture_total[5m])', 'idelta(fixture_depth[5m])',
+    'max_over_time(fixture_depth[5m:1m])', 'fixture_depth + ignoring(unused) fixture_depth'];
   const source = `
     import M "mo:fixture/src/lib";
     import Seeds "mo:fixture/test/EngineSeeds";
@@ -61,7 +63,7 @@ test('Metra evaluates each documented query and rejects a malformed selector', (
         case (#err(_)) false;
       }
     };
-    for (q in ${JSON.stringify([expression, ...queries])}.values()) {
+    for (q in ${JSON.stringify([expression, ...queries, ...operators])}.values()) {
       if (not accepted(q)) Runtime.trap(q);
     };
     assert not accepted("count(metric{)");
@@ -100,10 +102,13 @@ test('the Candid rule and dashboard queries distinguish ratios, percent, units a
     input_series: [
       { series: `${series}{${target},${labels}}`, values: '_ _ _ _ 0+90x6' },
       { series: `${series}{${target},${labels},error_type="rejected"}`, values: '_ _ _ _ 0+10x6' },
+      { series: `rpc_server_call_duration_seconds_bucket{${labels},le="1"}`, values: '0+100x10' },
+      { series: `rpc_server_call_duration_seconds_bucket{${labels},le="+Inf"}`, values: '0+100x10' },
       { series: 'iclens_canister_estimated_freeze_seconds', values: '172800+0x10' },
     ],
     promql_expr_test: [check(ratio, 0.1, labels), check(expression, 10, target), check(days, 2),
-      check(expression.replaceAll(id, 'absent')), check(latency), check(cycles)],
+      check(expression.replaceAll(id, 'absent')), check(latency, 0.95, 'rpc_method="pay"'),
+      check(latency.replace('metra_protected_ic_canister_id', 'canister_id')), check(cycles)],
     alert_rule_test: ['9m', '10m', '16m'].map(time => ({ eval_time: time, alertname: 'Checkout',
       exp_alerts: time === '10m' ? [{ exp_labels: { canister_id: id } }] : [] })),
   };

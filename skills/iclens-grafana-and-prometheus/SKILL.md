@@ -70,7 +70,7 @@ With the wrong label a query is valid and returns nothing.
    windows over many canisters can exhaust one query's budget and return 503
    with `errorType: "timeout"`.
 
-6. **Expecting Logs or Request details.** The credential reads Performance
+6. **Expecting Logs or Requests.** The credential reads Performance
    only. The rest is read in icLens, which exports nothing over OTLP or Loki.
 
 7. **Scraping a store with Prometheus.** There is no `/federate` and no
@@ -86,9 +86,10 @@ themselves.
 
 #### An Astelon
 
-In the console: **Astelon › Integrations › Grafana data source › Issue &
-enable**, then confirm. The credential and header are shown once. **Rotate**
-issues a new one and retires the old.
+An Admin opens **Settings › Outside tools › Grafana › Make a key**.
+Save the key once in the intended secret store. For an existing reader use
+**How to connect**. **Make a new key** retires the previous key immediately.
+Plan the client update first. Never rotate or disable it for diagnosis.
 
 #### A separate store
 
@@ -141,10 +142,11 @@ Routes, after the data source URL:
 | `/api/v1/label/<name>/values` | GET |
 | `/api/v1/metadata`, `/api/v1/status/buildinfo` | GET |
 
-Test from a shell, reading the credential from a file the user created:
+For a local test have the owner supply the full Authorization header in a
+private curl header file. Keep the token out of command arguments and logs.
 
 ```bash
-curl -sS -H "Authorization: Bearer $(cat ~/.config/iclens-reader)" \
+curl -sS -H "@$HOME/.config/iclens-reader.header" \
   "https://<astelon-id>.raw.icp0.io/metrics/api/v1/query" \
   --data-urlencode 'query=count(iclens_canister_balance_cycles)'
 ```
@@ -199,20 +201,20 @@ iclens_canister_estimated_freeze_seconds / 86400
 sum by (metra_protected_ic_canister_id) (increase(iclens_canister_consumed_cycles_total[1h]))
 ```
 
-**PromQL support.** Advertised: selectors with `=`, `!=`, `=~`, `!~`;
-arithmetic and comparisons (`bool` for scalar comparisons); single-unit range
-windows (`ms s m h d w y`); `sum min max avg count group` with `by` or
-`without`, `topk`, `bottomk`; `rate`, `increase`, `resets`, `delta`,
-`changes`; the `*_over_time` family (`sum avg min max count last present`);
-`absent`, `absent_over_time`; `histogram_quantile` over `_bucket` series.
-Also implemented, but not yet advertised: `and`, `or`, `unless`, `on`,
-`ignoring`, `group_left`, `group_right`, `offset`, `@`, `irate`, `idelta`,
-`time`, `timestamp`, `scalar`, `vector`, math functions, `sort`,
-`label_join`, a restricted `label_replace`, and subqueries. Prefer the
-advertised forms. Limits: 16 KiB per expression, 1,024 syntax nodes, a
-`timeout` of at most 30 s (a longer value counts as 30 s), and the query's
-instruction budget. Narrow selectors to one canister before widening the
-time range.
+**PromQL support.** Metra supports single-unit windows, aggregations,
+`rate`, `increase`, `irate`, `delta`, `idelta`, over-time functions,
+`histogram_quantile`, `offset`, `@`, subqueries and vector matching with
+`on`, `ignoring`, `group_left` and `group_right`. See the
+[query reference](https://docs.iclens.io/components/metra/query/).
+Keep queries bounded by producer and time. A chart using `offset` or a
+subquery can still fail the standalone alert preview, which excludes
+both, excludes `@` and caps ranges at five minutes.
+
+For a specific panel filter the same principal on both sides of the
+ratio. Separate measured zero failures from an absent rejection series.
+Require a positive request denominator for a percentage. Missing samples,
+no traffic and a failed read need different explanations. Preserve `le`
+for percentiles and `rpc_method` for per-method aggregation.
 
 ### 4. Scrape one canister with Prometheus
 
@@ -228,7 +230,8 @@ metrics:
     certified: true
 ```
 
-Rebuild and deploy with `iclens build`. Then a controller sets
+Review the instrumented build and its HTTP and certification behavior with
+the owner. After their release a controller sets
 `http_token_digest` in the canister's policy to the 32-byte SHA-256 of the
 full header value `Bearer <token>` (with `certified: false`, the digest of the
 token alone). Prometheus:
@@ -252,13 +255,15 @@ snapshot, written every `metrics.scrape.snapshot_seconds` (15 by default).
 **B. A signed query through a loopback exporter**, with no canister changes:
 
 ```bash
-npm exec -- iclens metrics export <canister-id> 9109 /path/to/token
+npm exec -- iclens metrics export <canister-id> 9109 /path/to/token -- --network ic --identity READER
 ```
 
-It serves `http://127.0.0.1:9109` for Prometheus, signs each read with the
+It serves `http://127.0.0.1:9109/metrics` for Prometheus, signs each read with the
 user's dedicated reader identity, and expects the token file to hold a
-high-entropy token readable only by its owner. For a one-off look:
-`npm exec -- iclens metrics read <canister-id>`.
+private token of 32–256 printable ASCII bytes, readable only by its owner.
+Choose an authorized metrics identity and the correct network explicitly.
+For a one-off mainnet read use
+`npm exec -- iclens metrics read <canister-id> -- --network ic --identity READER`.
 
 Scraping and pushing are independent: `metrics.push.enabled: false` keeps the
 endpoint without sending to a store; `metrics.scrape.enabled: false` keeps
@@ -274,5 +279,8 @@ the push and removes private reads.
    `iclens_canister_balance_cycles` for a canister that sends data.
 3. `rpc_server_call_duration_seconds_count`, selected with the right label for
    the store, returns rows after one update call and one flush (60 s by default).
-4. For canister scraping: Prometheus shows the target **up**, and
-   `iclens_metrics_snapshot_timestamp_seconds` advances.
+4. For the loopback exporter, HTTP 200 and `up` only confirm the scrape.
+   `iclens_target_read_success 0` means the upstream read failed. Check the
+   configured identity, metrics policy, network and canister. Require a value
+   of 1 and fresh samples. On the certified route inspect whether
+   `iclens_metrics_snapshot_timestamp_seconds` advances at the configured interval.

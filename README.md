@@ -11,7 +11,7 @@ of the tools it describes.
 | [instrument-icp-canister](skills/instrument-icp-canister/SKILL.md) | Add Rust or Motoko instrumentation to a release and check business outcomes, coverage and upgrades |
 | [instrument-icp-frontend](skills/instrument-icp-frontend/SKILL.md) | Collect visitor data with consent and configure events, Goals, source maps, flags, surveys and replay |
 | [check-telemetry-sender](skills/check-telemetry-sender/SKILL.md) | Diagnose missing telemetry by checking the sender, deployment, network and store permissions |
-| [iclens-grafana-and-prometheus](skills/iclens-grafana-and-prometheus/SKILL.md) | Chart Performance data in Grafana, and scrape a canister with Prometheus |
+| [iclens-grafana-and-prometheus](skills/iclens-grafana-and-prometheus/SKILL.md) | Chart Performance in Grafana and check the health of Prometheus scrapes and upstream reads |
 | [iclens-alerts](skills/iclens-alerts/SKILL.md) | Choose an application alert or draft a custom rule for review |
 | [investigate-iclens-application](skills/investigate-iclens-application/SKILL.md) | Investigate a slow or failing application and distinguish missing evidence from a confirmed cause |
 | [investigate-with-astelon](skills/investigate-with-astelon/SKILL.md) | Answer questions about a team's canisters from their Astelon over ICP MCP |
