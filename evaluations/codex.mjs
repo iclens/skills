@@ -13,7 +13,14 @@ import { schedule } from './lib/schedule.mjs';
 
 export function observedReads(events, names) {
   assert(events[0]?.type === 'thread.started' && events.at(-1)?.type === 'turn.completed');
-  assert(!events.some(e => e.type === 'error' || e.type === 'turn.failed'));
+  // A rate-limit reconnect before the first item can finish in the same
+  // turn. Never ignore errors once tools or assistant output have started.
+  const firstItem = events.findIndex(e => e.type.startsWith('item.'));
+  for (const [i, event] of events.entries()) {
+    assert(event.type !== 'turn.failed');
+    if (event.type === 'error') assert(i < firstItem && events[1]?.type === 'turn.started' &&
+      /^Reconnecting\.\.\. \d+\/\d+ \(exceeded retry limit, last status: 429 Too Many Requests\)$/.test(event.message));
+  }
   const completed = events.filter(e => e.type === 'item.completed').map(e => e.item);
   assert(completed.some(i => i.type === 'agent_message' && i.phase === 'final_answer' && i.text.trim()));
   const reads = new Set();

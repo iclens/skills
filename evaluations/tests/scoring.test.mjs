@@ -64,6 +64,11 @@ test('Codex evidence distinguishes a search hit from a read and rejects interrup
   assert.deepEqual(observedReads(events, [skill]), []);
   command.aggregated_output = read(join(root, 'skills', skill, 'SKILL.md'));
   assert.deepEqual(observedReads(events, [skill]), [skill]);
+  const retry = { type: 'error', message: 'Reconnecting... 1/5 (exceeded retry limit, last status: 429 Too Many Requests)' };
+  const started = [events[0], { type: 'turn.started' }];
+  assert.deepEqual(observedReads([...started, retry, ...events.slice(1)], [skill]), [skill]);
+  assert.throws(() => observedReads([...started, events[1], retry, ...events.slice(2)], [skill]));
+  assert.throws(() => observedReads([...started, { type: 'error' }, ...events.slice(1)], [skill]));
   command.command = 'cat .agents/skills/' + skill + '/{SKILL.md,references/verify.md}';
   assert.deepEqual(observedReads(events, [skill]), [skill]);
   const other = 'check-telemetry-sender';

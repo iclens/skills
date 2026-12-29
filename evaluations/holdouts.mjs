@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { bundleHash } from './agent.mjs';
 import { observedReads } from './codex.mjs';
-import { active } from './lib/catalog.mjs';
+import { active, versions } from './lib/catalog.mjs';
 import { inventory } from './lib/inventory.mjs';
 import { digest, json, read } from './lib/project.mjs';
 import { traceEvents } from './lib/score.mjs';
@@ -91,10 +91,11 @@ if (import.meta.main) {
   const [file, dir] = process.argv.slice(2);
   const m = json(join(dir, 'manifest.json'));
   assert.equal(m.bank, digest(read(file)));
-  assert(['codex-cli ', 'Claude Code'].some(name => m.version?.includes(name)));
   assert.equal(m.digest, bundleHash(inventory()));
   assert(text(m.version) && text(m.model));
   const codex = m.version.startsWith('codex-cli ');
+  const version = codex ? 'codex-cli ' + versions.release.codex : versions.release.claude + ' (Claude Code)';
+  assert.equal(m.version, version, 'Unexpected host version');
   if (codex) assert.equal(typeof m.omit_skill_descriptions, 'boolean');
   const seen = new Set();
   const rows = json(join(dir, 'reviews.json')).map(row => {
