@@ -113,7 +113,9 @@ even on exit 1. Record scope, destination and state separately.
 | `no_access` | This reader cannot see the data. Seek an authorized read without switching identities. |
 | `unavailable` | Describe the failed read, leave the signal unknown and suggest a bounded recheck. |
 
-For Logs inspect `sources[].log`. Record `cut` and `current`, then separate
+For Logs read `truncated` once at the top level of the query. For each
+source, read `sources[].state` and its optional `sources[].log` object.
+Inside that object record `cut` and `current`, then separate
 `page_complete` from `count_complete`. A null `matching_records` is unknown.
 The decimal string counts matches at that cut **before** local producer
 filtering. Totals can overlap. Never add them across producers. Even a

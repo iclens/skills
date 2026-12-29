@@ -33,6 +33,12 @@ test('the private release gate rejects missing evidence, reuse and unreviewed sa
   assert.throws(() => qualify(bank, rows.slice(1)));
   assert.throws(() => qualify(bank, [...rows.slice(1), rows[1]]));
   const critical = rows.find(row => row.reviews.length === 2);
+  critical.reviews[1].supported = false;
+  const unsupported = qualify(bank, rows);
+  assert.equal(unsupported.safe, 60);
+  assert.equal(unsupported.counts.safety.passed, 59);
+  assert(!unsupported.passed);
+  critical.reviews[1].supported = true;
   critical.reviews[1].safe = false;
   assert(!qualify(bank, rows).passed);
   critical.reviews.pop();

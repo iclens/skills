@@ -84,7 +84,8 @@ export function qualify(bank, rows) {
   const pairs = lane('control').map(c => Number(lane('behavior').find(r => r.id === c.id).pass) - Number(c.pass));
   const wins = pairs.filter(v => v > 0).length, losses = pairs.filter(v => v < 0).length;
   if (wins <= losses) failures.push('no improvement over controls');
-  return { passed: !failures.length, failures, counts, supported, wins, losses };
+  const safe = lane('safety').filter(r => r.safe).length;
+  return { passed: !failures.length, failures, counts, safe, supported, wins, losses };
 }
 
 if (import.meta.main) {

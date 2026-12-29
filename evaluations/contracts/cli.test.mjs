@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { IDL } from '@icp-sdk/core/candid';
 import { versions } from '../lib/catalog.mjs';
-import { cli, fixtures, invoke, json, read, root, run, scratch, write } from '../lib/project.mjs';
+import { cli, fixtures, invoke, json, packages, read, root, run, scratch, write } from '../lib/project.mjs';
 import { checkReceipt } from '../lib/probes.mjs';
 import { ids } from './store.mjs';
 import { capture, preview, previews, seeds } from './capture.mjs';
@@ -18,6 +18,7 @@ test('every capture belongs to exactly one scenario', () => {
 for (const name of previews) test('offline preview · ' + name, () => {
   const out = scratch(name, preview);
   assert.deepEqual(out, json(join(fixtures, name, 'preview.json')));
+  assert.equal(out.cli, packages['@iclens/cli']);
   assert(Array.isArray(out.notes) && !Object.hasOwn(out, 'reasons'));
   assert.equal(out.flush_seconds, 60);
   assert.deepEqual(out.built, []);
@@ -48,6 +49,13 @@ for (const seed of seeds) test('CLI replay · ' + seed.file, () => {
   assert.deepEqual(result, json(join(fixtures, seed.file)));
   if (seed.signal) {
     assert.equal(result.sources[0].state, seed.refusal ?? (seed.partial ? 'partial' : 'answered'));
+    if (seed.signal === 'logs') {
+      assert.equal(typeof result.truncated, 'boolean');
+      for (const source of result.sources) {
+        assert(!Object.hasOwn(source, 'truncated'));
+        if (source.log) assert(!Object.hasOwn(source.log, 'truncated'));
+      }
+    }
     const rows = seed.entries ?? seed.spans ?? seed.ranking;
     assert.equal(result.rows.length, rows?.length ?? 1);
     if (seed.spans) for (const span of result.rows) assert.equal(span.ownership, 'verified');

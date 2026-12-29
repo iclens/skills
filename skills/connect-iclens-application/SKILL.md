@@ -78,7 +78,9 @@ Compare the versions above. Ask for approval of the specific CLI and lockfile
 change and wait. Preview the unchanged code after the approved update. If
 the latest release still refuses it, report the incompatibility and stop.
 
-Read the JSON from every command below. On failure report each `reasons`
+Read the JSON from every command below. The top-level `cli` gives the
+version that produced that document. Compare it across saved previews.
+`schema` is the output format version. On failure report each `reasons`
 entry's `code` and `message`. A successful connect preview has `notes`
 instead. Check them for an omitted site even if `ok` is true.
 
