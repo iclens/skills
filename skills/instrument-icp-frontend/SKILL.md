@@ -311,10 +311,11 @@ before proposing new instrumentation.
 
 ## Step 10: Review collector rules
 
-For metrics, `refused_code` signals a code outside policy. Check
-`rum.current?.status()` for `revision` and event diagnostics including
-`rejected`. Verify the site and build separately against the loaded bundle
-and its collector settings. Follow
+The browser reports `refused_code` for a metric outside the intersection
+of local and collector approvals. This says nothing about event delivery.
+For events, compare the deployed site, build and event catalog with the
+collector policy. Check `rum.current?.status()` for `revision` and event
+diagnostics including `rejected`. Follow
 [Collector policies](references/collector-policies.md) before release.
 Never renumber an event to bypass a rejection.
 

@@ -129,8 +129,9 @@ with the app.
 
 Provide a name, expression, comparison, threshold, evaluation frequency,
 pending duration and recipient. Preview a current value before saving.
-Both editors limit the query to 4,096 UTF-8 bytes and five-minute
-windows. They reject `offset`, `@` and subqueries even where charts support them.
+Keep rule queries within 4,096 UTF-8 bytes. Avoid `offset`, `@` and subqueries
+in both places even where charts support them. The standalone preview
+allows windows of up to five minutes.
 Treat missing data as unknown. Check the label, ID, metric, traffic and reader.
 
 ## Step 4b: An Astelon
@@ -141,7 +142,9 @@ and delivery before saving. For a fixed subject use the same ID in the query.
 A result identity does not filter the expression. For a tag, use the guided
 list. It freezes the matching IDs. Later tag changes require a scope review.
 In a custom query filter the IDs explicitly and verify grouped output.
-Allow for both collection and evaluation intervals.
+Keep each range within the rule’s maximum evidence age. For example, a
+`[5m]` range needs at least five minutes of evidence age. Allow for both
+collection and evaluation intervals.
 
 Inspect existing default rules for a sender that never reported, a sender that
 stopped and storage pressure. Check enablement and last evaluation before

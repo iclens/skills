@@ -31,7 +31,7 @@ grant access, pay, deploy, restore or approve on the person's behalf.
 | Goal | Next step and visible result | Docs |
 | --- | --- | --- |
 | Inspect without signing in | Paste the canister ID on **Home**. Check the public code and controllers. | /tutorials/first-look/ |
-| Understand a hidden field | Check the signed-in identity against the one with access. | /canisters/connect/ |
+| Understand hidden cycles | Identify the reader first. For a direct read check the signed-in identity. For shared monitoring check the Astelon’s principal and its status viewer access. | /canisters/connect/ |
 | Find snapshots | Open the canister's **Code** page. Look under **Go back to** for saved snapshots. | /canisters/snapshots/ |
 | Create a shared workspace | Choose **New workspace** in the workspace menu. Expect sign-in or **Create your workspace**. | /tutorials/launch-your-astelon/ |
 | Invite a teammate | Open **Settings › People › Invite someone**. Look for **Send them a link** and the role choice. | /tutorials/invite-your-team/ |
@@ -39,7 +39,7 @@ grant access, pay, deploy, restore or approve on the person's behalf.
 | Follow a slow call | In **Explorer › Metrics**, compare response time for the method. Keep the same time range in **Requests › Slowest**. Inspect a sampled call. | /tutorials/follow-a-slow-request/ |
 | See site visits | Open **Websites**. Look for the site or **Add a website**. | /telemetry/frontends/ |
 | Get an email when the app fails | Open the application's **Alerts**, or **Turn on alerts** when offered. Check the available conditions or missing data. | /monitor/application-alerts/ |
-| Find automatic top-ups | In the Astelon, open **Cycles › How long**. Look for **Top up automatically** beside the canister. | /tutorials/never-run-out-of-cycles/ |
+| Find auto top-up | Open the canister’s **Cycles** page. When off, look for **Turn on auto top-up**. Review shared limits under **Cycles › Auto top-up**. | /tutorials/never-run-out-of-cycles/ |
 | Connect an outside assistant | Open **Settings › Outside tools**. Find **Your own AI assistant**. Built-in **Ask AI** is separate. | /ask/connect-an-assistant/ |
 
 If the slow call is absent, check the selected canister, time range and
@@ -66,10 +66,10 @@ before creation because placement is fixed.
 - **Cloud Engine**. Confirm that the identity can create canisters on
   the selected engine before **Create it**.
 
-**Workspace creation.** Return to the original browser profile, site and
-identity. icLens keeps its request and recovery journal there. Check payment
-history in OISY. If the launch asks for a block, use the original payment's
-block with **Find the payment**. Resume via **Carry on** only when offered.
+**Interrupted workspace creation.** Before suggesting a retry, find the
+saved request using the original browser profile, site and identity.
+For an OISY payment, check the original transfer in OISY history. If asked,
+use its block with **Find the payment**. Resume via **Carry on** only when offered.
 Without the saved request, preserve receipts and reconcile the existing
 payment and workspace before proposing any further step.
 

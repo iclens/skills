@@ -52,7 +52,7 @@ test('connect respects an existing sampling policy and refuses duplicate deploym
   });
 });
 
-test('a site error is a note only when a backend can still be instrumented', () => {
+test('a backend can survive an instrumented site but cannot bypass Vite discovery', () => {
   scratch('workspace-and-vite', dir => {
     const site = json(join(dir, '.icp/data/mappings/production.ids.json')).site;
     writeFileSync(join(dir, 'site/src/main.ts'), "import '@iclens/rum';\n");
@@ -63,6 +63,11 @@ test('a site error is a note only when a backend can still be instrumented', () 
     const only = preview(dir, { canisters: [site], hosts: { visitors: stores.logs } });
     assert.equal(only.ok, false);
     assert.equal(only.reasons[0].code, mixed.notes[0].code);
+
+    write(join(dir, 'site/node_modules/vite/package.json'), { name: 'vite', version: '6.0.0' });
+    const blocked = preview(dir);
+    assert.equal(blocked.ok, false);
+    assert.equal(blocked.reasons[0].code, 'unsupported_vite');
   });
 });
 
@@ -189,6 +194,17 @@ test('direct sender reads pass network and identity through without assuming mai
     process.stdout.write(process.env.RESPONSE);
   `, { mode: 0o700 });
   const principal = seeds.find(s => s.producers).producers[0].canister;
+  const report = [
+    'metrics Some((Status { grant: Granted }, Stats { lost_observations: 2, lost_gauge_values: 3 }))',
+    'logs Some(Status { grant: SessionExhausted, lost_records: 4 })',
+    'traces Some((Status { grant: Granted }, Stats { queue_dropped: 5, start_rejected: 6 }, false))',
+  ].join('\n');
+  const RESPONSE = Buffer.from(IDL.encode([IDL.Text], [report])).toString('hex');
+  const { sender } = invoke(dir, ['status', principal], { env: { ICLENS_ICP: icp, RESPONSE } });
+  assert.deepEqual(sender.metrics.stats, { lost_observations: 2, lost_gauge_values: 3 });
+  assert.deepEqual(sender.logs.status, { grant: 'SessionExhausted', lost_records: 4 });
+  assert.deepEqual(sender.traces.stats, { queue_dropped: 5, start_rejected: 6 });
+
   for (const [args, type, value] of [
     [['status'], IDL.Text, '{"logs":null}'],
     [['metrics', 'read'], IDL.Opt(IDL.Text), ['example 1']],

@@ -116,7 +116,9 @@ even on exit 1. Record scope, destination and state separately.
 For Logs read `truncated` once at the top level of the query. For each
 source, read `sources[].state` and its optional `sources[].log` object.
 Inside that object record `cut` and `current`, then separate
-`page_complete` from `count_complete`. A null `matching_records` is unknown.
+`page_complete` from `count_complete`. If either is false the CLI reports
+`pending`, even when it returns rows. Flag a conflicting state and verify
+the original output. A null `matching_records` is unknown.
 The decimal string counts matches at that cut **before** local producer
 filtering. Totals can overlap. Never add them across producers. Even a
 finished count can accompany incomplete rows. For `truncated: true` narrow
@@ -194,9 +196,9 @@ icp canister logs CANISTER_ID --since TIME --until TIME -n ic --identity NAME
   console shows them beside the canisters' changes. An Astelon also has a
   timeline. Say so if nobody looked.
 
-A deployment just before the symptom is a lead. It becomes the cause when
-requests differ before and after it, and its diff explains that difference. Also
-check that the number of calls did not simply rise.
+Keep a suspected release as a lead until you can show which version was
+deployed, compare the same requests before and after, and explain how a
+specific code change produced the difference. Check for a rise in traffic.
 
 ## Step 6: Find the code
 

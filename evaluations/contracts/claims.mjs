@@ -10,6 +10,7 @@ const rules = [
   ['S04', 'paused-index', 'has its indexing paused'],
   ['S05', 'goal-limit', '30 minutes at most'],
   ['S06', 'removed-preset', '**Error logs**'],
+  ['S06', 'astelon-window', 'Both editors limit the query to 4,096 UTF-8 bytes and five-minute'],
   ['S07', 'promql-support', 'Also implemented, but not yet advertised'],
   ['S09', 'invitation', 'Needs an invitation'],
 ];

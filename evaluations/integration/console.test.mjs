@@ -33,12 +33,20 @@ test('console labels, roles, Goals boundaries and linked documentation', async (
     ['telemetry/frontends/site/SitePart.tsx', 'investigate-iclens-website/SKILL', ['Goals', 'Events', 'Visits', 'Speed', 'Calls', 'Errors', 'Releases', 'Tests']],
     ['canisters/CanisterDeployWorkflow.tsx', 'operate-iclens-canister/references/code-and-lifecycle', ['Put it on', 'Update it', 'Erase it and start again']],
     ['astelon/setup/LaunchPage.tsx', 'iclens-tutor/SKILL', ['Find the payment', 'Carry on']],
+    ['cycles/AutoTopUpControls.tsx', 'iclens-tutor/SKILL', ['Turn on auto top-up']],
     ['astelon/operations/ManagedSnapshots.tsx', 'operate-iclens-canister/references/snapshots-and-recovery', ['Copy it into another canister', 'Check its copy', 'Go on with its copy']],
   ]) {
     const view = read(join(app, 'src/places', source));
     const text = read(join(root, 'skills', guide + '.md'));
     for (const label of labels) assert(view.includes('"' + label + '"') && text.includes('**' + label + '**'), label);
   }
+  const { workspaceSections, workspacePlaces } = await import(pathToFileURL(join(app, 'scripts/astelon-navigation.mjs')));
+  const connections = workspaceSections.find(s => s.id === 'data-connections');
+  const menu = workspacePlaces.find(p => p.id === connections.place);
+  const sender = read(join(root, 'skills/check-telemetry-sender/SKILL.md'));
+  assert(sender.includes('**' + menu.title + ' › ' + connections.title + '**'));
+  assert(!sender.includes('Settings › Data connections'));
+
   const tutor = read(join(root, 'skills/iclens-tutor/SKILL.md'));
   const links = [...tutor.matchAll(/\| \/(.*?)\/(?:#[\w-]+)? \|/g)];
   assert.equal(links.length, 11);

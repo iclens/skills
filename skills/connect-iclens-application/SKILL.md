@@ -114,10 +114,10 @@ Explain the result in plain words:
   and sends nothing until a visitor ticks it. With `errors: allowed` it then
   counts errors too. With `not_allowed`, or `unknown` when the collector could
   not be asked, it does not. List the packages in `installs`.
-- **A site left out:** check whether a site was requested. With a backend,
-  a site error can leave `frontend` null with an explanation in `notes`.
-  Only the backend will be built. For a site alone the same error stops
-  the preview and appears in `reasons`.
+- **A site left out:** with a backend, an already instrumented site can
+  leave `frontend` null with a note. Only the backend will be built.
+  For a site alone this stops the preview. Missing or outdated Vite
+  stops the preview even with a backend. Check `reasons`.
 - **What is written:** `writes`, all inside `output`.
 
 Say that the build runs the project's own build tools and, for a site, the file
@@ -209,7 +209,7 @@ Check `reasons` on failure and `notes` for site issues on success.
 | `ambiguous_match` | Messages can omit the candidates. Compare deployment IDs by principal and inspect Vite roots. Have the owner resolve the ambiguity before previewing again. |
 | `existing_instrumentation` | The canister or site already contains icLens code. In `notes`, only the site is left out: say that the canisters are still built and that `verify` will not check Visitors. Leave the code in place and work on it with `instrument-icp-canister` or `instrument-icp-frontend`. |
 | `routing_conflict` | Compare the signal set and each destination with `iclens.yaml`. Stop and ask the owner which routing is intended. Preserve both the console setup and the project file until they decide. |
-| `unsupported_vite` | Report what `message` says the site needs. In `notes`, only the site is left out. Do not change the Vite version or configuration to get past it. |
+| `unsupported_vite` | Report `message`. If a build produces no HTML, a backend can still succeed with a note and `built_frontend: null`. A site-only build fails. Do not change Vite or its configuration to get past it. |
 | `tool_missing` | Name the tool and version from `message`. Ask before installing it. |
 | `failed` | `message` is all there is. Report it as it is. |
 

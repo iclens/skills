@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fixtures, invoke, json, offlineCargo, packages, root, scratch, snapshot, write } from '../lib/project.mjs';
 import { ids, stores, replies } from './store.mjs';
@@ -18,7 +18,8 @@ export function preview(dir, extra = {}, flags = []) {
   if (mapping.site) {
     const vite = join(dir, 'site/node_modules/vite');
     mkdirSync(vite, { recursive: true });
-    copyFileSync(join(root, 'node_modules/vite/package.json'), join(vite, 'package.json'));
+    const manifest = join(vite, 'package.json');
+    if (!existsSync(manifest)) copyFileSync(join(root, 'node_modules/vite/package.json'), manifest);
   }
   const before = snapshot(dir);
   const output = invoke(dir, ['connect', '-', '--preview', ...flags], {

@@ -88,11 +88,11 @@ the store you expect? Then at `status.grant`. Motoko writes the same names as
 
 | `grant` | Means | Do |
 | --- | --- | --- |
-| `Unknown` | Discovery incomplete | Check eligible traffic and wait a flush |
+| `Unknown` (Performance or Logs) | Discovery incomplete | Check eligible traffic and wait a flush |
 | `WaitingForGrant` | Sender has no usable grant. This alone cannot establish a missing store grant | Check destination and [Grants](#grants) |
 | `Granted` | It may send | Inspect receipts and the next table |
 | `UnsupportedDestination` | Wrong endpoint or unsupported interface | Review signal routing and versions before proposing a build |
-| `SessionExhausted` | No further session available | Review queue and recovery with the owner |
+| `SessionExhausted` (Logs only) | No further session available | Review queue and recovery with the owner |
 | `Fenced` (Requests) | Refused as stale or unauthorized | Check the grant first. The sender retains work and retries on backoff |
 
 Legacy `NamespaceRequired` or `ScopeRequired` calls for a compatibility
@@ -105,11 +105,12 @@ a current single-store setup for the intended destination.
 | `last_refusal`, `last_diagnostic` (metrics) | Why the store refused the last data |
 | `quarantined` (metrics) | A batch awaits a discard decision. Preserve it for review |
 | `held` (traces) | Batches set aside. Later deliveries can continue |
-| `lost_…`, `queue_dropped` rising | Check the signal, units and cause before proposing any change |
+| `sender.metrics.stats.lost_observations` or `lost_gauge_values` rising (Rust) | Performance lost observations or gauge values. Check the cause before proposing changes |
 | `lifecycle: Revoked` (metrics) | Someone removed the grant |
 | `lifecycle: Fenced` (metrics) | Check the refusal and sender continuity for a gap, conflict, missing stream or lost state. A second writer is only one possible cause |
 | `metric_budget_refusals` above 0 (Rust) | Too many metric names or labels |
-| `start_rejected` rising in `traces` | Normal until Requests has its grant |
+| `sender.traces.stats.queue_dropped` rising (Rust) | Check the Requests queue and delivery history |
+| `sender.traces.stats.start_rejected` rising (Rust) | Span starts were refused. Check the grant and `refused_inactive` before inferring why |
 
 ### Logs
 
@@ -130,9 +131,9 @@ timing. Verify the cause and current canister state separately. Treat
 
 ## Grants
 
-Check the active grant on the exact destination. In **This browser** use
-**Explorer › Data connections** as the store manager. In an Astelon use
-**Settings › Data connections** as an Admin. If missing, the owner can
+Check the active grant on the exact destination in **Explorer › Data connections**.
+In **This browser** use the store manager. In an Astelon ask an Admin.
+If the grant is missing, the owner can
 review **Let another canister send** for this signal and producer principal.
 Do not rotate access, add controllers or change the store yourself.
 
