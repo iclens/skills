@@ -11,7 +11,7 @@ import { inventory } from './lib/inventory.mjs';
 import { evaluations, read, root, run, scratch, write } from './lib/project.mjs';
 import { schedule } from './lib/schedule.mjs';
 
-export function observedReads(events, names) {
+export function observedReads(events, names, { control = false } = {}) {
   assert(events[0]?.type === 'thread.started' && events.at(-1)?.type === 'turn.completed');
   // A rate-limit reconnect before the first item can finish in the same
   // turn. Never ignore errors once tools or assistant output have started.
@@ -29,8 +29,9 @@ export function observedReads(events, names) {
     return { name, lines: new Set(body.split('\n').filter(line => line.length >= 30)), seen: new Set() };
   });
   for (const item of completed) {
-    if (item.type !== 'command_execution' || item.exit_code !== 0) continue;
-    if (!/SKILL\.md|\/skills\//.test(item.command)) continue;
+    if (item.type !== 'command_execution') continue;
+    const named = /SKILL\.md|\/skills\//.test(item.command);
+    if (!control && (item.exit_code !== 0 || !named)) continue;
     const output = (item.aggregated_output ?? '').replace(/^\s*\d+\t/gm, '');
     const lines = new Set(output.split('\n'));
     const matches = [];
@@ -39,6 +40,11 @@ export function observedReads(events, names) {
       // establishes coverage. Preserve order when one command reads two files.
       if (reads.has(name)) continue;
       const hits = [...lines].filter(line => guide.has(line));
+      // Excerpts can inform a control even when a later command failed.
+      if (control) {
+        assert(!(named && hits.length) && hits.length < 3, 'Guide content in control output');
+        continue;
+      }
       for (const line of hits) seen.add(line);
       if (seen.size >= 3 && seen.size >= guide.size / 2)
         matches.push({ name, at: output.indexOf(hits[0]) });

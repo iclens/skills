@@ -106,7 +106,7 @@ if (import.meta.main) {
       assert(hash === digest(raw) && !seen.has(hash), 'Missing, changed or reused transcript');
       seen.add(hash);
       const events = raw.trim().split('\n').map(line => JSON.parse(line));
-      if (codex) return observedReads(events, skills);
+      if (codex) return observedReads(events, skills, { control: row.arm === 'control' });
       const trace = traceEvents(events, row.arm === 'control' ? [] : skills);
       const init = events.find(e => e.type === 'system' && e.subtype === 'init');
       assert.equal(init.model, m.model);

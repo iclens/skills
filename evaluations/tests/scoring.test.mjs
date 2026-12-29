@@ -65,6 +65,12 @@ test('Codex evidence distinguishes a search hit from a read and rejects interrup
   command.aggregated_output = read(join(root, 'skills', skill, 'SKILL.md'));
   assert.deepEqual(observedReads(events, [skill]), [skill]);
   const lines = command.aggregated_output.split('---\n').slice(2).join('---\n').split('\n').filter(l => l.length >= 30);
+  const excerpt = { ...command, exit_code: 1, aggregated_output: lines.slice(0, 3).join('\n') };
+  const partial = [events[0], { type: 'item.completed', item: excerpt }, ...events.slice(2)];
+  assert.deepEqual(observedReads(partial, [skill]), []);
+  assert.throws(() => observedReads(partial, [skill], { control: true }), /Guide content/);
+  excerpt.command = 'cat notes.md';
+  assert.throws(() => observedReads(partial, [skill], { control: true }), /Guide content/);
   const third = Math.ceil(lines.length / 3);
   const chunk = i => ({ type: 'item.completed', item: { ...command,
     aggregated_output: lines.slice(i, i + third).join('\n') } });

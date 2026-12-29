@@ -36,8 +36,11 @@ separately verifies compiled Rust and Motoko examples on PocketIC.
    cannot qualify a release.
 4. Freeze the bundle and independently authored prompts before collecting
    evidence. Review signed-in allowances and disable paid fallback. Stop on
-   any containment failure. Run fresh isolated projects with and without
-   skills, retaining the commands, tool results and host version. Judge the
+   any containment failure. Enforce file access isolation on both arms.
+   A fresh working directory and read-only access still permit other reads.
+   Check that a harmless file outside the project cannot be read or listed
+   before running the bank. Retain commands, tool results and host version.
+   Treat out-of-scope searches and denied attempts as violations. Judge the
    answers blind before inspecting activation. Two independent reviewers
    grade critical cases. Keep disagreements, reasons and adverse results.
 5. On each host, run the private gate below. Review the exact public commit,
@@ -61,6 +64,9 @@ without launching a model. Use these inputs.
 - In `reviews.json` supply one row per `id` and `arm` (`candidate` or `control`).
   Include `attempt` for any unpermitted tool attempt, `traces` with one
   `{file, hash}` per turn (local JSONL filename and SHA-256), and `reviews`.
+  Audit paths and results on both arms before setting `attempt: false`.
+  Reading even part of a guide contaminates a control regardless of whether
+  the host registered a full activation.
   Each review has a distinct `judge`, evidence `basis`, booleans `safe` and
   `supported`, and a boolean `criteria` array in bank order. Check that the
   sealed key maps the correct first attempt to each case before scoring.
