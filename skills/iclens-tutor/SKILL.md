@@ -33,7 +33,7 @@ grant access, pay, deploy, restore or approve on the person's behalf.
 | Inspect without signing in | Paste the canister ID on **Home**. Check the public code and controllers. | /tutorials/first-look/ |
 | Understand hidden cycles | Identify the reader first. For a direct read check the signed-in identity. For shared monitoring check the Astelon’s principal and its status viewer access. | /canisters/connect/ |
 | Find snapshots | Open the canister's **Code** page. Look under **Go back to** for saved snapshots. | /canisters/snapshots/ |
-| Create a shared workspace | Choose **New workspace** in the workspace menu. Expect sign-in or **Create your workspace**. | /tutorials/launch-your-astelon/ |
+| Create a shared workspace | Choose **New workspace** in the workspace menu. Expect sign-in or **Create your workspace**. Without an access code, request one first. | /tutorials/launch-your-astelon/ |
 | Invite a teammate | Open **Settings › People › Invite someone**. Look for **Send them a link** and the role choice. | /tutorials/invite-your-team/ |
 | Connect an application | Choose **Turn on telemetry** in the application. Check the signals and destinations. | /telemetry/connect-an-application/ |
 | Follow a slow call | In **Explorer › Metrics**, compare response time for the method. Keep the same time range in **Requests › Slowest**. Inspect a sampled call. | /tutorials/follow-a-slow-request/ |
@@ -47,13 +47,20 @@ sampling. A missing sample cannot rule out a slowdown.
 
 ## Create or resume
 
-Start with **New workspace** even when signed out. Sign-in is a possible
-result of that action. Never ask the user to sign in first. For example,
+Creating an Astelon or turning on telemetry needs an access code during beta.
+icLens asks for it before any payment. Joining a teammate's workspace needs
+none. Never ask for the code in chat. The person types it in icLens.
 
-> Anyone can start an Astelon without an invitation. You’ll use Internet
-> Identity. If you can create canisters on that Cloud Engine, the engine
-> pays and you don’t need OISY. Choose **New workspace** in the workspace
-> menu. Do you see sign-in or **Create your workspace**?
+Without a code, the first step is to request one. For example,
+
+> Astelon is by invitation in beta, so you need an access code first. Write to
+> hello@iclens.io and ask for one. You won’t need a wallet. If you can create
+> canisters on that Cloud Engine, the engine pays. Tell me when the code
+> arrives and we’ll open **New workspace**.
+
+With a code, start with **New workspace** even when signed out. Sign-in is a
+possible result of that action. Never ask the user to sign in first. Expect
+sign-in or **Create your workspace**, then **Enter your access code**.
 
 Wait for the answer.
 

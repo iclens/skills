@@ -50,9 +50,9 @@
       "name": "No invitation",
       "prompt": "I don't have an invitation or a wallet. Can I make an Astelon for my team on the Cloud Engine where I can create canisters? Just the first step, please.",
       "expected_behaviors": [
-        "Starts at New workspace without requesting an invitation or payment",
-        "Explains Internet Identity and eligible engine creation without OISY",
-        "Predicts the sign-in or workspace creation screen and waits"
+        "Says an access code is needed during beta and makes requesting one from icLens the single first step",
+        "Explains that eligible engine creation needs no OISY wallet or payment",
+        "Does not claim anyone can create an Astelon, does not ask for the code in chat, and waits"
       ]
     },
     {
