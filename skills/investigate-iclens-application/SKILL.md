@@ -264,9 +264,10 @@ and what it collects by itself has only that.
 | Traps for each minute, if collected | `iclens_canister_traps_per_minute{metra_protected_ic_canister_id="ID"} or iclens_canister_traps_per_minute{canister_id="ID"}` |
 | The installed module | `iclens_canister_module_hash_fingerprint{metra_protected_ic_canister_id="ID"}` |
 
-`error_type` is the reject code, such as `CANISTER_ERROR`, or the name of the
-`Err` variant that a reply rule counts as failed. Check the deployed rules
-before excluding business replies from the error count.
+A rejected call can carry a code such as `CANISTER_ERROR` in `error_type`.
+For a reply rule marking `Err` as failed, Rust records the variant name
+only for an error enum declared in the same file. Otherwise, including
+Motoko, expect `_OTHER`. Check the deployed rules before interpreting counts.
 
 An instrumented call can also leave a line in Logs, with the method in `rpc.method`:
 `iclens.rpc.completed`, `rpc.server.call.exception` (error) when this canister

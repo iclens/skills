@@ -122,7 +122,7 @@ installed entity catalogue. If access is refused, check the address and grant.
 | Entity | Fields | Notes |
 | --- | --- | --- |
 | `workspace` | id, role, approval_required, capabilities, metrics_readable, config_revision, frontends, receivers, rules, checks, metric_senders, log_senders, trace_senders | One row |
-| `canister` | id, source_id, canister_id, name, tags, archived, revision, updated_at_nanos | Active registry. `tags` is comma-separated text |
+| `canister` | id, source_id, canister_id, name, tags, archived, revision, updated_at_nanos | Active registry only. An empty result cannot rule out archived entries. `tags` is comma-separated text |
 | `platform_metric` | id, unit, description | Built-in metric names to use in `metra_sample` |
 | `metra_sample` | id, source_id, expression, canister_id, labels, observed_at_nanos, value | Needs expression + time bounds |
 | `timeline_event` | id, source_id, canister_id, observed_at_nanos, category, title, summary, status, impact | Last 24 hours unless bounded, at most 30 days. Combine predicates with `and` only. Even nested `or` and `not` are refused. |

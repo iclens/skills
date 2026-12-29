@@ -98,7 +98,9 @@ below takes a whole number and handles this in its expression.
 A stopped sender cannot report its own downtime. Verify independent polling.
 Otherwise use **Goes quiet** for missing telemetry and leave the cause open.
 When both SDK and Monitor report a gauge, select one source. A custom counter
-needs an initial observation and subsequent samples before testing a stall.
+needs an initial observation and subsequent samples. Before reporting a
+five-minute stall, verify that observations span that interval. A `[5m]`
+selector alone cannot establish this.
 
 Give the person the query with the real label and ID in it, never the word
 `CANISTER`.

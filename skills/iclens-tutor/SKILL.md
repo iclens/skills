@@ -114,9 +114,10 @@ using a grant, but the signature itself can work across networks.
    **Owner** can invite an Admin. Ownership stays with the creating
    identity. Admin access and renaming cannot transfer it. Preserve the
    owner's access and verify recovery before any staff handover.
-6. **Equating balance with time left.** Check burn and estimated runway.
-   An engine pays for its canisters. Automatic top-ups need a readable
-   balance, funds and limits.
+6. **Equating balance with time left.** Runway ends at the freezing
+   threshold. Check the reported estimate and burn before comparing.
+   Idle burn gives an upper bound. An engine pays for its canisters.
+   Auto top-up needs a readable balance, funds and limits.
 7. **Confusing sender and viewer access.** Permission to send telemetry to
    a store gives the store no control over the sender.
 

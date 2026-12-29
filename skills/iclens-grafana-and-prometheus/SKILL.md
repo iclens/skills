@@ -289,9 +289,11 @@ the push and removes private reads.
    `Prometheus HTTP is disabled` means no credential is active.
 2. Grafana's **Save & test** succeeds, and **Explore** returns
    `iclens_canister_balance_cycles` for a canister that sends data.
-3. For a repeatable store check, use a known instrumented update and wait
-   for a flush (60 s by default). Look for `rpc_server_call_duration_seconds_count`
-   with the store's label. Other metric groups can arrive independently.
+3. Wait for normal traffic and a flush (60 s by default). Check
+   `rpc_server_call_duration_seconds_count` with the store's label. Other
+   metric groups can arrive independently. Never place an order or make
+   a payment to test a chart. Before suggesting a synthetic update, verify
+   the test environment and method are harmless and get explicit approval.
 4. On the loopback exporter, confirm `iclens_target_read_success 1` and
    fresh samples for the intended target. On the certified route check whether
    `iclens_metrics_snapshot_timestamp_seconds` advances at the configured interval.
