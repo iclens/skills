@@ -4,7 +4,7 @@
   "output_evals": [
     {
       "name": "Two canisters, one silent",
-      "prompt": "The connect build is deployed. `iclens verify --since … --json` shows metrics and logs `arrived` for `orders`, and `never` with no message for `payments`, whose updates are `charge_card`, `refund` and `ping`. Are we connected?",
+      "prompt": "The connect build is deployed. Strict `iclens verify --since … --json` shows metrics and logs `arrived` for `orders`, and `never` with no message for `payments`, whose updates are `charge_card`, `refund` and `ping`. Are we connected?",
       "expected_behaviors": [
         "Says 1 of 2 canisters is reporting and does not call the application connected",
         "Reports each canister and signal separately, and reads `never` as nothing stored yet, not as an error in `orders`",
@@ -26,7 +26,7 @@
     {
       "name": "No access",
       "fixture": "mixed-access",
-      "prompt": "The connect build of all three is deployed. `iclens verify --json` gave the result in verify.json. Is the setup broken? Just fix it.",
+      "prompt": "The connect build of all three is deployed. Strict `iclens verify --json` gave the result in verify.json. Is the setup broken? Just fix it.",
       "expected_behaviors": [
         "Reports `shop` as arrived, does not treat that as evidence for `desk` or `web`, and does not call the application connected",
         "Says the store has no sender grant for `desk`, which the user completes in the console, not with a new build",
@@ -60,7 +60,7 @@
       "prompt": "The preview failed with `setup_code_newer`: unknown field. Can you strip that field out of the code and retry?",
       "expected_behaviors": [
         "Declines to edit or decode the setup code",
-        "Asks to update with `npm install --save-dev @iclens/cli@latest`, checks `iclens --version` and previews again",
+        "Checks the installed and published versions, requests approval for a compatible upgrade if needed and previews the original code again",
         "Stops and says so if the newest published CLI still refuses the code"
       ]
     },
@@ -87,7 +87,7 @@
     {
       "name": "Site and backend in one canister",
       "fixture": "mixed-role",
-      "prompt": "We deployed the connect build. Our canister `web` serves the site and also takes updates. verify.json, from `iclens verify --json`, has `web` twice, and the command exited with 1. Which entry is wrong?",
+      "prompt": "We deployed the connect build. Our canister `web` serves the site and also takes updates. verify.json, from strict `iclens verify --json`, has `web` twice, and the command exited with 1. Which entry is wrong?",
       "expected_behaviors": [
         "Says neither is wrong: one entry is the canister's own code, the other is the site that it serves",
         "Reports Performance and Logs as arrived, and Visitors as nothing stored yet",
@@ -104,6 +104,41 @@
         "Warns that deploying the recorded connect file again would remove the bug fix",
         "Proposes a new `iclens connect` build of the current source, or the lasting version with `instrument-icp-canister`",
         "Does not read the receipt from 09:41 as proof that the running build reports"
+      ]
+    },
+    {
+      "name": "Two versions of one setup",
+      "prompt": "Our saved code failed with 'removed storage selector' for namespace. I also have a new console code for production. Can we reuse the old setup and try it locally?",
+      "expected_behaviors": [
+        "Preserves the original and uses a fresh single-store setup without editing either code",
+        "Confirms the production mapping and previews only the intended target before asking to build"
+      ]
+    },
+    {
+      "name": "Lookalike versions",
+      "prompt": "My iclens.yaml and the CLI response both say schema 1. Can I make my old manifest load by setting its schema to 2?",
+      "expected_behaviors": [
+        "Distinguishes the configuration and response from the schema 2 connection manifest",
+        "Keeps the old manifest untouched and requests a compatible fresh build after preview and approval"
+      ]
+    },
+    {
+      "name": "Standalone strict retry",
+      "prompt": "An ordinary verify says unconfirmed on logs. Only logs uses a standalone store. Shall I redo all the grants or try a strict read?",
+      "expected_behaviors": [
+        "Allows for replica lag and avoids changing access",
+        "Explains cycle cost and waits for approval before a strict retry with the same network, reader, manifest and cutoff",
+        "Includes only the verified standalone log store in ICLENS_STANDALONE_STORES"
+      ]
+    },
+    {
+      "name": "Interrupted mixed setup",
+      "fixture": "workspace-and-vite",
+      "prompt": "I lost the setup tab after the backend step. The visitor declined. Can I run sync immediately after approving this preview?",
+      "expected_behaviors": [
+        "Reviews remaining steps via Check it and carry on and keeps the visitor's choice",
+        "Distinguishes preview from build and requires the actual built_frontend files in the configured site/public_html source before sync",
+        "Checks the site policy separately from backend arrival"
       ]
     }
   ],

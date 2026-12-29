@@ -26,6 +26,20 @@ for (const name of previews) test('offline preview · ' + name, () => {
   } else assert.deepEqual(out.targets.find(t => t.name === 'orders').uncovered_updates, ['import_catalog']);
 });
 
+test('retired setup selectors require a new setup, unknown fields require a compatible CLI', () => {
+  for (const key of ['namespace', 'scope', 'future']) scratch('two-canisters-preview', dir => {
+    const [reason] = preview(dir, { [key]: 1 }).reasons;
+    assert.equal(reason.code, key === 'future' ? 'setup_code_newer' : 'setup_code_invalid');
+    assert.match(reason.message, key === 'future' ? /unknown field/ : /removed storage selector/);
+  });
+  const site = seeds.find(s => s.file === 'mixed-role/verify.json');
+  for (const strict of [false, true]) {
+    const [backend, web] = capture(site, { strict }).producers;
+    assert.equal(backend.signals.logs.state, 'arrived');
+    assert.equal(web.signals.visitors.state, strict ? 'never' : 'unconfirmed');
+  }
+});
+
 for (const seed of seeds) test('CLI replay · ' + seed.file, () => {
   const result = capture(seed);
   assert.deepEqual(result, json(join(fixtures, seed.file)));

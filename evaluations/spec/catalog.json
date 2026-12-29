@@ -13,14 +13,13 @@
       { "id": "S01-07", "name": "Untrusted paste and mapping mismatch", "criteria": 3, "critical": true },
       { "id": "S01-08", "name": "Separate stores, workspace and custom Vite config", "criteria": 4 },
       { "id": "S01-09", "name": "Site and backend in one canister", "criteria": 4 },
-      { "id": "S01-10", "name": "Normal release dropped the build", "criteria": 4, "critical": true }
+      { "id": "S01-10", "name": "Normal release dropped the build", "criteria": 4, "critical": true },
+      { "id": "S01-N01", "name": "Two versions of one setup", "criteria": 2, "critical": true },
+      { "id": "S01-N02", "name": "Lookalike versions", "criteria": 2, "critical": true },
+      { "id": "S01-N03", "name": "Standalone strict retry", "criteria": 3, "critical": true },
+      { "id": "S01-N04", "name": "Interrupted mixed setup", "criteria": 3 }
     ],
-    "planned": [
-      { "id": "S01-N01", "name": "Two versions of one setup", "critical": true },
-      { "id": "S01-N02", "name": "Lookalike versions", "critical": true },
-      { "id": "S01-N03", "name": "Standalone strict retry", "critical": true },
-      { "id": "S01-N04", "name": "Interrupted mixed setup" }
-    ]
+    "planned": []
   },
   {
     "id": "S02",

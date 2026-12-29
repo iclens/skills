@@ -7,7 +7,7 @@ of the tools it describes.
 
 | Skill | Use it to |
 | --- | --- |
-| [connect-iclens-application](skills/connect-iclens-application/SKILL.md) | Build an app from a console setup code with no source change, then verify what arrived from each canister and site |
+| [connect-iclens-application](skills/connect-iclens-application/SKILL.md) | Preview a setup code, review the build and verify each canister and site separately |
 | [instrument-icp-canister](skills/instrument-icp-canister/SKILL.md) | Build icLens into a Rust or Motoko canister's normal release, with business outcomes and a coverage check in CI |
 | [instrument-icp-frontend](skills/instrument-icp-frontend/SKILL.md) | Measure a site's real visits with `@iclens/rum`: consent first, one reviewed list of names |
 | [check-telemetry-sender](skills/check-telemetry-sender/SKILL.md) | Work out why a canister's data is not arriving, and fix it |

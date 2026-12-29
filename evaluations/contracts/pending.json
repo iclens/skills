@@ -1,6 +1,4 @@
 [
-  "S01/verify/missing_grant",
-  "S01/verify/unconfirmed",
   "S02/retired-log-selector",
   "S02/retired-trace-selector",
   "S02/verify/missing_grant",
