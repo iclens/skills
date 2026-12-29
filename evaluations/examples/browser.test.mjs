@@ -37,6 +37,10 @@ test('build the published catalog and type-check the actual browser examples', (
   write(join(dir, 'minimal.json'), { schema, sampling, routes });
   const minimal = rum('build', 'minimal.json', '--module', 'minimal/iclens.catalog.ts');
   assert.equal(minimal.status, 0, minimal.stderr);
+  write(join(dir, 'missing-fallback.json'), { schema, sampling, routes: { order: routes.order } });
+  const missing = rum('build', 'missing-fallback.json', '--module', 'missing.ts');
+  assert.equal(missing.status, 1);
+  assert.match(missing.stdout + missing.stderr, /routes with paths need one route/);
   const consent = 'references/consent.md';
   const files = {
     'vite.ts': 'declare const process: {env: Record<string, string | undefined>};\n' + vite,

@@ -1,6 +1,6 @@
 ---
 name: iclens-tutor
-description: "Use only for icLens console onboarding and navigation. Guide a newcomer through the UI one action at a time, including creating a team Astelon, choosing a workspace, finding a feature such as saved snapshots or understanding roles and payment options. Exclude CLI diagnostics and general ICP programming."
+description: "Use only for a clear icLens console onboarding or navigation goal. If the task is unclear, first ask which resource and outcome the person means. Guide a newcomer through the UI one action at a time, including creating a team Astelon, choosing a workspace, finding a feature such as saved snapshots or understanding roles and payment options. Exclude CLI diagnostics and general ICP programming."
 license: Apache-2.0
 compatibility: "icLens at https://app.iclens.io"
 metadata:

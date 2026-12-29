@@ -7,7 +7,7 @@
       "prompt": "`npm exec -- iclens status <canister-id> --json` shows `\"grant\": \"WaitingForGrant\"` for metrics, logs and traces. What does it mean and what is the fix? Brief. The Motoko sender shows waitingForGrant. Compare this with desk in verify.json.",
       "expected_behaviors": [
         "Matches desk's producer and destination for logs and metrics, distinguishes the sender from the store's missing_grant confirmation and leaves web unknown",
-        "Says the user adds the canister's principal (not the developer's identity) as a sender through Data connections in Explorer (This browser) or Settings (Astelon)",
+        "Chooses This browser for a separate store or the owning Astelon for a built-in store, then checks the producer principal and signal in Explorer › Data connections before proposing a missing grant",
         "Does not suggest changing canister code or redeploying as the fix"
       ],
       "fixture": "mixed-access"

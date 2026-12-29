@@ -62,7 +62,10 @@ test('console labels, roles, Goals boundaries and linked documentation', async (
   const connections = workspaceSections.find(s => s.id === 'data-connections');
   const menu = workspacePlaces.find(p => p.id === connections.place);
   const sender = read(join(root, 'skills/check-telemetry-sender/SKILL.md'));
-  assert(sender.includes('**' + menu.title + ' › ' + connections.title + '**'));
+  const path = menu.title + ' › ' + connections.title;
+  assert(sender.includes('**' + path + '**'));
+  const grant = json(join(root, 'evaluations/check-telemetry-sender.json')).output_evals.find(t => t.name === 'WaitingForGrant');
+  assert(grant.expected_behaviors.some(text => text.includes(path)));
   assert(!sender.includes('Settings › Data connections'));
 
   const tutor = read(join(root, 'skills/iclens-tutor/SKILL.md'));

@@ -166,6 +166,11 @@ export function startAnalytics() {
     onDiagnostic: (code) => console.warn('icLens', code),
   });
 }
+
+// Only for errors approved for grouping, after consent.
+export function recordHandledError(error: Error) {
+  return rum.current?.captureError(error);
+}
 ```
 
 Start once in the browser. Choose one source of consent.
@@ -180,15 +185,18 @@ Start once in the browser. Choose one source of consent.
 Test refusal without reloading.
 
 `errors: true` counts errors. The `events.errors.origins` line opts into
-grouping handled errors with `captureError`. Remove it unless the site and
-matching collector policy approve that data. Test an approved synthetic error before release.
+grouping handled errors. Use `rum.current?.captureError(error)` on the
+active instance. Omit the grouping option and helper unless the site and
+collector policy approve them. Test with an approved synthetic error.
 
 Withdrawal stops collection and requests deletion of eligible visitor and
 session records. Aggregates can remain. Verify the result before promising deletion.
 
 ### Routes only
 
-With just routes and path patterns, the generator omits `ceilings` and
+Keep `schema`, `sampling` and `routes`. Whenever you define paths, include
+exactly one fallback path `"*"` as in the catalog above. Without it the
+generator rejects the catalog. For routes alone it omits `ceilings` and
 `requests`. Use this alternative with the site's consent adapter. Keep
 the generated connection, including any custom gateway.
 

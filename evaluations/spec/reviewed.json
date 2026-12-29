@@ -6,7 +6,7 @@
   },
   "S02": {
     "examples": "0a47faed375c98842659aa02ca63e42a0bb35d5cf83d6d8521414c14831afda6",
-    "cases": "c7aebf1da0d639475197f9d580eaf6282368b18cd5ecd1c438e54574b115c2d9",
+    "cases": "7d0a82d4ee35ccc822130d8448729f2f1af891f35b3d782f1f5df94ad73991b6",
     "mistakes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "S03": {
@@ -20,7 +20,7 @@
     "mistakes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "S05": {
-    "examples": "3b5609d98c6f40987cc7fecc47463c15b3ce3d012fba1f7fcfbe955d7874be01",
+    "examples": "ae19e8652bbcb9a72be4141517524331932ba7d212d3f691469133726c18d426",
     "cases": "f652666271ce9311c16d2ecff359d49519125fe243b45612813efb3a6f7712fa",
     "mistakes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },

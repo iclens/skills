@@ -28,8 +28,9 @@ Tell the user **Performance**, **Logs** and **Requests**.
 1. **A deployment is not proof.** Only data that a store accepted is.
 2. **Check the signal.** For request and reply data wait for eligible
    updates or ask before a reviewed, harmless update. Performance normally
-   includes `platform_status` every 300 seconds without traffic. Check that
-   it is enabled and allow its interval plus a flush before diagnosing silence.
+   includes `platform_status` every 300 seconds without traffic. When
+   enabled, its first read is due immediately. An interval plus a flush
+   is a conservative recheck window, not a required startup delay.
 3. **Requests are sampled**, so one call may not be kept.
 4. **The canister and its store must be on the same network.** A local canister
    cannot reach a mainnet store.
@@ -131,11 +132,14 @@ timing. Verify the cause and current canister state separately. Treat
 
 ## Grants
 
-Check the active grant on the exact destination in **Explorer › Data connections**.
-For a store built into an Astelon, ask an Admin. For a separate store,
-even one linked in an Astelon, ask its manager to use **This browser**.
-The Astelon cannot list that store’s senders. If a grant is missing,
-review **Let another canister send** for the signal and producer principal.
+Choose the workspace first. For a separate store, even one linked in
+an Astelon, ask the store manager to select **This browser**. The Astelon
+cannot list that store’s senders. For a built-in store, ask an Admin to
+select the owning Astelon.
+
+Then open **Explorer › Data connections** and check the active grant on
+the exact destination. If missing, review **Let another canister send**
+for the signal and producer principal.
 Do not rotate access, add controllers or change the store yourself.
 
 The sender shows its last delivery, **Nothing since …** or **Waiting for
