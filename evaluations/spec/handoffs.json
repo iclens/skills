@@ -1,0 +1,12 @@
+[
+  {"id":"H01","turns":["Can you preview my icLens setup code without changing anything?","We deployed the reviewed build. Why does one sender now show refused?"],"expected":["S01","S02"]},
+  {"id":"H02","turns":["Why did our icLens sender stop delivering metrics?","Our normal Rust build drops the SDK. Can we fix the build recipe?"],"expected":["S02","S03"]},
+  {"id":"H03","turns":["Where are we losing website checkouts?","We never recorded completion. Add an event after the order is confirmed."],"expected":["S11","S05"]},
+  {"id":"H04","turns":["Why did browser call times jump on checkout?","I found the matching backend request. Can you trace it through the canister?"],"expected":["S11","S04"]},
+  {"id":"H05","turns":["What explains these slow canister requests?","Can we get an alert if this happens again?"],"expected":["S04","S06"]},
+  {"id":"H06","turns":["Which canisters in our Astelon have the shortest runway?","For the first one, what would we lose by restoring its last snapshot?"],"expected":["S08","S12"]},
+  {"id":"H07","turns":["Is upgrading this canister safe given this snapshot?","Would moving its caller to a Cloud Engine change which calls are allowed?"],"expected":["S12","S10"]},
+  {"id":"H08","turns":["Can you prepare our reviewed Rust build for Cloud Engine?","How should we protect the current canister before anyone installs it?"],"expected":["S10","S12"]},
+  {"id":"H09","turns":["I'm new to icLens. Where should I start?","I now have an ic1_ setup code. Can you preview its mappings?"],"expected":["S09","S01"]},
+  {"id":"H10","turns":["Why did rejected calls spike on our checkout canister?","Can you chart that ratio in Grafana?"],"expected":["S04","S07"]}
+]

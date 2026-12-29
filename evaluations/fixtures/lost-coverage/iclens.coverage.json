@@ -13,8 +13,7 @@
       "uncovered_updates": [],
       "incoming": [],
       "outgoing": [],
-      "reply_rules": [],
-      "logs_namespace": "orders"
+      "reply_rules": []
     }
   }
 }

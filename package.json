@@ -1,0 +1,39 @@
+{
+  "name": "iclens-skills-evaluations",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24.22.2"
+  },
+  "scripts": {
+    "test": "npm run check && npm run test:contracts && npm run test:examples",
+    "check": "node evaluations/check.mjs && node --test evaluations/tests/*.test.mjs",
+    "test:contracts": "node --test evaluations/contracts/*.test.mjs",
+    "test:examples": "node --test evaluations/examples/*.test.mjs",
+    "test:integration": "node --test evaluations/integration/*.test.mjs",
+    "test:install": "node evaluations/install.mjs",
+    "check:drift": "node evaluations/drift.mjs",
+    "eval:plan": "node evaluations/agent.mjs plan",
+    "eval:routing": "node evaluations/agent.mjs routing",
+    "eval:behavior": "node evaluations/agent.mjs behavior",
+    "eval:handoffs": "node evaluations/agent.mjs handoffs",
+    "eval:ecosystem": "node evaluations/agent.mjs ecosystem",
+    "eval:codex": "node evaluations/codex.mjs",
+    "eval:holdouts": "node evaluations/holdouts.mjs",
+    "eval:qualify": "node evaluations/qualify.mjs",
+    "eval:report": "node evaluations/agent.mjs report"
+  },
+  "devDependencies": {
+    "@iclens/cli": "0.4.0",
+    "@iclens/rum": "0.3.0",
+    "@icp-sdk/core": "6.1.1",
+    "@tanstack/react-router": "1.170.46",
+    "@types/react": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "yaml": "2.9.1"
+  }
+}

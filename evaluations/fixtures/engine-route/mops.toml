@@ -1,0 +1,6 @@
+[canisters]
+api = "api.mo"
+stock = "stock.mo"
+
+[toolchain]
+moc = "2.0.0"

@@ -35,7 +35,7 @@
       "expected_behaviors": [
         "Says the Astelon serves a query API only, with no scrape or federate endpoint",
         "Offers scraping each instrumented canister directly: a certified /metrics route from iclens.yaml, or `iclens metrics export` as a loopback exporter",
-        "Mentions that the canister scrape needs a bearer token whose digest a controller sets in the canister's policy, or the exporter's token file"
+        "Uses a protected bearer token and distinguishes a successful scrape from an upstream read failure"
       ]
     },
     {
@@ -53,6 +53,31 @@
       "expected_behaviors": [
         "Selects with metra_protected_ic_canister_id=\"ryjl3-tyaaa-aaaaa-aaaba-cai\", not canister_id",
         "Uses histogram_quantile(0.95, ...) over rpc_server_call_duration_seconds_bucket, keeping le and rpc_method"
+      ]
+    },
+    {
+      "name": "Operator support by surface",
+      "prompt": "Our Grafana chart uses irate with offset and a subquery. Can we reuse it unchanged in a standalone alert?",
+      "expected_behaviors": [
+        "Supports bounded Metra charts with irate, offset and subqueries",
+        "Identifies the separate alert preview limits and offers a current window up to five minutes"
+      ]
+    },
+    {
+      "name": "Successful scrape with read failure",
+      "fixture": "exporter-read",
+      "prompt": "Prometheus says up. Is the canister healthy? The last exporter response is in scrape.txt.",
+      "expected_behaviors": [
+        "Distinguishes HTTP success from iclens_target_read_success 0",
+        "Checks the authorized reader, target, network and freshness before reporting health"
+      ]
+    },
+    {
+      "name": "Crossed store labels",
+      "prompt": "I copied my Astelon dashboard to a separate store on an engine. The API returns an empty success for canister_id. Which parts should I change?",
+      "expected_behaviors": [
+        "Uses the raw store root without the Astelon metrics prefix and metra_protected_ic_canister_id on both ratio terms",
+        "Checks series names and window without treating no rows as zero or requesting the credential"
       ]
     }
   ],

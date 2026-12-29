@@ -1,6 +1,6 @@
 ---
 name: iclens-grafana-and-prometheus
-description: "Chart icLens Performance data in Grafana or any Prometheus-compatible client, with or without an Astelon, and scrape one instrumented canister's own metrics with Prometheus. Covers the read-only Prometheus query API of an Astelon and of a separate store (raw.icp0.io address, bearer credential, Grafana data source, PromQL subset, canister label, series names), and a canister's own /metrics route or the iclens metrics export exporter. Use when a user wants Grafana dashboards or PromQL over icLens data, Prometheus to scrape a canister, or hits a 401 or 503 or an empty panel on that data source. Do NOT use to draft alert rules (use iclens-alerts), for assistant questions over ICP MCP (use investigate-with-astelon), to instrument a canister (use instrument-icp-canister), or for Prometheus outside the Internet Computer."
+description: "Use for Prometheus scrapes of ICP canisters, including saved exporter responses, up and iclens_target_read_success. Check target reads and sample freshness. Connect Grafana to the icLens Prometheus query API, choose PromQL and labels, or diagnose a 401, 503 or empty panel. For alert rules use iclens-alerts."
 license: Apache-2.0
 compatibility: "Performance data in a separate store, on a Cloud Engine or in an Astelon; Grafana with the built-in Prometheus data source; the latest @iclens/cli for canister scraping"
 metadata:
@@ -20,8 +20,15 @@ query API**, which Grafana's stock Prometheus data source reads unchanged. It is
 a query API, not a scrape target: Prometheus cannot scrape a store, and nothing
 can write through it.
 
-Separately, an **instrumented canister** keeps its own registry of metrics,
-which Prometheus can scrape directly, without any store.
+Separately, Prometheus can scrape an **instrumented canister**. For a saved
+exporter response, `up` only confirms the scrape. If
+`iclens_target_read_success` is 0, the upstream read failed. This gauge is
+specific to the exporter. For a direct scrape check the response and fresh
+canister samples instead. For exporter failures, check the
+authorized reader, metrics policy, target canister ID and network. Require
+a successful read and fresh samples before assessing application health.
+Verify the producer ID against the deployment or its matching connect
+manifest. A local `iclens.yaml` name alone cannot identify the deployment.
 
 **Find out where the data is first. Never assume an Astelon.** Three things
 depend on it:
@@ -67,10 +74,12 @@ With the wrong label a query is valid and returns nothing.
 
 5. **Assuming full Prometheus.** A store runs a bounded PromQL subset (see
    PromQL below). Composite durations such as `1h30m` are rejected. Long
-   windows over many canisters can exhaust one query's budget and return 503
-   with `errorType: "timeout"`.
+   windows over many canisters can exhaust one query's budget and return 422
+   with `errorType: "execution"`. Confirm budget exhaustion in the message.
+   Other execution errors can also return 422. Unsupported expressions
+   return 400 `bad_data`. A client timeout can yield 503 `timeout`.
 
-6. **Expecting Logs or Request details.** The credential reads Performance
+6. **Expecting Logs or Requests.** The credential reads Performance
    only. The rest is read in icLens, which exports nothing over OTLP or Loki.
 
 7. **Scraping a store with Prometheus.** There is no `/federate` and no
@@ -86,9 +95,10 @@ themselves.
 
 #### An Astelon
 
-In the console: **Astelon › Integrations › Grafana data source › Issue &
-enable**, then confirm. The credential and header are shown once. **Rotate**
-issues a new one and retires the old.
+An Admin opens **Settings › Outside tools › Grafana › Make a key**.
+Save the key once in the intended secret store. For an existing reader use
+**How to connect**. **Make a new key** retires the previous key immediately.
+Plan the client update first. Never rotate or disable it for diagnosis.
 
 #### A separate store
 
@@ -105,7 +115,7 @@ or ask to see it.
 | --- | --- |
 | Prometheus server URL | From the table at the top |
 | HTTP headers | `Authorization` = `Bearer <credential>` |
-| Scrape interval | `60s`, the default sender flush, so `$__rate_interval` spans at least four samples |
+| Scrape interval | `60s` for a default sender. Use a fixed `[5m]` rate window. Grafana macros can expand to unsupported durations such as `4m0s` |
 | HTTP method | `POST` or `GET`. Both work for queries |
 
 Select **Save & test**. Provisioned as code:
@@ -141,10 +151,11 @@ Routes, after the data source URL:
 | `/api/v1/label/<name>/values` | GET |
 | `/api/v1/metadata`, `/api/v1/status/buildinfo` | GET |
 
-Test from a shell, reading the credential from a file the user created:
+For a local test have the owner supply the full Authorization header in a
+private curl header file. Keep the token out of command arguments and logs.
 
 ```bash
-curl -sS -H "Authorization: Bearer $(cat ~/.config/iclens-reader)" \
+curl -sS -H "@$HOME/.config/iclens-reader.header" \
   "https://<astelon-id>.raw.icp0.io/metrics/api/v1/query" \
   --data-urlencode 'query=count(iclens_canister_balance_cycles)'
 ```
@@ -168,9 +179,9 @@ Discover before you write queries: `/api/v1/labels`, then
 | `iclens_canister_estimated_freeze_seconds` | seconds | the same |
 | `iclens_canister_idle_burn_cycles_per_day` | cycles/day | the same |
 | `iclens_canister_memory_bytes`, `iclens_canister_memory_stable_bytes`, `iclens_canister_memory_wasm_bytes` | bytes | the same |
-| `iclens_canister_status_code` | 0 running, 1 stopping, 2 stopped | the same |
+| `iclens_canister_status_code` | 0 running, 1 stopping, 2 stopped | use independent polling for downtime |
 | `iclens_canister_query_calls_total` | count | the same |
-| `iclens_canister_consumed_cycles_total` for the total, and `iclens_canister_consumed_*_cycles_total` for each kind | cycles | SDK, when `cycle_consumption` is on |
+| `iclens_canister_consumed_cycles_total` for the total, and `iclens_canister_consumed_*_cycles_total` for each kind | cycles | SDK, with `cycle_consumption` enabled and the canister already its own controller. Do not change controllers to collect a metric. |
 | `rpc_server_call_duration_seconds_count{rpc_method, error_type}` | calls received; `error_type` is there only if the call was rejected | SDK |
 | `rpc_server_call_duration_seconds_bucket`, `_sum` | seconds | SDK |
 | `rpc_client_call_duration_seconds_bucket`, `_count`, `_sum` | the same for calls it makes | SDK |
@@ -199,24 +210,25 @@ iclens_canister_estimated_freeze_seconds / 86400
 sum by (metra_protected_ic_canister_id) (increase(iclens_canister_consumed_cycles_total[1h]))
 ```
 
-**PromQL support.** Advertised: selectors with `=`, `!=`, `=~`, `!~`;
-arithmetic and comparisons (`bool` for scalar comparisons); single-unit range
-windows (`ms s m h d w y`); `sum min max avg count group` with `by` or
-`without`, `topk`, `bottomk`; `rate`, `increase`, `resets`, `delta`,
-`changes`; the `*_over_time` family (`sum avg min max count last present`);
-`absent`, `absent_over_time`; `histogram_quantile` over `_bucket` series.
-Also implemented, but not yet advertised: `and`, `or`, `unless`, `on`,
-`ignoring`, `group_left`, `group_right`, `offset`, `@`, `irate`, `idelta`,
-`time`, `timestamp`, `scalar`, `vector`, math functions, `sort`,
-`label_join`, a restricted `label_replace`, and subqueries. Prefer the
-advertised forms. Limits: 16 KiB per expression, 1,024 syntax nodes, a
-`timeout` of at most 30 s (a longer value counts as 30 s), and the query's
-instruction budget. Narrow selectors to one canister before widening the
-time range.
+**PromQL support.** Metra supports single-unit windows, aggregations,
+`rate`, `increase`, `irate`, `delta`, `idelta`, over-time functions,
+`histogram_quantile`, `offset`, `@`, subqueries and vector matching with
+`on`, `ignoring`, `group_left` and `group_right`. See the
+[query reference](https://docs.iclens.io/components/metra/query/).
+Keep queries bounded by producer and time. A chart using `offset` or a
+subquery can still fail the standalone alert preview, which excludes
+both, excludes `@` and caps ranges at five minutes.
+
+For a specific panel filter the same principal on both sides of the
+ratio. Separate measured zero failures from an absent rejection series.
+Require a positive request denominator for a percentage. Missing samples,
+no traffic and a failed read need different explanations. Preserve `le`
+for percentiles and `rpc_method` for per-method aggregation.
 
 ### 4. Scrape one canister with Prometheus
 
-Two routes, both from the canister's own registry. Choose with the user.
+Both routes read the canister's own registry. Verify freshness using the
+snapshot timestamp for A. Only B exposes `iclens_target_read_success`.
 
 **A. A certified HTTP route** (the canister serves `/metrics`). In
 `iclens.yaml`:
@@ -228,10 +240,13 @@ metrics:
     certified: true
 ```
 
-Rebuild and deploy with `iclens build`. Then a controller sets
+Review the instrumented build and its HTTP and certification behavior with
+the owner. After their release a controller sets
 `http_token_digest` in the canister's policy to the 32-byte SHA-256 of the
 full header value `Bearer <token>` (with `certified: false`, the digest of the
-token alone). Prometheus:
+token alone). With certification off, an authorized HTTP query requests
+an upgrade to an update. Budget for those calls. For the certified
+example configure Prometheus as follows.
 
 ```yaml
 scrape_configs:
@@ -246,19 +261,21 @@ scrape_configs:
 ```
 
 The build refuses this route if the canister already has its own HTTP handler
-or writes certified data. Use B then. HTTP scrapes read the last certified
+or writes certified data. Use B then. Certified scrapes read the last
 snapshot, written every `metrics.scrape.snapshot_seconds` (15 by default).
 
 **B. A signed query through a loopback exporter**, with no canister changes:
 
 ```bash
-npm exec -- iclens metrics export <canister-id> 9109 /path/to/token
+npm exec --no -- iclens metrics export CANISTER_ID 9109 /path/to/token -- --network ic --identity READER
 ```
 
-It serves `http://127.0.0.1:9109` for Prometheus, signs each read with the
+It serves `http://127.0.0.1:9109/metrics` for Prometheus, signs each read with the
 user's dedicated reader identity, and expects the token file to hold a
-high-entropy token readable only by its owner. For a one-off look:
-`npm exec -- iclens metrics read <canister-id>`.
+private token of 32–256 printable ASCII bytes, readable only by its owner.
+Choose an authorized metrics identity and the correct network explicitly.
+For a one-off mainnet read use
+`npm exec --no -- iclens metrics read CANISTER_ID -- --network ic --identity READER`.
 
 Scraping and pushing are independent: `metrics.push.enabled: false` keeps the
 endpoint without sending to a store; `metrics.scrape.enabled: false` keeps
@@ -272,7 +289,11 @@ the push and removes private reads.
    `Prometheus HTTP is disabled` means no credential is active.
 2. Grafana's **Save & test** succeeds, and **Explore** returns
    `iclens_canister_balance_cycles` for a canister that sends data.
-3. `rpc_server_call_duration_seconds_count`, selected with the right label for
-   the store, returns rows after one update call and one flush (60 s by default).
-4. For canister scraping: Prometheus shows the target **up**, and
-   `iclens_metrics_snapshot_timestamp_seconds` advances.
+3. Wait for normal traffic and a flush (60 s by default). Check
+   `rpc_server_call_duration_seconds_count` with the store's label. Other
+   metric groups can arrive independently. Never place an order or make
+   a payment to test a chart. Before suggesting a synthetic update, verify
+   the test environment and method are harmless and get explicit approval.
+4. On the loopback exporter, confirm `iclens_target_read_success 1` and
+   fresh samples for the intended target. On the certified route check whether
+   `iclens_metrics_snapshot_timestamp_seconds` advances at the configured interval.

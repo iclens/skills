@@ -1,8 +1,8 @@
 ---
 name: instrument-icp-canister
-description: "Make icLens instrumentation a lasting part of a Rust or Motoko canister: keep the setup from iclens connect or start one with iclens init, build with iclens build on every release, turn typed replies into business outcomes with reply rules, add hooks for internal steps and committed results, keep attributes bounded, check Cloud Engine compatibility, and guard coverage in CI with iclens check. Works wherever the data is stored: an Astelon, stores on a Cloud Engine or separate stores. Use when a user wants lasting monitoring, custom metrics, logs, events or spans in a canister, mentions iclens.yaml, iclens_sdk, __iclensContext or rust_checkpoint, or asks to keep a connect build. Do NOT use for a first look from an ic1_ setup code (use connect-iclens-application), for a website (use instrument-icp-frontend), or when a build is deployed and data is missing (use check-telemetry-sender)."
+description: "Use for icLens instrumentation and coverage checks in Rust and Motoko canisters. Make a temporary connect build permanent, compare and import iclens.yaml files, diagnose iclens check after a method rename or add reply_rules to count business outcomes. Covers iclens init, iclens build, iclens_sdk, __iclensContext and rust_checkpoint. For diagnosis of existing calls use investigate-iclens-application. Exclude general builds and stable memory programming."
 license: Apache-2.0
-compatibility: "The latest @iclens/cli, Node 24, icp-cli >= 1.8.0; Rust with wasm32-unknown-unknown, or Mops with moc 2.0.0"
+compatibility: "Tested with @iclens/cli 0.4.0, Node 24.22.2, icp-cli 1.8.0 and Rust with wasm32-unknown-unknown or Mops with moc 2.0.0"
 metadata:
   title: "Instrument an ICP Canister"
   category: Observability
@@ -22,14 +22,20 @@ It does not see every failure, so say this to the user:
 
 - **An update that throws** is recorded as rejected. Only Motoko can do this.
 - **A trap** is recorded as rejected in Rust when it comes after an `await`. An
-  earlier trap, and any trap in Motoko, leaves no record. Read
-  `icp canister logs`, or turn on `platform_logs`.
+  earlier trap, and any trap in Motoko, rolls back the call's own record.
+  Separately, `platform_logs` can report aggregate trap counts. Read
+  `icp canister logs` with permission for the trap text.
 - **A reply such as `Err`, `#err` or `declined`** counts as replied in both
-  languages, until a reply rule says otherwise (step 2).
-- **A failed call to another canister** is recorded in both languages.
+  languages. Only an error selector (`Err` or `err`) can use `failed: true`.
+  Other variants can have counters without becoming rejections.
+- **Failed downstream calls** need instrumentation. In Motoko only calls
+  selected by `outgoing` or `reuse_outgoing` are covered.
+- **Update coverage and reply rules differ.** A Motoko update returning
+  unit can be covered without a named variant. Only add a variant rule
+  when the method has the corresponding result type.
 
 In JSON and configuration the signals are `metrics`, `logs` and `traces`. Tell
-the user **Performance**, **Logs** and **Request details**.
+the user **Performance**, **Logs** and **Requests**.
 
 Before step 1, read the file for the canister's language:
 [Rust](references/rust.md) or [Motoko](references/motoko.md).
@@ -51,21 +57,21 @@ Read the project and the CLI's output before asking anything.
 npm exec --no -- iclens --version
 ```
 
-Compare it with `npm view @iclens/cli version`. If it is missing or older, ask to
-run `npm install --save-dev @iclens/cli@latest`, then check
-again.
-
-**After `iclens connect`**, keep the setup the user already reviewed. Use the
-highest N in `.iclens/`:
+Check the project lock and supported version. Ask before changing packages.
+After `iclens connect` identify the folder used for the approved release.
+The largest N may belong to another environment. Check the target IDs,
+network and destinations against the reviewed manifest first. Read `network`
+from the manifest. The CLI rejects this field in `iclens.yaml`.
 
 ```bash
-npm exec -- iclens init --from .iclens/connect-N/iclens.yaml --json
+npm exec --no -- iclens init --from .iclens/connect-N/iclens.yaml --json
 ```
 
-This copies the file unchanged to `iclens.yaml`, with its destinations, logs
-namespace, trace scope and sampling. If it says
-`iclens.yaml already contains different setup`, nothing was written. Show the
-user the differences and let them choose. Do not delete either file.
+This imports a parsed setup. Compare targets, destinations per signal,
+sampling, exclusions, reply rules and trace links by value. Formatting may
+change. On `iclens.yaml already contains different setup` show the differences
+and preserve both files until the user chooses. Stop on legacy storage
+selectors and request a fresh compatible setup. Never transplant them.
 
 **Without a connect folder**, use the `iclens.yaml` that is there. If there is
 none, ask for a setup code from the console and use
@@ -73,15 +79,14 @@ none, ask for a setup code from the console and use
 have the ID of one store or Astelon for everything, this works too:
 
 ```bash
-npm exec -- iclens init --destination CANISTER_ID --json
+npm exec --no -- iclens init --destination CANISTER_ID --json
 ```
 
-If it says `cannot discover NAME`, as it does for `src/NAME`, run it in that
-folder, move `iclens.yaml` to the project root and set `project` to `src/NAME`.
-
-Commit `iclens.yaml`, and add `.iclens/` and `node_modules/` to `.gitignore`.
-Each destination must also grant the canister access as a sender. A setup code
-arranges that. Otherwise the user adds it in the console.
+On discovery failure inspect workspace membership, package paths, entry
+files and the selected project root before suggesting changes. Keep
+`iclens.yaml` under version control and ignore `.iclens/` and `node_modules/`.
+Only edit project-wide settings or commit when in scope. Confirm that each
+destination grants the deployed producer access.
 
 Then make `iclens build NAME` the canister's build step in `icp.yaml`, in place
 of its `recipe` or old steps. Keep its other settings:
@@ -93,33 +98,40 @@ canisters:
       steps:
         - type: script
           commands:
-            - npm exec -- iclens build shop
+            - npm exec --no -- iclens build shop
 ```
 
 The Wasm goes to `ICP_WASM_OUTPUT_PATH`, which ICP CLI sets. Each step builds
 one name. A step in a separate `canister.yaml` runs in that folder, so go to
 the project root first:
-`sh -c 'cd ../.. && npm exec -- iclens build shop'`. If the old steps did more
-than compile, such as optimising or adding metadata, ask before dropping them.
+`sh -c 'cd ../.. && npm exec --no -- iclens build shop'`. If the old steps did more
+than compile, such as optimising or adding metadata, preserve them and their order. Review any incompatible step with the owner.
 
-Check it with `npm exec -- iclens doctor` and then `icp build NAME`.
+Check it with `npm exec --no -- iclens doctor` and then `icp build NAME`. Verify
+the artifact selected for release contains the expected update exports and
+sender methods. A successful build alone cannot prove this.
 
 ## Step 2: Record business outcomes from replies
 
-By default a declined payment counts as a successful call, because the canister
-replied. Read the reply type of **every** update `doctor` lists. For each
-variant that is a business refusal, add a rule. Add one for a success only if
-the user needs that number. No source change is needed:
+Performance counts successful and rejected calls. A decline returned as
+a normal reply contributes to successful calls by default. This says how
+that outcome is counted. Never infer that a method cannot fail or that
+all traps are recorded. Use Performance counters for business totals.
+Sampled Requests can illustrate a case but cannot establish a total.
+
+Read the reply type of every update `doctor` lists. Count each business
+refusal and only the successes the user needs. Set `reply_rules` on the
+canister's entry under `canisters` for supported variants. Rust requires a
+unit variant or one unnamed payload. For inline named fields such as
+`Paid { amount: u64 }`, use a hook at the confirmed outcome. Preserve the
+public reply type.
 
 ```json
-"reply_rules": [
+[
   {
     "method": "pay",
     "variant": "declined",
-    "counter": "payments_declined",
-    "event": "payment.declined",
-    "severity": 13,
-    "span_attributes": { "payment.outcome": "declined" }
+    "counter": "payments_declined"
   },
   {
     "method": "pay",
@@ -130,9 +142,13 @@ the user needs that number. No source change is needed:
 ]
 ```
 
-This goes in the canister's entry under `canisters`.
+For counts alone, omit events and attributes. If requested, add an
+`event` such as `payment.declined` with `severity` 13 or a fixed span
+attribute such as `{"payment.outcome": "declined"}`. Never record the
+free-text reason.
 
-- `variant` is the name in the Candid interface.
+- `variant` is the name in the Candid interface. For Motoko `#err`, write
+  `"variant": "err"`. The CLI rejects the leading `#`.
 - `counter` adds 1, or the value of `field`, a `Nat64` in the variant's record.
   It is stored with `_total` at the end.
 - `event` is a log entry linked to the request. `severity` 9 is information,
@@ -144,14 +160,15 @@ This goes in the canister's entry under `canisters`.
 `doctor` lists each rule it accepted. The reference explains its refusals.
 
 **Then choose which `Err` replies are failures.** For a method that returns
-`Err` or `#err`, one rule makes such a call count as rejected:
+`Err` or `#err`, this rule makes that reply count as rejected. The CLI
+refuses `failed: true` on other selectors such as `declined`:
 
 ```json
 { "method": "pay", "variant": "Err", "failed": true }
 ```
 
-It turns on the "Rejected requests" alert and adds an error to Logs, so ask of
-each method: would someone want to be woken by this?
+This contributes to **Requests fail** if that alert is configured. It does
+not enable an alert. Ask whether this outcome should wake someone up.
 
 - **Yes, set `failed`:** the canister could not do its job, for example a ledger
   call failed or storage is full.
@@ -175,9 +192,25 @@ Use the hooks in the reference for:
 
 **Count each outcome once, at one authoritative place.** If a reply rule counts
 accepted payments, do not also count them in the code. Count beside the state
-change, after any `await` it depends on. A trap then undoes both.
+change, after any `await` it depends on. A trap rolls back only the current
+message segment. Earlier commits across an `await` can survive.
 
-A canister may have 64 metric names of its own.
+A canister may have 64 metric names of its own. The Rust and Motoko
+counter and gauge hooks take no custom labels. For a few distinct
+outcomes, choose fixed metric names within that budget.
+
+For a traced call, pair `outgoing: ["stock.reserve"]` on the caller with
+`incoming: ["reserve"]` on exactly one receiving canister. Match the actual
+binding and method. Check caller and receiver together before changing a
+public signature or a context already in use. Upgrade the receiver first.
+It starts its own trace unless a controller authorizes this caller for the
+method. The controller reads the receiver's current policy with
+`npm exec --no -- iclens trace-access get RECEIVER_ID -- --network NETWORK --identity CONTROLLER`.
+Use the deployed principal. Preserve the revision and unrelated grants in
+the replacement file. Only after explicit approval of the network, receiver,
+method, caller and complete policy should the controller run
+`npm exec --no -- iclens trace-access set RECEIVER_ID FILE -- --network NETWORK --identity CONTROLLER`.
+Read back the allowlist and verify one linked request.
 
 ## Step 4: Keep values bounded
 
@@ -199,12 +232,14 @@ Run this if the canister, or a canister it calls, is on a Cloud Engine or may
 move to one. It is offline and changes nothing:
 
 ```bash
-npm exec -- iclens engine check
+npm exec --no -- iclens engine check
 ```
 
 Exit 0 means nothing found, 1 invalid input, 2 review and 3 a blocker. Explain
 each finding. `Review` often means the check could not follow the code: read
-that line yourself.
+that line yourself. A clear source check cannot confirm placement or a
+migration. Use `prepare-iclens-cloud-engine` for placement preflight and
+reviewed adaptations. Keep instrumentation on the selected release artifact.
 
 The engine pays for its canisters, so their own balance can be zero. Never add
 an alarm on cycles or runway for them. It would always fire. Use response time,
@@ -212,54 +247,43 @@ a business counter or, for Motoko, rejected calls.
 
 ## Step 6: Keep the coverage
 
+If a baseline exists, run `npm exec --no -- iclens check` first. On
+`lost_coverage` compare the former method with the current source, including
+possible renames. Keep the baseline until the change is explicitly accepted.
+For a new or approved baseline use
+
 ```bash
-npm exec -- iclens check --write
+npm exec --no -- iclens check --write
 ```
 
 Read `iclens.coverage.json` with the user, above all `uncovered_updates`: those
-methods are not recorded. Commit the file, and add this to CI after the package
+methods are not recorded. Review its diff and propose this CI step after the package
 install. It needs no compiler and does not build:
 
 ```bash
-npm exec -- iclens check
+npm exec --no -- iclens check
 ```
 
 It fails when a covered method, reply rule, signal or trace link was lost, a
 destination changed, or `icp.yaml` or `dfx.json` no longer builds the canister
 with `iclens build` (`build_not_instrumented`). For that last one, restore the
-build step from step 1. If a change was intended, run `--write` again and commit
-the difference. Never do that only to make CI pass.
+build step from step 1. If a change was intended, review the revised baseline with the owner. Never overwrite it only to make CI pass.
 
-`build_unknown` is not a pass. The check cannot see what a script, a Makefile or
-an own recipe runs. Read the file it names, and tell the user whether it runs
+Verify the build step before writing the baseline. A pre-existing
+`build_not_instrumented` can be grandfathered in. `build_unknown` is only
+a note with exit 0. Check what the script, Makefile or custom recipe runs. Read the file it names, and tell the user whether it runs
 `iclens build` for that canister.
 
-## Step 7: Tell the next agent
+## Project notes
 
-Append this to the project's `AGENTS.md` or `CLAUDE.md`, whichever it has. If
-it has neither, create `AGENTS.md`. Leave out the site if there is none.
-
-```markdown
-## icLens
-
-This project is instrumented with icLens. Canisters are built with
-`iclens build`, from `iclens.yaml`. The site's names are in
-`iclens.catalog.json`.
-
-- Use the `instrument-icp-canister` skill for canisters and
-  `instrument-icp-frontend` for the site.
-- To find out why it is slow or failing, use the
-  `investigate-iclens-application` skill.
-- Run `npm exec -- iclens check` after changing canister methods, build steps
-  or `iclens.yaml`. After changing `iclens.catalog.json`, run the catalog check
-  that the site's skill describes.
-- Never put personal data or a caller's text in a name, attribute or log.
-```
+If asked to document this in project instructions, record the normal build,
+coverage command and data limits in the existing guide. Avoid creating a
+second guide or changing unrelated instructions.
 
 ## Release and confirm
 
 Test an upgrade on a local network first: the application's state must survive
-it. Then show the user what changed and let them deploy as they normally do. A
+it. Check pending telemetry and configuration compatibility as well. Then show the user what changed and let them deploy as they normally do. A
 deployment does not prove that data arrives. Use `check-telemetry-sender`.
 
 ## Collectors, Grafana and Prometheus
@@ -267,4 +291,4 @@ deployment does not prove that data arrives. Use `check-telemetry-sender`.
 - icLens does not accept OTLP yet, so an OpenTelemetry Collector cannot send it
   any signal. Keep the Collector for other services.
 - Performance can be read from Grafana or Prometheus. Use
-  `iclens-grafana-and-prometheus`. Read Logs and Request details in icLens.
+  `iclens-grafana-and-prometheus`. Read Logs and Requests in icLens.

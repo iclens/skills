@@ -1,7 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "iclens",
-  "description": "Skills that connect an Internet Computer application to icLens, instrument it, find out why it is slow or failing, and why data is missing.",
+  "version": "0.1.0-rc.28",
+  "description": "Connect and instrument ICP applications, investigate backend and website behavior, configure alerts and dashboards, and review Cloud Engine placement and canister operations in icLens.",
   "author": { "name": "icLens", "url": "https://iclens.io" },
   "homepage": "https://iclens.io",
   "repository": "https://github.com/iclens/skills",

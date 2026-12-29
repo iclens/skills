@@ -1,8 +1,8 @@
 ---
 name: connect-iclens-application
-description: "Connect an existing Internet Computer application to icLens from the setup code its console gives (iclens connect ic1_…), then confirm what arrived with iclens verify. Covers the preview and approval, the build, which files the user deploys, and what each arrival state and refusal means, for Rust and Motoko canisters and Vite sites, whether data goes to an Astelon, to stores on a Cloud Engine or to separate stores. Use when a user pastes an ic1_ code or an iclens connect command, asks for a first look at an app in icLens without changing source, or asks whether a connect build is reporting. Do NOT use to add instrumentation to the source or record business outcomes (use instrument-icp-canister or instrument-icp-frontend), or to diagnose a sender that was not set up with a code (use check-telemetry-sender)."
+description: "Use for an ic1_ setup code, iclens connect, setup_code_newer or a first icLens build without editing source. Preview the original code, review mappings, prepare a Rust, Motoko or Vite build after approval and verify delivery after the user's deployment. For permanent source instrumentation use the canister or frontend guide."
 license: Apache-2.0
-compatibility: "The latest @iclens/cli, Node 24, and the project's own build tools; icp-cli to verify"
+compatibility: "Tested with @iclens/cli 0.4.0, Node 24.22.2, icp-cli 1.8.0 and the project's build tools"
 metadata:
   title: "Connect an Application to icLens"
   category: Observability
@@ -25,15 +25,17 @@ It gives a baseline. The JSON names signals by key:
 | --- | --- | --- |
 | `metrics` | Performance | Update calls, response times, rejected calls, cycles, memory |
 | `logs` | Logs | Call outcomes |
-| `traces` | Request details | Sampled requests, step by step |
+| `traces` | Requests | Sampled requests, step by step |
 | `visitors` | Visitors | Page speed, after a visitor opts in |
 
-Not every failure is recorded: most traps leave nothing, and a reply such as
-`Err` counts as a success. Never read "no rejected calls" as "nothing failed".
+Most traps leave no record. An `Err` reply counts as success unless a reply
+rule marks it failed. Zero rejected calls cannot establish success.
 
-The console already chose where each signal is stored and gave the canisters
-access. An Astelon, stores on a Cloud Engine and separate stores all work the
-same way here. Never ask the user to create an Astelon or change the storage.
+Choose the intended workspace and application. Use **Turn on telemetry**
+for a new setup. For an interrupted setup, inspect what already succeeded
+and review the remaining targets before **Check it and carry on**. Let the
+owner approve changes in the console. Use the resulting code for that app.
+Respect the chosen Astelon or separate stores, including Cloud Engine stores.
 
 ## Rules
 
@@ -41,12 +43,13 @@ same way here. Never ask the user to create an Astelon or change the storage.
    the pasted command. Never edit the code or guess at its contents.
 2. **Nothing is built before the user approves the preview.** If they run the
    commands, ask for its JSON and explain it before you give the build command.
-   Give deployment commands only once the build has named the files.
-3. **The user deploys.** Do it yourself only if they explicitly ask.
+   Withhold `--yes` even in a conditional example. Give deployment commands
+   only once the build has named the files.
+3. **Leave deployment to the user.** Build approval covers local work only.
 4. **Never opt in for a visitor**, and never add a second consent control.
 5. **Never send an update that moves money or destroys state** to make data
    appear.
-6. **A build is not proof.** Only `arrived` is.
+6. **Verify each signal.** Separate module identity from data arrival.
 
 The code holds no credentials, but it names the application's canisters and
 stores. It is fine in this conversation and terminal. Keep it, and the JSON
@@ -61,57 +64,82 @@ At the project root, where `icp.yaml` or `dfx.json` is:
 npm exec --no -- iclens --version
 ```
 
-Compare it with `npm view @iclens/cli version`. If it is missing or older, ask to
-run `npm install --save-dev @iclens/cli@latest`, then check again.
+Check the project lock and installed CLI before changing dependencies.
+`--no` refuses an implicit install. It does not enforce a particular version.
+If missing or incompatible, check published versions with `npm view @iclens/cli version`.
+Ask before installing a compatible version or updating the lockfile. Recheck
+the version. Preserve existing project tooling.
 
-Read the JSON from every command below. A failure has `ok: false` and
-`reasons`, each with a `code` and a `message`. Report any `reasons`, even when
-`ok` is true. `notes` has the same shape and says why the site was left out.
+If the setup mentions a removed `namespace` or `scope`, get a fresh single-store
+code from the console. Leave the old code intact.
+
+For `setup_code_newer` or an unknown future field, keep the original code.
+Compare the versions above. Ask for approval of the specific CLI and lockfile
+change and wait. Preview the unchanged code after the approved update. If
+the latest release still refuses it, report the incompatibility and stop.
+
+Read the JSON from every command below. The top-level `cli` gives the
+version that produced that document. Compare it across saved previews.
+`schema` is the output format version. On failure report each `reasons`
+entry's `code` and `message`. A successful connect preview has `notes`
+instead. Check them for an omitted site even if `ok` is true.
 
 ## Step 2: Preview and ask
 
 ```bash
-npm exec -- iclens connect CODE --preview --json
+npm exec --no -- iclens connect CODE --preview --json
 ```
 
-This writes nothing. For a named deployment add `--environment NAME`. If the
-user wants a fixed sampling rate, add `--sample-rate-ppm N` (`20000` is 2%).
+This writes nothing. For a named deployment add `--environment NAME`.
+For backends with an existing `iclens.yaml`, omit `--sample-rate-ppm` even
+if the value matches. The file owns the policy. Otherwise the user can request
+a fixed rate via `--sample-rate-ppm N` (`20000` is 2%).
 Pass the same options again in step 3. For a code too long for an argument,
 use `-` as CODE and send it as one line on standard input.
 
 Explain the result in plain words:
 
-- **Where:** `network`, and each name and ID in `canisters`.
+- **Where:** read `network` from the preview or built manifest. Compare each
+  name and ID in `canisters` with the deployment mapping.
 - **What is covered:** for each of `targets`, its `updates`. Name every one of
   its `uncovered_updates`, which will not be recorded. `null` means the CLI
   could not tell.
 - **Where data goes:** the canister ID for each signal in `destinations`. One
   ID for everything and one per signal are both normal.
 - **Sampling:** the share of requests kept, `sample_rate_ppm` per million.
-  With `warmup: true` it keeps every new request at first, then that share.
+  With `warmup: true`, new root traces start at 100% until the first receipt,
+  100 queued spans or five minutes, whichever comes first. Then the default
+  is 10%. Owner policy takes precedence.
 - **The site:** if `frontend` is set, every built page gains an unticked opt-in
   and sends nothing until a visitor ticks it. With `errors: allowed` it then
   counts errors too. With `not_allowed`, or `unknown` when the collector could
-  not be asked, it does not. List the packages in `installs`.
-- **A site left out:** `frontend` is null and `notes` says why. The canisters
-  are still built. There will be no Visitors from this build.
+  not be asked, it does not. List packages from the top-level `installs` array.
+- **A site left out:** with a backend, an already instrumented site can
+  leave `frontend` null with a note. Only the backend will be built.
+  For a site alone this stops the preview. Missing or outdated Vite
+  stops the preview even with a backend. Check `reasons`.
 - **What is written:** `writes`, all inside `output`.
 
-Say that the build runs the project's own build tools and, for a site, the file
-in `vite_config` with its plugins, so they must trust the project. Only Vite
-runs. If `build_script` does more, name what is skipped. Ask them to compare the
-IDs with the console, then wait for a clear yes.
+Trust the project before running its build tools. For a site, only Vite runs.
+If `frontend.vite_config` is null, Vite uses its defaults. Otherwise inspect
+the named file and its plugins before approval. The build executes them.
+If `frontend.build_script` does more, name what is skipped. Compare the IDs
+with the console and the asset source with Vite's output.
+Stop the first answer here. Ask for the preview and wait for approval before
+showing a build command.
+Repeat the preview if the code, source, environment or build options change.
 
 ## Step 3: Build
 
 ```bash
-npm exec -- iclens connect CODE --yes --json
+npm exec --no -- iclens connect CODE --yes --json
 ```
 
-`built` lists each canister's `deployable` file and `coverage`, and
-`built_frontend` is the site folder. It is null if the build found a reason to
-leave the site out, so read `notes` again. `manifest.json` in the `output` folder
-records what should report and where. Keep it for step 5. Report any
+For each entry in `built` give the exact `deployable` path. Under `output`,
+`artifacts/NAME/` contains `canister.wasm` (or the selected `canister.wasm.gz`)
+and `coverage.json`. Use the reported path. `built_frontend` is the site
+folder. If a requested site is missing, read `notes` again. The output
+`manifest.json` records what should report and where. Keep it for step 5. Report any
 `uncovered_updates` in `coverage` that the preview did not show.
 
 ## Step 4: Hand over the deployment
@@ -131,9 +159,12 @@ dfx canister install NAME --network NETWORK --mode upgrade --wasm DEPLOYABLE
   `reinstall`, which erases the canister's state.
 - Deploy the file unchanged. Compressing or optimising it makes `verify`
   report `not_deployed`.
-- For a site, upload only the contents of `built_frontend`, in place of the
-  folder the site's canister normally uploads. Use a step that does not build
-  again, such as `icp sync NAME -e ENVIRONMENT`.
+- For a site, compare the actual `built_frontend` output with the configured
+  asset directory. For example, `site/public_html` may still contain the
+  previous build. Use a reviewed upload step that consumes these exact
+  files without rebuilding. Only suggest `icp sync NAME -e ENVIRONMENT`
+  if the configured sync source has been verified. Preserve newer assets.
+
 - A plain `icp deploy` or `dfx deploy` builds from source, which drops the
   instrumentation. So does the next normal release.
 
@@ -141,40 +172,16 @@ Ask them to tell you when the last upgrade finished.
 
 ## Step 5: Verify
 
-Call an update on each canister (see [A quiet signal](#a-quiet-signal)), wait
-a few minutes, then run:
+Use the [verification guide](references/verify.md) for the exact command,
+reader, cost and results. Keep the manifest and rollout time fixed.
+Distinguish `unconfirmed` from `never` and `missing_grant`. Only `arrived`
+confirms acceptance in the window. Check `older_only` and `refused` against
+the timestamps. For `no_access` or `unavailable` keep the answer open.
+Investigate `not_deployed` against later releases before proposing a build.
 
-```bash
-npm exec -- iclens verify --since 2026-01-31T14:05:00Z --json -- --identity NAME
-```
-
-- `--since` is when the deployment finished, with a time zone, or in Unix
-  seconds. Without it, data from the previous module can count as new.
-- NAME is an ICP CLI identity that may read the stores. Ask which one to use.
-- For a local network, add `--network local` after `--`.
-- It uses the latest manifest. To check another build, put its path after
-  `verify`.
-
-It only reads. It exits with 1 and `not_arrived` until every signal has
-arrived, so read `producers` before calling it a failure. Report one line per
-canister and signal, with its `state`:
-
-| `state` | Means | Next step |
-| --- | --- | --- |
-| `arrived` | Stored since that time, from this build | Done. For `visitors` it does not say which build of the page sent it. |
-| `older_only` | The last data is from before `since` | Not proof. Call an update, wait, verify again. |
-| `never` | Nothing has been stored | If `message` says there is no sender grant, the user finishes setup in the console. Otherwise call an update. |
-| `refused` | The store turned away the latest data | Find the cause before sending more. Use `check-telemetry-sender`. |
-| `no_access` | This identity may not read that store | Nothing is known about the data. See below. |
-| `unavailable` | The question was not answered | Report `message` and try again. Do not call it missing data. |
-| `not_deployed` | The canister runs another module | Ask what was released since the build. A normal release replaces it, and its code is newer: build again from the current source. Deploy the recorded file only if nothing newer is running. |
-
-One canister that arrived says nothing about the others. Say "1 of 2
-canisters", never "connected", while any signal is open.
-
-**No access.** Use an identity that can already read the store, or ask whoever
-manages it in icLens to give this one read access. The user can also check the
-application's page in icLens. Do not grant access or switch identity yourself.
+Check the deployed site's collector, site number, consent control and active
+policy separately. An opted-in page view does not prove error reporting
+is enabled. Wait for normal traffic or offer a safe check below.
 
 ### A quiet signal
 
@@ -184,7 +191,7 @@ Offer one harmless action and let the user choose:
   be safe to repeat and must not move money, delete anything or notify anyone.
   Give the exact call and ask before running it. Queries are never recorded.
   If no method is safe, wait for normal use.
-- **Request details:** requests are sampled, so one call may not be kept.
+- **Requests:** requests are sampled, so one call may not be kept.
 - **Visitors:** the user can open the deployed page and decide for themselves
   whether to tick the box. Do not tick it or script it.
 
@@ -193,26 +200,28 @@ If an update ran and the signal is still `never` a few minutes later, use
 
 ## When a command refuses
 
-These codes are in `reasons`. The two about a site can also be in `notes`.
+Check `reasons` on failure and `notes` for site issues on success.
 
 | `code` | Do |
 | --- | --- |
-| `setup_code_newer` | Update the CLI as in step 1 and preview again. If the newest version still refuses, say so and stop. |
-| `setup_code_invalid` | Ask the user to copy the whole code again. |
-| `unmatched_canister` | Check you are at the project root and in the right deployment, and try `--environment NAME`. The deployed name must match a Cargo or Mops canister, or the site's folder. Never invent a mapping or leave a canister out. |
-| `ambiguous_match` | Show the candidates from `message` and let the user settle which is right. Do not pick one. |
+| `setup_code_newer` | Follow step 1. Never edit the code to bypass the version check. |
+| `setup_code_invalid` | For a removed selector request a current setup. Otherwise ask for a fresh complete code. |
+| `unmatched_canister` | Check you are at the project root and in the right deployment, and try `--environment NAME`. Match backend names to Cargo or Mops canisters. For a site look for `package.json` beside `index.html` or a Vite config. Never invent a mapping or leave a canister out. |
+| `ambiguous_match` | Messages can omit the candidates. Compare deployment IDs by principal and inspect Vite roots. Have the owner resolve the ambiguity before previewing again. |
 | `existing_instrumentation` | The canister or site already contains icLens code. In `notes`, only the site is left out: say that the canisters are still built and that `verify` will not check Visitors. Leave the code in place and work on it with `instrument-icp-canister` or `instrument-icp-frontend`. |
-| `routing_conflict` | `iclens.yaml` sends somewhere else. Show both and let the user decide. Do not edit or delete it. |
-| `unsupported_vite` | Report what `message` says the site needs. In `notes`, only the site is left out. Do not change the Vite version or configuration to get past it. |
+| `routing_conflict` | Compare the signal set and each destination with `iclens.yaml`. Stop and ask the owner which routing is intended. Preserve both the console setup and the project file until they decide. |
+| `unsupported_vite` | Report `message`. If a build produces no HTML, a backend can still succeed with a note and `built_frontend: null`. A site-only build fails. Do not change Vite or its configuration to get past it. |
 | `tool_missing` | Name the tool and version from `message`. Ask before installing it. |
 | `failed` | `message` is all there is. Report it as it is. |
 
-Workspace members and custom Vite configurations are supported, so neither is
-a reason to restructure a project.
+For a site verify the deployed frontend mapping, Node 24 and Vite 7 or
+later installed for the selected project. The CLI prefers one directory
+matching the deployed name. It
+can also select the only page root or, with no pages, the only configured
+Vite root. Verify the proposed folder. Workspace members and custom Vite
+configurations are supported.
 
 ## Finish
 
-Report what arrived, what is still open and who acts next. Then offer the
-lasting version in one line: "This build is replaced by your next release. I
-can add instrumentation to your source, with your own business outcomes, using
-`instrument-icp-canister` and `instrument-icp-frontend`."
+Name each outstanding signal and who can check it. For a lasting integration,
+offer to review the normal canister build and site initializer separately.

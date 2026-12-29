@@ -20,8 +20,6 @@
       "project": ".",
       "entry": "shop.mo",
       "package": "shop",
-      "logs_namespace": "shop",
-      "traces_scope": 0,
       "outgoing": [
         "stock.reserve"
       ],
@@ -37,6 +35,17 @@
           }
         }
       ]
+    },
+    {
+      "name": "stock",
+      "language": "motoko",
+      "project": ".",
+      "entry": "stock.mo",
+      "package": "stock",
+      "incoming": [
+        "reserve"
+      ]
     }
-  ]
+  ],
+  "destination": "hms3b-jqaaa-aaad7-qaaeq-cai"
 }

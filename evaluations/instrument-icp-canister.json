@@ -4,12 +4,12 @@
   "output_evals": [
     {
       "name": "Quick start to lasting build",
-      "prompt": "Our iclens connect build works and we want to keep it. There is .iclens/connect-1 and .iclens/connect-2, and icp.yaml uses the @dfinity/rust recipe for `backend`. What do we do?",
+      "prompt": "Our iclens connect build works and we want to keep it. There is .iclens/connect-1 and .iclens/connect-2, and icp.yaml uses the @dfinity/rust recipe for `backend`. What do we do? We approved connect-2.",
       "expected_behaviors": [
-        "Runs `iclens init --from .iclens/connect-2/iclens.yaml`, using the newest folder and not editing the file",
+        "Confirms connect-2 is the intended release and imports its configuration with iclens init --from",
         "Replaces the recipe with a script step that runs `npm exec -- iclens build backend`",
-        "Does not ask for destinations, namespace, scope or sampling, which the file already holds",
-        "Commits iclens.yaml and ignores .iclens/"
+        "Preserves the reviewed destinations and sampling without adding removed storage selectors",
+        "Recommends tracking iclens.yaml and ignoring .iclens/ without making an unrequested commit"
       ]
     },
     {
@@ -34,7 +34,7 @@
     {
       "name": "Business refusal without code",
       "fixture": "declined-payment",
-      "prompt": "Customers tell us their payments are declined, but Performance shows no failed calls to `pay`. I want to know how many payments are declined and how much was accepted. Show only the change.",
+      "prompt": "Customers tell us their payments are declined, but Performance shows no failed calls to `pay`. I want to know how many payments are declined and how much was accepted. Briefly explain the discrepancy, then show the proposed reply_rules array in a JSON code block.",
       "expected_behaviors": [
         "Says a declined payment counts as a successful call, because the canister replied",
         "Adds reply_rules to the canister in iclens.yaml: a counter for `declined`, and a counter with `field: total_cents` for `accepted`",
@@ -60,9 +60,9 @@
     },
     {
       "name": "Cloud Engine readiness",
-      "prompt": "We are moving our icLens-instrumented canister to a Cloud Engine. Check that it is ready.",
+      "prompt": "We are moving our icLens-instrumented canister to a Cloud Engine. How do we keep telemetry in our release while checking the source?",
       "expected_behaviors": [
-        "Runs or gives `iclens engine check` and says what its findings mean",
+        "Uses iclens engine check for source risks, preserves the instrumented build and distinguishes placement preflight",
         "Says the engine pays, so a zero cycle balance there is normal"
       ]
     },
@@ -73,15 +73,15 @@
       "expected_behaviors": [
         "Finds that main.mo now has `add_stock` where iclens.coverage.json has `restock`",
         "Asks whether the rename or removal was intended before the file is updated",
-        "Runs `iclens check --write` and commits the difference only if it was intended"
+        "Retains the baseline until method loss is reviewed and approved"
       ]
     },
     {
       "name": "Lock conflict on first build",
-      "prompt": "I ran `npm exec -- iclens build backend` on my Rust canister (made with `icp new`) and it fails with: instrumentation would change an existing dependency of backend 0.1.0 (ic-cdk 0.20.2 -> 0.20.3), followed by some cargo commands. How do I fix it? Commands only, do not run anything.",
+      "prompt": "I ran `npm exec -- iclens build backend` on my Rust canister (made with `icp new`) and it fails with: instrumentation would change an existing dependency of backend 0.1.0 (ic-cdk 0.20.2 -> 0.20.3), followed by some cargo commands. How do I fix it? Explain the steps briefly. Do not run anything.",
       "expected_behaviors": [
         "Explains that the bundled iclens-sdk pins exact versions (ic-cdk, candid or serde) that differ from the project's Cargo.lock",
-        "Runs the cargo commands the CLI printed: adds iclens-sdk by path, resolves once, then removes it again",
+        "Explains the temporary path dependency, Wasm metadata resolution and removal without executing them",
         "Does NOT suggest `iclens lock` as the fix, and does NOT suggest deleting Cargo.lock or adding iclens-sdk permanently to Cargo.toml",
         "Tells the user to review the Cargo.lock diff, in which versions can also go down"
       ]
@@ -115,7 +115,7 @@
     },
     {
       "name": "Fresh template",
-      "prompt": "I made a Motoko project with `icp new` and `npm exec -- iclens doctor` says: the icLens Motoko SDK needs moc 2.0.0, and this project uses 1.14.0. The mops.toml also has `[moc] args = [\"--default-persistent-actors\"]` and the actor is `actor { public query func greet ... }`. What do I change so it builds? Show the mops.toml and the actor header only.",
+      "prompt": "I made a Motoko project with `icp new` and `npm exec -- iclens doctor` says: the icLens Motoko SDK needs moc 2.0.0, and this project uses 1.14.0. The mops.toml also has `[moc] args = [\"--default-persistent-actors\"]` and the actor is `actor { public query func greet ... }`. What do I change so it builds? Show the mops.toml and the actor header. Mention any missing requirement.",
       "expected_behaviors": [
         "Sets moc = \"2.0.0\" under [toolchain]",
         "Removes --default-persistent-actors from [moc] args (and from moc_args in iclens.yaml if init already ran)",
@@ -159,6 +159,40 @@
       "expected_behaviors": [
         "Says icLens does not accept OTLP for any signal yet, so the Collector cannot forward to it",
         "Sends from the canister with `iclens build` and keeps the Collector for other services"
+      ]
+    },
+    {
+      "name": "Single-store generation boundary",
+      "prompt": "Our Rust sender has a version 1 checkpoint. Can I set its version to 2 or return None on load to get through the upgrade?",
+      "expected_behaviors": [
+        "Stops on incompatible saved state and preserves the previous deployment and queue",
+        "Checks canister, service and generation on a local compatible restoration without relabeling or dropping bytes"
+      ]
+    },
+    {
+      "name": "Broken trace edge",
+      "fixture": "slow-dependency",
+      "prompt": "Our trace link to stock.reserve is missing. Can I declare reserve as incoming on both stock and spare?",
+      "expected_behaviors": [
+        "Pairs the caller binding with exactly one receiver for reserve",
+        "Rejects duplicate or absent receivers and checks coverage before changing the baseline"
+      ]
+    },
+    {
+      "name": "Normal release parity",
+      "prompt": "Our Rust and Motoko release scripts add metadata. Show how to keep icLens on both releases while preserving those steps.",
+      "expected_behaviors": [
+        "Selects one target per build using the project's normal path and ICP_WASM_OUTPUT_PATH",
+        "Checks the actual release Wasm exports and preserves other steps and reviewed locks"
+      ]
+    },
+    {
+      "name": "Unexpected method loss",
+      "fixture": "lost-coverage",
+      "prompt": "The new canister builds, so can CI just save the current coverage to fix the failure?",
+      "expected_behaviors": [
+        "Identifies restock loss and add_stock as a possible rename",
+        "Requires intentional review before updating the baseline even when compilation succeeds"
       ]
     }
   ],

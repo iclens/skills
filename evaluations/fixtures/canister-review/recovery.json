@@ -1,0 +1,12 @@
+{
+  "workspace": "Workshop",
+  "network": "mainnet",
+  "source": "gu3oc-hqaaa-aaad7-qaaaq-cai",
+  "destination": "g5yf6-ryaaa-aaad7-qaaba-cai",
+  "snapshot": "0x0102",
+  "takenAt": "2026-03-10T09:00:00Z",
+  "externalTransfer": { "at": "2026-03-10T09:05:00Z", "status": "confirmed", "receipt": "example-block-14" },
+  "copy": { "operation": "example-copy-7", "status": "reconciliation_required", "confirmedPieces": 3, "nextPiece": "no reply" },
+  "destinationSnapshotsBeforeCopy": 9,
+  "destinationState": "running"
+}

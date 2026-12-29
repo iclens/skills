@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "cli": "0.2.0",
+  "cli": "0.4.0",
   "ok": true,
   "network": "mainnet",
   "canisters": [
     {
-      "name": "orders",
-      "canister": "gp6sh-5iaaa-aaad7-qaaca-cai"
-    },
-    {
       "name": "site",
       "canister": "gi7ut-qqaaa-aaad7-qaacq-cai"
+    },
+    {
+      "name": "orders",
+      "canister": "gp6sh-5iaaa-aaad7-qaaca-cai"
     }
   ],
   "destinations": {
@@ -18,8 +18,6 @@
     "metrics": "hms3b-jqaaa-aaad7-qaaeq-cai",
     "visitors": "hfrq5-7yaaa-aaad7-qaafa-cai"
   },
-  "namespace": "orders",
-  "scope": null,
   "targets": [
     {
       "name": "orders",
@@ -34,7 +32,7 @@
       "excluded": []
     }
   ],
-  "flush_seconds": 15,
+  "flush_seconds": 60,
   "min_severity": 9,
   "sampling": null,
   "frontend": {
@@ -47,7 +45,7 @@
     "errors": "unknown"
   },
   "installs": [
-    "@iclens/rum@0.1.4",
+    "@iclens/rum@0.3.0",
     "@icp-sdk/core@6.1.1"
   ],
   "output": ".iclens/connect-1",

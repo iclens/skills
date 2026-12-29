@@ -31,6 +31,8 @@ function frontmatter(path, text) {
   for (const line of block.split('\n')) {
     const [, indent, key, raw] = /^( {2})?([a-z-]+):(?: (.*))?$/.exec(line) ?? [];
     let value = raw ?? '';
+    if (Object.hasOwn(indent ? fields.metadata : fields, key) && key !== 'metadata')
+      fail(path, 'duplicate frontmatter field ' + key);
     if (value.startsWith('"')) {
       try {
         value = JSON.parse(value);
@@ -58,19 +60,24 @@ function checkFields(path, name, { metadata, ...fields }) {
     const length = fields[key]?.length ?? 0;
     if (length === 0 || length > limit) fail(path, `${key} has ${length} characters, expected 1 to ${limit}`);
   }
+  if (metadata.summary?.length > 120) fail(path, 'keep metadata.summary within 120 characters');
   if (!fields.license) fail(path, 'no license');
+  for (const key of ['title', 'category', 'summary', 'keywords']) {
+    if (!isText(metadata[key])) fail(path, 'missing metadata.' + key);
+  }
 }
 
 const anchors = (text) =>
   [...text.matchAll(/^#+ (.+)$/gm)].map(([, title]) =>
     title.toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, '').replaceAll(' ', '-'));
 
-function checkLinks(path, text) {
+function checkLinks(path, text, folder = root) {
   for (const [, link] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
     if (/^[a-z]+:/.test(link)) continue;
     const [file, anchor] = link.split('#');
     const target = file ? join(dirname(path), file) : path;
-    if (!existsSync(target)) fail(path, `broken link ${link}`);
+    if (relative(folder, target).startsWith('..')) fail(path, 'link leaves installed folder: ' + link);
+    else if (!existsSync(target)) fail(path, `broken link ${link}`);
     else if (anchor && !anchors(readFileSync(target, 'utf8')).includes(anchor)) fail(path, `no heading for ${link}`);
   }
 }
@@ -95,7 +102,7 @@ for (const name of skills) {
   if (fields) checkFields(entry, name, fields);
   for (const file of readdirSync(folder, { recursive: true }).filter((file) => file.endsWith('.md'))) {
     const text = readFileSync(join(folder, file), 'utf8');
-    checkLinks(join(folder, file), text);
+    checkLinks(join(folder, file), text, folder);
     checkSkillNames(join(folder, file), text);
   }
   if (!existsSync(join(root, 'evaluations', `${name}.json`))) fail(folder, 'no evaluation file');
@@ -127,7 +134,7 @@ for (const file of readdirSync(join(root, 'evaluations')).filter((file) => file.
     if (names.has(item.name)) fail(path, `${label} appears twice`);
     names.add(item.name);
     if ('fixture' in item) {
-      if (!isText(item.fixture) || !existsSync(join(fixtures, item.fixture))) {
+      if (!isText(item.fixture) || !/^[a-z0-9-]+$/.test(item.fixture) || !existsSync(join(fixtures, item.fixture))) {
         fail(path, `${label} has no fixture ${item.fixture}`);
       }
       unused.delete(item.fixture);
@@ -147,6 +154,9 @@ if (plugin && market) {
   }
   if (!isText(market.name) || !isText(market.owner?.name)) {
     fail(join(root, '.claude-plugin/marketplace.json'), 'needs a name and an owner name');
+  }
+  if (!/^\d+\.\d+\.\d+(-rc\.\d+)?$/.test(plugin.version) || entry?.version !== undefined) {
+    fail(join(root, '.claude-plugin/plugin.json'), 'set the release version once in plugin.json');
   }
   if (plugin.skills !== undefined || entry?.skills !== undefined) {
     fail(join(root, '.claude-plugin/plugin.json'), 'leave out skills, so that every folder in skills/ is included');

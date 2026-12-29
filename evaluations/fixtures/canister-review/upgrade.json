@@ -1,0 +1,18 @@
+{
+  "network": "local",
+  "workspace": "This browser",
+  "canister": "g5yf6-ryaaa-aaad7-qaaba-cai",
+  "controller": "g2zdk-4aaaa-aaad7-qaabq-cai",
+  "state": "running",
+  "moduleSha256": "abababababababababababababababababababababababababababababababab",
+  "expectedCurrentSha256": "abababababababababababababababababababababababababababababababab",
+  "candidateSha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+  "candidateInterface": "not supplied",
+  "stableStateCheck": "pending",
+  "startupArguments": "unknown",
+  "snapshotCount": 9,
+  "estimatedSnapshotMiB": 900,
+  "availableMemoryMiB": 600,
+  "subnetNodes": 13,
+  "pendingPayments": 2
+}

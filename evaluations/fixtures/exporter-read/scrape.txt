@@ -1,0 +1,5 @@
+HTTP/1.1 200 OK
+Content-Type: text/plain
+
+# TYPE iclens_target_read_success gauge
+iclens_target_read_success 0

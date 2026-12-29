@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "cli": "0.2.0",
+  "cli": "0.4.0",
   "ok": true,
   "signal": "logs",
   "manifest": ".iclens/connect-1/manifest.json",
@@ -19,7 +19,14 @@
     {
       "destination": "hfrq5-7yaaa-aaad7-qaafa-cai",
       "canister": "shop",
-      "state": "answered"
+      "state": "answered",
+      "log": {
+        "cut": "1",
+        "current": true,
+        "page_complete": true,
+        "count_complete": true,
+        "matching_records": "2"
+      }
     }
   ],
   "rows": [
@@ -31,9 +38,19 @@
       "severity_text": "WARN",
       "event_name": "checkout.declined",
       "body": null,
+      "timestamp": null,
+      "observed_timestamp": null,
+      "resource": {},
+      "resource_schema_url": "",
+      "instrumentation_scope": {
+        "name": "shop",
+        "version": "",
+        "attributes": {},
+        "schema_url": ""
+      },
       "attributes": {
-        "rpc.system.name": "icp",
-        "rpc.method": "checkout"
+        "rpc.method": "checkout",
+        "rpc.system.name": "icp"
       },
       "trace_id": "a0633ca6c3271ff25645595241000001",
       "span_id": "a0633ca6c3271ff2"
@@ -46,9 +63,19 @@
       "severity_text": "WARN",
       "event_name": "checkout.declined",
       "body": null,
+      "timestamp": null,
+      "observed_timestamp": null,
+      "resource": {},
+      "resource_schema_url": "",
+      "instrumentation_scope": {
+        "name": "shop",
+        "version": "",
+        "attributes": {},
+        "schema_url": ""
+      },
       "attributes": {
-        "rpc.system.name": "icp",
-        "rpc.method": "checkout"
+        "rpc.method": "checkout",
+        "rpc.system.name": "icp"
       },
       "trace_id": "187a4133d78996755645595241000001",
       "span_id": "187a4133d7899675"

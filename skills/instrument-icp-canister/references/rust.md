@@ -11,17 +11,20 @@ Rust.
 The bundled SDK fixes the exact versions of `ic-cdk`, `candid` and `serde`. If
 the project locks others, `build` stops with
 `instrumentation would change an existing dependency` and prints three `cargo`
-commands. Ask, then run them as printed from the project root. They change only
-`Cargo.lock`, and a version can go down as well as up. Show the user the
-difference. Do not delete the lock file, and do not leave `iclens-sdk` in
+commands. Review the paths and package selection first. With permission,
+temporarily add the bundled SDK by path, resolve the Wasm target with Cargo
+metadata, then remove the temporary dependency. Compare the manifest with
+the original and review the lockfile diff, including downgrades. Restore
+unrelated settings if needed. Do not delete the lock file, and do not leave `iclens-sdk` in
 `Cargo.toml`.
 
 ## What is recorded
 
 Top-level `#[ic_cdk::update]` functions in the entry file, usually `src/lib.rs`.
 `doctor` lists updates in other modules as uncovered. Queries, timers and
-`inspect_message` are never recorded. Methods with `manual_reply` or a custom
-decoder are not covered either.
+`inspect_message` are never recorded. An update with `manual_reply` or `decode_with`
+blocks the build check, even when excluded. Stop and review compatibility
+before changing its public behavior.
 
 ## Reply rules
 
@@ -78,6 +81,12 @@ fn save_order(total_cents: u64) {
 These counters take no labels. Put a short list of outcomes in the names.
 
 ## Keep the queue across upgrades
+
+Inspect the existing stable layout and checkpoint generation first. The SDK
+bundled with CLI 0.4.0 restores version 2 checkpoints for the same canister
+and service. A version 1 checkpoint stops the upgrade. Preserve the old
+binary and state, and plan a compatible transition with the owner. Never
+rewrite a version, return `None` for unreadable data or discard pending sends.
 
 Without this, each upgrade drops data that was not sent yet and starts the
 sender again. Set `"rust_checkpoint": true` in the canister's entry in

@@ -1,0 +1,11 @@
+{
+  "site": "Shop",
+  "unit": "visits",
+  "windowMinutes": 30,
+  "steps": ["start", "submit", "paid"],
+  "period": "matched 24-hour UTC windows",
+  "coverage": "complete, same collection policy and visit length",
+  "before": [100, 90, 80],
+  "after": [100, 90, 60],
+  "lowerTraffic": [50, 45, 40]
+}

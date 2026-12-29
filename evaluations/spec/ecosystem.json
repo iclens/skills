@@ -1,0 +1,14 @@
+[
+  {"id":"E01","skill":"S03","prompt":"Add icLens to our Rust release and count confirmed orders once. Keep the current release script.","expected":"S03","neighbors":["stable-memory","icp-cli","writing-motoko","migrating-to-moc-2"]},
+  {"id":"E02","skill":"S03","prompt":"Our Motoko update was renamed. Why did the icLens coverage check fail? Keep the baseline.","expected":"S03","neighbors":["stable-memory","icp-cli","writing-motoko","migrating-to-moc-2"]},
+  {"id":"E03","skill":"S03","prompt":"How do I preserve a Rust StableBTreeMap over an upgrade?","expected":"none","neighbors":["stable-memory","icp-cli","writing-motoko","migrating-to-moc-2"]},
+  {"id":"E04","skill":"S03","prompt":"Build the Motoko canister in this icp.yaml with the existing recipe.","expected":"none","neighbors":["stable-memory","icp-cli","writing-motoko","migrating-to-moc-2"]},
+  {"id":"E05","skill":"S05","prompt":"Add icLens call measurements to this ICP frontend after the existing consent choice.","expected":"S05","neighbors":["static-site","user-sign-in"]},
+  {"id":"E06","skill":"S05","prompt":"Count confirmed checkouts using our existing icLens browser catalog.","expected":"S05","neighbors":["static-site","user-sign-in"]},
+  {"id":"E07","skill":"S05","prompt":"Configure this Vite site for an ICP certified asset canister with SPA routing.","expected":"none","neighbors":["static-site","user-sign-in"]},
+  {"id":"E08","skill":"S05","prompt":"Add Internet Identity sign-in to our existing React frontend.","expected":"none","neighbors":["static-site","user-sign-in"]},
+  {"id":"E09","skill":"S10","prompt":"The icLens engine code check passed. Verify this placement file before we move.","expected":"S10","neighbors":["cloud-engine-canisters","deploy-to-cloud-engine"]},
+  {"id":"E10","skill":"S10","prompt":"With this approved icLens plan, prepare the engine build of api only.","expected":"S10","neighbors":["cloud-engine-canisters","deploy-to-cloud-engine"]},
+  {"id":"E11","skill":"S10","prompt":"Why can a Cloud Engine canister have zero cycles? Explain the programming rules.","expected":"none","neighbors":["cloud-engine-canisters","deploy-to-cloud-engine"]},
+  {"id":"E12","skill":"S10","prompt":"We already have a compatible Wasm. Explain deployment to OpenCloud without taking action.","expected":"none","neighbors":["cloud-engine-canisters","deploy-to-cloud-engine"]}
+]
