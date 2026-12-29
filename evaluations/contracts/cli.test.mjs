@@ -221,6 +221,7 @@ test('same receipt evidence, different read guarantees', () => {
   sample.producers[0].refused = '2026-03-10T14:10:00.000Z';
   assert.equal(capture(sample).producers[0].signals.logs.state, 'refused');
   sample.producers[0].accepted = null;
+  assert.equal(capture(sample).producers[0].signals.logs.state, 'refused');
   delete sample.producers[0].refused;
   assert.equal(capture(sample).producers[0].signals.logs.state, 'never');
 });

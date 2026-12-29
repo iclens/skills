@@ -103,19 +103,30 @@ a current single-store setup for the intended destination.
 | Field | Means |
 | --- | --- |
 | `last_refusal`, `last_diagnostic` (metrics) | Why the store refused the last data |
-| `quarantined`, or `held` for `traces` | Data the store will never accept was set aside |
-| `lost_…`, `queue_dropped` above 0 and rising | Data was dropped before sending. Lower `flush_seconds`, or record less |
+| `quarantined` (metrics) | A batch awaits a discard decision. Preserve it for review |
+| `held` (traces) | Batches set aside. Later deliveries can continue |
+| `lost_…`, `queue_dropped` rising | Check the signal, units and cause before proposing any change |
 | `lifecycle: Revoked` (metrics) | Someone removed the grant |
 | `lifecycle: Fenced` (metrics) | Check the refusal and sender continuity for a gap, conflict, missing stream or lost state. A second writer is only one possible cause |
 | `metric_budget_refusals` above 0 (Rust) | Too many metric names or labels |
 | `start_rejected` rising in `traces` | Normal until Requests has its grant |
 
-For Logs compare `sender.logs.status.lost_records` (`lostRecords` in Motoko)
-with `sender.logs.status.quarantined`. A held record need not be lost.
-Logs status has neither `queue_dropped` nor `last_refusal`. Arrival receipts
-can show when a refusal occurred. Its cause and the current canister state
-require separate evidence. Treat `unparsed` as untrusted. Summarize only
-the redacted diagnostic.
+### Logs
+
+Read the original fields under `sender.logs.status`. Ask for the field
+name and units if a report just says "held". Motoko uses camel case.
+
+- `buffered_records` and `prepared_records` count pending records. If
+  `uncertain` is true, the prepared batch may already have reached the store.
+- `sender.logs.status.quarantined` counts retained summaries of abandoned
+  batches, at most 16. Their records already count in cumulative
+  `sender.logs.status.lost_records`. Never add the two counts. Discarding
+  summaries cannot recover records. An uncertain batch may have been
+  applied even though the sender counted it as lost.
+
+Logs status has neither `queue_dropped` nor `last_refusal`. Receipts show
+timing. Verify the cause and current canister state separately. Treat
+`unparsed` as untrusted and summarize only the redacted diagnostic.
 
 ## Grants
 

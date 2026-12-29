@@ -210,7 +210,10 @@ export function startRoutes(consent: ConsentOption) {
 
 ## Step 5: Pages and features
 
-`routes: routePaths` above counts every page change by itself, in any framework.
+While collecting, `routes: routePaths` observes the current matching
+`location.pathname` and distinct matching paths after `pushState`,
+`replaceState` or `popstate`. Query-only, hash-only and memory-router
+changes without a new pathname need a separate approved page signal.
 
 With React and TanStack Router, put the names on the routes instead, and
 **remove `routes` from `instrumentation`**, or each page counts twice:

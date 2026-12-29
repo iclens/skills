@@ -38,7 +38,7 @@ module hashes independently of the receipt timestamps.
 | `unconfirmed` | An ordinary read could not confirm a receipt or grant. Allow for lag. Leave access and deployment alone. |
 | `never` | No acceptance in the strict-mode result. Check the Performance status timer, eligible updates, sampling or a consenting visit. |
 | `missing_grant` | A strict check found no sender grant. Ask the authorized manager to review that producer and destination. |
-| `refused` | A refusal is newer than the last acceptance or there is no acceptance. Compare times and inspect sender status before more traffic. |
+| `refused` | A refusal exists and is newer than any acceptance. Without either timestamp, check `unconfirmed` or `never`. Compare times and inspect sender status before more traffic. |
 | `no_access` | This reader cannot see the answer. Ask for an authorized reader or a console check. Arrival remains unknown. |
 | `unavailable` | Report which read or module check failed. Preserve any visible receipts and the uncertainty. |
 | `not_deployed` | The module differs. Check the release history and any later fixes. Rebuild current source after approval when needed. Never roll back to make the check pass. |
