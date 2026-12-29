@@ -86,9 +86,13 @@ or access.
 For canisters matched by network and principal, the file supplies the name
 and tags. Entries found only here stay. Review changes before import.
 
-For **Local** from the hosted console use the replica's HTTP gateway port
-on `localhost`, `*.localhost` or `127.0.0.1`. A listening address such as
-`0.0.0.0` is unsuitable. Check the browser's local network permission.
+**Local.** Use Local only with a replica you run yourself. Verify who runs
+it before suggesting any connection. Never forward or proxy someone
+else’s replica through a local address. If unsure, stop and use the demo.
+
+For your own replica on this computer, use its HTTP gateway port on
+`localhost`, `*.localhost` or `127.0.0.1` from the hosted console.
+Check the browser’s local network permission.
 Use a dedicated local CLI identity with no mainnet authority. Delegations
 carry no network restriction. icLens checks the selected network before
 using a grant, but the signature itself can work across networks.

@@ -54,6 +54,9 @@ test('console labels, roles, Goals boundaries and linked documentation', async (
   assert(!sender.includes('Settings › Data connections'));
 
   const tutor = read(join(root, 'skills/iclens-tutor/SKILL.md'));
+  const signIn = read(join(app, 'sites/docs/src/content/docs/start/sign-in.mdx'));
+  const localRule = 'Use Local only with a replica you run yourself.';
+  assert(signIn.includes(localRule) && tutor.includes(localRule));
   const links = [...tutor.matchAll(/\| \/(.*?)\/(?:#[\w-]+)? \|/g)];
   assert.equal(links.length, 11);
   const { stopWords, progressWords, approveLabel } = await load('places/applications/setupWords.ts');
