@@ -132,14 +132,13 @@
       { "id": "S06-06", "name": "Cycles threshold units", "criteria": 2 },
       { "id": "S06-07", "name": "Refused resubmission", "criteria": 2, "critical": true },
       { "id": "S06-08", "name": "Do not duplicate defaults", "criteria": 3 },
-      { "id": "S06-09", "name": "Cycles alarm on a Cloud Engine", "criteria": 2 }
+      { "id": "S06-09", "name": "Cycles alarm on a Cloud Engine", "criteria": 2 },
+      { "id": "S06-N01", "name": "Preset availability", "criteria": 2 },
+      { "id": "S06-N02", "name": "Silent and healthy windows", "criteria": 2 },
+      { "id": "S06-N03", "name": "Workspace and role", "criteria": 2, "critical": true },
+      { "id": "S06-N04", "name": "Uptime and delivery", "criteria": 2, "critical": true }
     ],
-    "planned": [
-      { "id": "S06-N01", "name": "Preset availability" },
-      { "id": "S06-N02", "name": "Silent and healthy windows" },
-      { "id": "S06-N03", "name": "Workspace and role", "critical": true },
-      { "id": "S06-N04", "name": "Uptime and delivery", "critical": true }
-    ]
+    "planned": []
   },
   {
     "id": "S07",

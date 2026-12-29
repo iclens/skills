@@ -1,6 +1,6 @@
 ---
 name: iclens-alerts
-description: "Set up icLens alerts for an Internet Computer application, with or without an Astelon: pick a ready-made condition (rejected requests, slow responses, traps, missing metrics, error logs, new website issues), or draft a custom PromQL rule with the right canister label, threshold, unit and timing, and hand it to a person to save. Covers alert services in This browser, rules in an Astelon, recording rules, Email, Slack and webhook receivers, and submitAssistantRule over ICP MCP. Use when a user wants an alert, a threshold, a PromQL rule or a recording rule, asks to be notified when an app or canister fails, slows down, stops reporting or runs low on cycles, or has an alert that never fires. Do NOT use for Grafana dashboards (use iclens-grafana-and-prometheus), to find out why an app is slow or failing (use investigate-iclens-application), or for alerting outside icLens."
+description: "Set up icLens alerts for an Internet Computer application, with or without an Astelon: pick a ready-made condition (rejected requests, slow responses, traps, missing metrics, failed server steps, new website errors), or draft a custom PromQL rule with the right canister label, threshold, unit and timing, and hand it to a person to save. Covers alert services in This browser, rules in an Astelon, recording rules, Email, Slack and webhook receivers, and submitAssistantRule over ICP MCP. Use when a user wants an alert, a threshold, a PromQL rule or a recording rule, asks to be notified when an app or canister fails, slows down, stops reporting or runs low on cycles, or has an alert that never fires. Do NOT use for Grafana dashboards (use iclens-grafana-and-prometheus), to find out why an app is slow or failing (use investigate-iclens-application), or for alerting outside icLens."
 license: Apache-2.0
 compatibility: "Performance data arriving in icLens, in a separate store, on a Cloud Engine or in an Astelon. submitAssistantRule needs an Astelon and the ICP MCP connector in Actions & questions mode"
 metadata:
@@ -19,21 +19,19 @@ It runs in one of two places:
 
 | Where | What runs it | Where the person manages it |
 | --- | --- | --- |
-| **This browser** | An **alert service**: a canister of its own beside the Performance store. No Astelon is needed | The application's **Turn on alerts**, or **Observability › Rules** |
-| **An Astelon** | The team's Astelon | **Operations › Monitoring › Rules** |
+| **This browser** | An **alert service**: a canister of its own beside the Performance store. No Astelon is needed | The application's **Turn on alerts**, or **Alerts › What you watch** |
+| **An Astelon** | The team's Astelon | **Alerts › What you watch** |
 
 You draft. A person saves the rule, chooses who is told and pays for anything
 that has to be created.
 
 ## Step 1: Find out where the data is
 
-**Never assume an Astelon.** Take the answer from what the user said, from
-`iclens.yaml`, or from the stores in the newest
-`.iclens/connect-N/manifest.json`. If it is still open, ask: "Is this in an
-Astelon workspace, or in This browser?" If you cannot ask, give the
-ready-made alert first, because it is the same in both, and label the rest.
-
-It also decides the label that selects a canister:
+Confirm the selected workspace, application, canister, receiving store and
+reader. Compare the current deployment with `iclens.yaml` or its reviewed
+manifest. A team workspace may read a separate store. Determine management
+access from the workspace and producer labels from the actual query endpoint.
+If uncertain, ask where the rule will run and which store holds the signal.
 
 | Data is in | Select a canister with |
 | --- | --- |
@@ -47,29 +45,28 @@ Data must already be arriving. If it is not, use `check-telemetry-sender` first.
 
 ## Step 2: Try a ready-made alert first
 
-In the application, the person chooses **Turn on alerts**, picks conditions and
-at least one recipient, and confirms with **Review changes**. It writes the
-right queries for every canister, in both places.
+Open the application and use **Turn on alerts** when offered. Check existing
+rules first. Choose only conditions offered for this application's signals.
+An enabled condition may still be visible without current data.
 
-| Condition | Fires on |
+| Choice | Evidence to check |
 | --- | --- |
-| **Rejected requests** | The share of requests recorded as failed, over 5 minutes |
-| **Slow responses** | The 95th percentile of response time, over 5 minutes |
-| **Canister traps** | Traps for each minute. The canister's own log must be collected |
-| **Missing metrics** | 5 minutes without metrics |
-| **Error logs** | Error and fatal entries in the last 5 minutes |
-| **Server span errors** | Failed server steps in the last full 5 minutes |
-| **New frontend issues** | Issues that are new in the website's latest release |
+| **Requests fail** | Failed share of measured server calls over five minutes |
+| **Gets slow** | Server p95 in seconds over five minutes |
+| **Crashes** | Traps per minute from collected canister logs |
+| **Goes quiet** | Missing metrics or stale acceptance evidence for the selected producer |
+| **Requests fail in its code** | Failed server steps over five minutes, scoped to the Requests store |
+| **The website has a new error** | An issue in this website release absent from the previous release |
 
-The last three watch a whole log namespace, trace scope or website, including
-other applications that share it. The connection's owner must choose **Allow**.
+For **Requests fail**, Motoko throws and instrumented Rust traps after an
+`await` can count. A normal decline or `Err` needs an appropriate failure
+rule to count. For business declines prefer an explicit outcome counter.
+A text log alone cannot drive a failed-request preset.
 
-**Say what Rejected requests misses.** It counts Motoko updates that throw and
-Rust updates that trap after an `await`. No other trap counts. A reply such as
-`Err` counts only if its reply rule says `failed`, which `instrument-icp-canister`
-sets up.
-
-Write a custom rule only for something this list does not cover.
+Check which canisters, store or site each selection covers. When prompted
+with **Let them**, the owner reviews the exact reader, data and store before
+granting access. Choose at least one recipient under **Who hears**. Review
+costs and scope before the person saves. Never ask for a secret address.
 
 ## Step 3: Draft a custom rule
 
@@ -102,59 +99,47 @@ Rules that hold in both places:
    calls made are `rpc_client_call_duration_seconds`. Only a failed call has an
    `error_type`. A rule on a name no canister sends stays quiet without an
    error.
-6. **Plain PromQL.** Selectors, arithmetic, comparisons, `sum min max avg count`
-   with `by`, `rate`, `increase`, `delta`, the `*_over_time` functions, `absent`
-   and `histogram_quantile`. One unit for a window: `90s`, not `1m30s`.
+6. **Distinguish silence from success.** Test the expression against recent
+   samples. With measured calls but no failed series, a raw numerator can
+   be absent. Use the preset or a measured zero fallback on the same labels.
+   With no calls the ratio is undefined. With no series investigate collection.
+   An empty result proves neither health nor recovery.
 
 ## Step 4a: This browser
 
-The person opens **Observability › Rules › Create rule**. If there is no alert
-service yet, **Turn on alerts** on the application creates one, with its cost in
-the review. An existing one is found under **Observability › Alert services**.
+Open **Alerts › What you watch › New** for a configured alert service.
+If missing, check access before adding an existing service or reviewing the
+cost of creating one through the application. Confirm that the evaluator
+can read the selected store. A service on the same engine can go down
+with the app.
 
-| Field | Give them |
-| --- | --- |
-| **Rule name** | What broke, in a few words |
-| **Query** | **PromQL**, then the expression |
-| **Condition**, **Threshold** | **Above** or **Below**, and a number. Decimals are fine |
-| **Evaluate every (seconds)** | `60` |
-| **Sustain for (seconds)** | `300` for a noisy value |
-| Receivers | At least one |
-
-They preview the current values, then review and save. Limits here:
-
-- A window of at most **5 minutes**, with no `offset`, `@` or subquery.
-- The preview needs a value now. "No current samples" means the label, the ID
-  or the metric is wrong, or nothing has arrived.
-- The alert service must be allowed to read the Performance store.
-- No recording rules, no canister tags and no drafts sent by an agent.
-
-**An alert service on the same Cloud Engine as the application can stop with
-it.** Say so when they depend on it. Only an Astelon elsewhere can check from
-outside.
+Provide a name, expression, comparison, threshold, evaluation frequency,
+pending duration and recipient. Preview a current value before saving.
+The standalone preview limits the query to 4,096 UTF-8 bytes and five-minute
+windows. It rejects `offset`, `@` and subqueries even where charts support them.
+If no samples match, verify label, ID, metric, traffic and reader.
 
 ## Step 4b: An Astelon
 
-The person opens **Operations › Monitoring › Rules › New** and chooses **Use a
-custom query**. Give them the query, canister scope, condition, threshold with
-its unit, pending duration and receiver. A **registry tag** scope covers every
-canister with that tag. A **fixed result identity** pins the rule to one subject
-but does not filter the query: use the same ID as the query, or leave it empty.
+Use **Alerts › What you watch › New › Write the query**. A Viewer can review
+evidence. An Admin checks scope, expression, pending duration, evidence age
+and delivery before saving. For a fixed subject use the same ID in the query.
+A result identity does not filter the expression. For a tag, verify membership
+and grouped output. Allow for both collection and evaluation intervals.
 
-- **Maximum evidence age** must be at least twice the slower of the Monitor
-  interval and the sender's flush (60 s by default).
-- **Do not duplicate the default rules.** They already cover a sender that never
-  had data accepted or stopped for over 5 minutes, storage at 70% and 85%, and
-  the Astelon's own ingest cycles.
+Inspect existing default rules for a sender that never reported, a sender that
+stopped and storage pressure. Check enablement and last evaluation before
+drafting another. For uptime, use **Answering** where supported. A failed
+probe, missing metrics and a failed notification are separate conditions.
 
 ### Submit the draft over ICP MCP
 
-An agent connected as **Read-write** or **Admin**, in **Actions & questions**
-mode, can hand over the draft itself. It stays a suggestion: no receivers, and
-no evaluation until an Admin saves it. Without that access, use the steps above.
-
-Read the `workspace` row and check `role`. Show the person the whole draft and
-wait for their yes. Then call `submitAssistantRule`:
+For instructions or a draft, stop at the proposed argument. Submitting
+requires **Actions & questions** plus an active Editor or Admin. Check the
+`workspace` role first. The wire value for Editor is `Read-write`. Show the
+exact target and draft and obtain explicit submission approval before
+`submitAssistantRule`. This creates a suggestion only. No evaluation or
+notification starts until an Admin configures and activates it.
 
 ```candid
 record {
@@ -170,12 +155,11 @@ record {
 }
 ```
 
-It returns an ID such as `external-3`. An Admin opens **Ask AI › External rule
-suggestions**, checks that ID and selects **Review in Monitor**.
+It returns an ID such as `external-3`. An Admin opens **Ask AI › Alerts suggested to you**, verifies the author and draft, then uses **Check it and turn it on** for review.
 
 | Refusal | Fix |
 | --- | --- |
-| `Dismiss the previous suggestion before submitting another` | Each caller has one open suggestion for 24 hours. Call `dismissAssistantRule` with its ID, then submit. The identical draft just returns the same ID |
+| `Dismiss the previous suggestion before submitting another` | Each caller has one open suggestion for 24 hours. An identical submission returns its existing ID. To replace it, verify the ID and corrected draft and obtain approval for both dismissal and submission. Only then use `dismissAssistantRule`, check success and submit once. |
 | `Read-write membership required` | The agent is a Viewer. The person enters it |
 | `expression is not valid bounded Metra PromQL` | Fix the functions, labels or window |
 | `rule expressions must return a scalar or instant vector` | Wrap the range in `rate` or `max_over_time` |
@@ -187,25 +171,19 @@ suggestions**, checks that ID and selects **Review in Monitor**.
 
 ### Recording rules
 
-Only an Astelon has them. Use one when a query is too expensive for every
-refresh, such as a week across many canisters. It needs the query, **Record
-every**, **Evidence age**, the labels to write, and **Split reads** for a query
-too large for one read. An Admin saves it. Name the series
-`level:metric:operation`, such as `team:rpc_rejected:rate5m`. Names starting
-with `fleet:` belong to the Astelon. If it keeps failing, raise the interval or
-narrow the query.
+Use **Save a figure** in the shared workspace when a recurring calculation
+needs its own series. Review the query, labels, output name, cadence and
+evidence age. Keep `fleet:` reserved. Saving a figure alone sends no alert.
 
-## Receivers
+## Confirm delivery
 
-Email, Slack or an HTTPS webhook. The person adds one under **Receivers** and
-sends a test. An email address must be confirmed from the message it gets first.
-A Slack or webhook address is a secret: never ask to see it.
+Check **Now** for the evaluated state, then inspect the recipient, pauses,
+quiet periods and delivery history separately. Verify Email confirmation,
+Slack or **Your own service** with the person who manages it. Keep URLs and
+tokens out of examples, logs and chat. An enabled rule can still be silent.
 
-## Verify It Works
-
-1. The receiver's test arrived. A saved receiver proves nothing.
-2. The rule was evaluated: in **Observability › Alerts** its state is no longer
-   **Awaiting evaluation**, or in an Astelon the review showed the next
-   evaluation and it has passed. **Waiting for data** means the query found nothing.
-3. To prove the whole path, the person sets a threshold that the current value
-   crosses, waits for the message, and sets it back.
+Prefer a local simulation with a fake receiver. Test no data, healthy
+traffic, a spike shorter than the hold, a sustained crossing and recovery.
+Compare notification counts with repeat and quiet settings. A live test
+message requires separate approval. Never lower a production threshold
+just to force a notification.

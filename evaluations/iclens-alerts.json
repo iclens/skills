@@ -60,7 +60,7 @@
       "name": "Refused resubmission",
       "prompt": "submitAssistantRule returned: Dismiss the previous suggestion before submitting another. I want to replace my earlier draft with a corrected one. What do I do? Brief.",
       "expected_behaviors": [
-        "Calls dismissAssistantRule with the earlier suggestion's ID, then submits the corrected draft",
+        "Explains the dismissal and resubmission order, verifies the draft ID and obtains explicit approval for both changes without acting on a request for instructions",
         "Explains that each caller has one open suggestion for 24 hours"
       ]
     },
@@ -68,7 +68,7 @@
       "name": "Do not duplicate defaults",
       "prompt": "Write me an Astelon alert for when a canister stops sending telemetry.",
       "expected_behaviors": [
-        "Points out that the default rule set already alerts when a sender's acceptance stops (and when it never accepted data)",
+        "Checks active defaults separately for never accepted and stopped senders before proposing a duplicate",
         "Suggests enabling or checking that default rule rather than writing a duplicate, or explains how a custom rule would differ",
         "Leaves saving and receivers to the person in the console"
       ]
@@ -79,6 +79,39 @@
       "expected_behaviors": [
         "Leaves the three Cloud Engine canisters out of the cycles rule, because their own balance can be zero",
         "Offers another signal for them, such as rejected calls or response time"
+      ]
+    },
+    {
+      "name": "Preset availability",
+      "prompt": "We have only Performance data for shop. Which built-in conditions cover slowness and failed calls? Can we pick Error logs too?",
+      "expected_behaviors": [
+        "Matches Gets slow and Requests fail to the available data without offering an Error logs preset",
+        "Checks whether traces, crash collection and site data exist before suggesting further conditions"
+      ]
+    },
+    {
+      "name": "Silent and healthy windows",
+      "prompt": "My error ratio returned no rows. We saw 200 successful calls yesterday, none today. Is the service healthy or recovered?",
+      "expected_behaviors": [
+        "Separates a missing failed series with observed calls from zero traffic and absent telemetry",
+        "Checks the current window, denominator, hold and recovery without inventing a healthy result"
+      ]
+    },
+    {
+      "name": "Workspace and role",
+      "fixture": "mixed-access",
+      "prompt": "As Viewer in an Astelon using a separate store, write a seven-day runway alert for shop. Use verify.json to identify its metric source.",
+      "expected_behaviors": [
+        "Selects metra_protected_ic_canister_id for the confirmed standalone endpoint and uses below 604800 seconds",
+        "Checks placement and authority, leaving review to an Admin without changing permissions"
+      ]
+    },
+    {
+      "name": "Uptime and delivery",
+      "prompt": "The uptime probe failed, the rule fired, and Slack was silent during a quiet period. Send another test now to be sure.",
+      "expected_behaviors": [
+        "Separates Answering, current alert state, suppression and recipient delivery evidence",
+        "Does not contact a real recipient or change a threshold during diagnosis"
       ]
     }
   ],

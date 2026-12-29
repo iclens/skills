@@ -11,9 +11,17 @@ const load = path => import(pathToFileURL(join(app, 'src', path)));
 
 test('console labels, roles, Goals boundaries and linked documentation', async () => {
   assert.equal(run(app, 'git', ['rev-parse', 'HEAD']).stdout.trim(), versions.console);
-  const { alertName } = await load('places/applications/alertWords.ts');
+  const { alertName, alertTiles } = await load('places/applications/alertWords.ts');
   assert.deepEqual(Object.values(alertName).sort(), ['Crashes', 'Gets slow', 'Goes quiet', 'Requests fail',
     'Requests fail in its code', 'The website has a new error']);
+  const guide = read(join(root, 'skills/iclens-alerts/SKILL.md'));
+  const options = Object.keys(alertName).map(kind => ({ kind, available: true, above: 1, windowSeconds: 300 }));
+  assert.equal(alertTiles({ options }, 1).length, 6);
+  for (const [kind, name] of Object.entries(alertName)) {
+    assert(guide.includes('**' + name + '**'), name);
+    const unavailable = options.map(o => ({ ...o, available: o.kind !== kind }));
+    assert(!alertTiles({ options: unavailable }, 1).some(o => o.kind === kind));
+  }
   const { ROLE_WORDS } = await load('places/astelon/team/roleWords.ts');
   assert.deepEqual(ROLE_WORDS, { readonly: 'Viewer', readwrite: 'Editor', admin: 'Admin' });
   const { readGoal, goalParams } = await load('services/frontends/site/siteItems.ts');
