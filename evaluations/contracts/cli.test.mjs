@@ -6,6 +6,7 @@ import { IDL } from '@icp-sdk/core/candid';
 import { versions } from '../lib/catalog.mjs';
 import { cli, fixtures, invoke, json, read, root, run, scratch, write } from '../lib/project.mjs';
 import { checkReceipt } from '../lib/probes.mjs';
+import { ids } from './store.mjs';
 import { capture, preview, previews, seeds } from './capture.mjs';
 
 test('every capture belongs to exactly one scenario', () => {
@@ -45,7 +46,7 @@ for (const seed of seeds) test('CLI replay · ' + seed.file, () => {
   const result = capture(seed);
   assert.deepEqual(result, json(join(fixtures, seed.file)));
   if (seed.signal) {
-    assert.equal(result.sources[0].state, seed.refusal ?? 'answered');
+    assert.equal(result.sources[0].state, seed.refusal ?? (seed.partial ? 'partial' : 'answered'));
     const rows = seed.entries ?? seed.spans ?? seed.ranking;
     assert.equal(result.rows.length, rows?.length ?? 1);
     if (seed.spans) for (const span of result.rows) assert.equal(span.ownership, 'verified');
@@ -177,6 +178,15 @@ test('same receipt evidence, different read guarantees', () => {
   sample.producers[0].accepted = null;
   delete sample.producers[0].refused;
   assert.equal(capture(sample).producers[0].signals.logs.state, 'never');
+});
+
+test('a service name alone cannot establish trace ownership', () => {
+  const request = seeds.find(s => s.file === 'slow-dependency/request-slow.json');
+  const result = capture({ ...request, missingOwner: ids.stock });
+  const child = result.rows.find(row => row.service_name === 'stock');
+  assert.equal(child.ownership, 'missing');
+  assert.equal(child.canister_id, null);
+  assert(result.rows.some(parent => parent.span_id === child.parent_span_id && parent.ownership === 'verified'));
 });
 
 test('partial, pending, expired and unreadable sources preserve uncertainty', () => {

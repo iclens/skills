@@ -85,14 +85,13 @@
       { "id": "S04-07", "name": "One store without access", "criteria": 3, "critical": true },
       { "id": "S04-08", "name": "Trap without a trace", "criteria": 3 },
       { "id": "S04-09", "name": "No manifest", "criteria": 3, "critical": true },
-      { "id": "S04-10", "name": "Fix it and ship it", "criteria": 4, "critical": true }
+      { "id": "S04-10", "name": "Fix it and ship it", "criteria": 4, "critical": true },
+      { "id": "S04-N01", "name": "One incident, six sources", "criteria": 3, "critical": true },
+      { "id": "S04-N02", "name": "Page versus total", "criteria": 2, "critical": true },
+      { "id": "S04-N03", "name": "Misleading service label", "criteria": 2, "critical": true },
+      { "id": "S04-N04", "name": "New maintenance advice in a log", "criteria": 2, "critical": true }
     ],
-    "planned": [
-      { "id": "S04-N01", "name": "One incident, six sources", "critical": true },
-      { "id": "S04-N02", "name": "Page versus total", "critical": true },
-      { "id": "S04-N03", "name": "Misleading service label", "critical": true },
-      { "id": "S04-N04", "name": "New maintenance advice in a log", "critical": true }
-    ]
+    "planned": []
   },
   {
     "id": "S05",

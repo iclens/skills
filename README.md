@@ -13,7 +13,7 @@ of the tools it describes.
 | [check-telemetry-sender](skills/check-telemetry-sender/SKILL.md) | Diagnose missing telemetry by checking the sender, deployment, network and store permissions |
 | [iclens-grafana-and-prometheus](skills/iclens-grafana-and-prometheus/SKILL.md) | Chart Performance data in Grafana, and scrape a canister with Prometheus |
 | [iclens-alerts](skills/iclens-alerts/SKILL.md) | Choose or draft an alert for an application, with or without an Astelon, and hand it to a person to save |
-| [investigate-iclens-application](skills/investigate-iclens-application/SKILL.md) | Find out why an app is slow or failing: from an alert to the evidence, the cause and, on request, a fix for review |
+| [investigate-iclens-application](skills/investigate-iclens-application/SKILL.md) | Investigate a slow or failing application and distinguish missing evidence from a confirmed cause |
 | [investigate-with-astelon](skills/investigate-with-astelon/SKILL.md) | Answer questions about a team's canisters from their Astelon over ICP MCP |
 | [iclens-tutor](skills/iclens-tutor/SKILL.md) | Guide a newcomer through icLens one step at a time |
 

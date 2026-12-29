@@ -36,7 +36,7 @@ function metrics({ samples, labels, partial }) {
     { result, execution: { complete: !partial } });
 }
 
-function logs({ entries }) {
+function logs({ entries, partial }) {
   const attributes = Vec(Tuple(Text, Variant({ string: Text })));
   const present = Variant({ present: blob });
   const absent = Variant({ absent: I.Null });
@@ -57,7 +57,7 @@ function logs({ entries }) {
     },
   }));
   return ok(Record({ hits: Vec(hit), cut: Nat, count: Opt(Nat), complete: Bool, current: Bool, countComplete: Bool }),
-    { hits, cut: 1n, count: [BigInt(hits.length)], complete: true, current: true, countComplete: true });
+    { hits, cut: 1n, count: [BigInt(hits.length)], complete: true, current: !partial, countComplete: true });
 }
 
 function ranking({ ranking }) {
@@ -109,5 +109,5 @@ export function replies(seed) {
   if (seed.signal === 'metrics') return { query_promql_range: metrics(seed) };
   if (seed.ranking) return { ranked_traces: ranking(seed) };
   return { lookup_trace_page: lookup(seed), ...Object.fromEntries(Object.values(ids).map((id, i) =>
-    ['owner' + (i + 1), ok(Opt(I.Principal), [Principal.fromText(id)])])) };
+    ['owner' + (i + 1), ok(Opt(I.Principal), seed.missingOwner === id ? [] : [Principal.fromText(id)])])) };
 }

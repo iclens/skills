@@ -78,7 +78,7 @@ if (import.meta.main) {
   }
   for (const seed of seeds) {
     const out = capture(seed);
-    assert(seed.signal ? out.sources?.[0]?.state === (seed.refusal ?? 'answered') : out.producers?.length &&
+    assert(seed.signal ? out.sources?.[0]?.state === (seed.refusal ?? (seed.partial ? 'partial' : 'answered')) : out.producers?.length &&
       out.producers.every(p => Object.values(p.signals).every(s => s.state !== 'unavailable')), JSON.stringify(out));
     write(join(fixtures, seed.file), out);
   }

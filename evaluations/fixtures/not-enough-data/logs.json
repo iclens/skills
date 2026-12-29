@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "cli": "0.4.0",
-  "ok": true,
+  "ok": false,
   "signal": "logs",
   "manifest": ".iclens/connect-1/manifest.json",
   "network": "mainnet",
@@ -14,20 +14,28 @@
     "bytes": 262144,
     "window_seconds": 604800
   },
-  "truncated": false,
+  "truncated": true,
   "sources": [
     {
       "destination": "hfrq5-7yaaa-aaad7-qaafa-cai",
       "canister": "shop",
-      "state": "answered",
+      "state": "partial",
       "log": {
         "cut": "1",
-        "current": true,
+        "current": false,
         "page_complete": true,
         "count_complete": true,
         "matching_records": "0"
-      }
+      },
+      "message": "The log store hfrq5-7yaaa-aaad7-qaafa-cai returned a partial view. Retry the query before treating missing rows as absent."
     }
   ],
-  "rows": []
+  "rows": [],
+  "reasons": [
+    {
+      "code": "unavailable",
+      "message": "logs in hfrq5-7yaaa-aaad7-qaafa-cai: The log store hfrq5-7yaaa-aaad7-qaafa-cai returned a partial view. Retry the query before treating missing rows as absent.",
+      "target": "shop"
+    }
+  ]
 }
