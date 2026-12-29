@@ -11,7 +11,7 @@ test('the published payment example passes the same CLI probe as an agent answer
   checkPaymentRules(JSON.parse(rules));
   assert.deepEqual(JSON.parse(failed), { method: 'pay', variant: 'Err', failed: true });
   const recipe = parse(blocks(canister, 'yaml')[0]);
-  assert.deepEqual(recipe.canisters[0].build.steps[0].commands, ['npm exec -- iclens build shop']);
+  assert.deepEqual(recipe.canisters[0].build.steps[0].commands, ['npm exec --no -- iclens build shop']);
 });
 
 test('the OQL examples select a bounded workspace, fleet and time range', () => {
@@ -42,6 +42,9 @@ test('Grafana, Prometheus and alert examples use protected credentials and known
   const [promql] = blocks(grafana, 'promql');
   const [rule] = blocks('iclens-alerts', 'candid');
   assert.match(rule, /threshold = 5 : nat;/);
+  const downtime = read(join(root, 'skills/iclens-alerts/SKILL.md')).split('\n')
+    .find(line => line.includes('iclens_canister_status_code'));
+  assert.match(downtime, /source="monitor"/);
   assert.match(promql, /sum by \(le, rpc_method\)/);
   const names = new Set(read(join(root, 'node_modules/@iclens/cli/sdk/tools/metric-names.tsv'))
     .split('\n').map(line => line.split('\t')[3]));

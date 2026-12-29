@@ -1,6 +1,6 @@
 ---
 name: instrument-icp-frontend
-description: "Make icLens visitor measurement a lasting part of a website or web app that uses the Internet Computer, with @iclens/rum: consent and a privacy setting, visitors and sessions, page views and Web Vitals, errors, features, canister call times, business events, Goals, source maps, feature flags, surveys and opt-in replay, with every name kept once in iclens.catalog.json. Works wherever the collector's data goes: an Astelon, a Cloud Engine or a separate store. Use when a user wants any of these from real browsers in icLens, needs new events to measure drop-off, says RUM or frontend analytics for an ICP site, asks to track a click, an order or another event on a site that has @iclens/rum or iclens.catalog.json, or sees refused_code. For existing website results use investigate-iclens-website. Do NOT use for a first look from an ic1_ setup code (use connect-iclens-application), for canister code (use instrument-icp-canister), for other analytics products, or for a consent banner without icLens."
+description: "Use when adding icLens browser analytics to an ICP website with @iclens/rum or Vite. Configure consent and approved events, diagnose missing error groups or set up experiments and replay. For existing visit data use investigate-iclens-website."
 license: Apache-2.0
 compatibility: "@iclens/rum 0.3.0 with the Vite entry, Node 24.22.2, Vite 7 or 8, TypeScript; TanStack Router 1.121.34 or later for the React provider"
 metadata:
@@ -122,7 +122,7 @@ already, start with the codes it holds, or old reports change their meaning.
 Generate the types and include both files in the proposed change.
 
 ```bash
-npm exec -- iclens-rum catalog build --module src/iclens.catalog.ts
+npm exec --no -- iclens-rum catalog build --module src/iclens.catalog.ts
 ```
 
 ## Step 4: Start it, following the site's consent
@@ -137,8 +137,10 @@ import { consentManager } from './consentManager'; // the site's own
 export function startAnalytics() {
   if (!settings) return; // no collector in this build
   rum.start({
-    ...settings.connection,
     ...ceilings,
+    ...settings.connection,
+    // Only with a matching approved grouping policy:
+    events: { ...ceilings.events, errors: { origins: ['handled'] } },
     policyApproved: true,
     accounting: { visitors: true, sessions: true }, // step 8
     consent: {
@@ -159,9 +161,15 @@ export function startAnalytics() {
 }
 ```
 
-Call it once in the browser's entry file, not on a server. `subscribe` returns
-the function that stops listening. If the site only stores a choice in
-`localStorage` as `granted` or `denied`, use `consent: { storageKey: 'its-key' }`.
+Start once in the browser. Have `subscribe` notify on every choice and
+return its unsubscribe function. For a stored choice, `storageKey` reads
+at startup and follows changes from other tabs. Same-tab writes alone leave
+tracking active. Have the control call `await rum.setTrackingConsent(choice)`
+for each change, or use the manager above. Test refusal without reloading.
+
+`errors: true` counts errors. The `events.errors.origins` line opts into
+grouping handled errors with `captureError`. Remove it unless the site and
+matching collector policy approve that data. Test an approved synthetic error before release.
 
 Withdrawal stops collection and requests deletion of eligible visitor and
 session records. Aggregates can remain. Verify the result before promising deletion.
@@ -250,7 +258,9 @@ before proposing new instrumentation.
 
 ## Step 10: Review collector rules
 
-On `refused_code` match the active site, build and collector rules. Follow
+For metrics, `refused_code` signals a code outside policy. For events check
+`rum.current?.status().events` and `rejected`, including the active site,
+build and collector revision. Follow
 [Collector policies](references/collector-policies.md) before release.
 Never renumber an event to bypass a rejection.
 
@@ -268,10 +278,10 @@ identify the missing support. Use only the requested guide.
 ## Step 11: Check in CI
 
 ```bash
-npm exec -- iclens-rum catalog build --module src/iclens.catalog.ts
+npm exec --no -- iclens-rum catalog build --module src/iclens.catalog.ts
 git diff --exit-code src/iclens.catalog.ts
 git show origin/main:iclens.catalog.json > published.json
-npm exec -- iclens-rum catalog check --against published.json
+npm exec --no -- iclens-rum catalog check --against published.json
 ```
 
 This fails when the generated file is old, or a published code changed, was
@@ -288,4 +298,4 @@ no measurements should be sent. A few minutes after agreeing, the visit shows
 in the site's visit reports if accounting and policy permit it.
 
 If nothing arrives, check in this order: the build had both variables, the
-visitor agreed, `connect-src` allows the host, no `refused_code`. Check the collector, site number, active policy and revision. Report the first failing step.
+visitor agreed, `connect-src` allows the host, then compare metric and event diagnostics with the active policy. Report the first failing step.

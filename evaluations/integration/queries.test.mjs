@@ -142,6 +142,7 @@ test('Metra evaluates each documented query and rejects a malformed selector', (
       if (not accepted(q)) Runtime.trap(q);
     };
     assert not accepted("count(metric{)");
+    assert not accepted("rate(fixture_total[4m0s])");
   `;
   writeFileSync(join(dir, 'queries.mo'), source);
   const result = run(dir, MOC, ['-wasi-system-api', '-o', 'queries.wasm', '--package', 'core', join(MOPS_PACKAGES, 'core@2.6.2/src'),
@@ -198,6 +199,18 @@ test('the Candid rule and dashboard queries distinguish ratios, percent, units a
   };
   const good = verify();
   assert.equal(good.status, 0, good.stderr + good.stdout);
+  // Astelon's nat threshold requires integral observations, including
+  // when the original rate is fractional. Five exactly must remain quiet.
+  for (const rejected of [73, 50, 49]) {
+    scenario.input_series[0].values = '_ _ _ _ 0+' + (1000 - rejected) + 'x6';
+    scenario.input_series[1].values = '_ _ _ _ 0+' + rejected + 'x6';
+    scenario.promql_expr_test = [
+      check(expression, Math.ceil(rejected / 10), target), check(ratio, rejected / 1000, labels),
+    ];
+    scenario.alert_rule_test[1].exp_alerts = rejected > 50 ? [{ exp_labels: { canister_id: id } }] : [];
+    const result = verify();
+    assert.equal(result.status, 0, result.stderr + result.stdout);
+  }
   scenario.promql_expr_test.find(row => row.expr === ratio).exp_samples[0].value = 10;
   const wrongUnit = verify();
   assert.notEqual(wrongUnit.status, 0);

@@ -22,8 +22,9 @@ unrelated settings if needed. Do not delete the lock file, and do not leave `icl
 
 Top-level `#[ic_cdk::update]` functions in the entry file, usually `src/lib.rs`.
 `doctor` lists updates in other modules as uncovered. Queries, timers and
-`inspect_message` are never recorded. Methods with `manual_reply` or a custom
-decoder are not covered either.
+`inspect_message` are never recorded. An update with `manual_reply` or `decode_with`
+blocks the build check, even when excluded. Stop and review compatibility
+before changing its public behavior.
 
 ## Reply rules
 

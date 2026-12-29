@@ -12,7 +12,7 @@ network overrides it. For local work explicitly select the intended network.
 Use an existing authorized identity. Replace the example time and placeholders.
 
 ```bash
-npm exec -- iclens verify MANIFEST --since 2026-01-31T14:05:00Z --json -- --network ic --identity NAME
+npm exec --no -- iclens verify MANIFEST --since 2026-01-31T14:05:00Z --json -- --network ic --identity NAME
 ```
 
 An omitted manifest selects the latest numbered connection with a manifest.
@@ -36,7 +36,7 @@ module hashes independently of the receipt timestamps.
 | `arrived` | Accepted at or after the cutoff. Give the time. A receipt alone cannot identify the sending build, especially for a site. |
 | `older_only` | Acceptance predates the cutoff. Keep the rollout time and check for eligible traffic since then. |
 | `unconfirmed` | An ordinary read could not confirm a receipt or grant. Allow for lag. Leave access and deployment alone. |
-| `never` | No acceptance in the strict-mode result. Check eligible updates, sampling or a consenting visit. |
+| `never` | No acceptance in the strict-mode result. Check the Performance status timer, eligible updates, sampling or a consenting visit. |
 | `missing_grant` | A strict check found no sender grant. Ask the authorized manager to review that producer and destination. |
 | `refused` | A refusal is newer than the last acceptance or there is no acceptance. Compare times and inspect sender status before more traffic. |
 | `no_access` | This reader cannot see the answer. Ask for an authorized reader or a console check. Arrival remains unknown. |

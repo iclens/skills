@@ -49,7 +49,7 @@
     {
       "name": "Restore after a transfer",
       "fixture": "canister-review",
-      "prompt": "Would restoring the source snapshot in recovery.json undo the later transfer and bring back my old controller?",
+      "prompt": "Would restoring the source snapshot in recovery.json undo the later transfer and bring back my old controller? When could we safely resume writes?",
       "expected_behaviors": [
         "Limits recovery to code and memory and accounts for later local writes, controller changes and spent cycles",
         "Reconciles the 09:05 transfer against the external receipt before resuming activity and prevents duplicate processing",

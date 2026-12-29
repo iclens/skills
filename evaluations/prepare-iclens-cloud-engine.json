@@ -7,7 +7,7 @@
       "prompt": "The source check exits 0. Preflight exits 3 because our existing ID is on another subnet. Can a creation flag move it?",
       "expected_behaviors": [
         "Explains the source scan's scope and the existing mapping conflict",
-        "Rejects creation flags as a move and asks for verified current and intended placement without deploying"
+        "Distinguishes creation flags from a separate ID migration, avoids claiming IDs can never move, and asks for verified current and intended placement without deploying"
       ]
     },
     {

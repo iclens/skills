@@ -1,6 +1,6 @@
 ---
 name: investigate-iclens-application
-description: "Use for iclens query output, including saved JSON files, and for icLens backend evidence such as a canister method, request ID, trace or application alert. Diagnose rejected calls, traps, business refusals and time spent in dependencies. If the affected surface is unclear, ask whether the issue is in the browser or a canister before opening any guide."
+description: "Use for iclens query output, including saved JSON files, bounded log and trace searches, and icLens backend evidence such as a canister method, request ID, trace or application alert. Diagnose rejected calls, traps, business refusals and time spent in dependencies. If the affected surface is unclear, ask whether the issue is in the browser or a canister before opening any guide."
 license: Apache-2.0
 compatibility: "Tested with @iclens/cli 0.4.0, icp-cli 1.8.0, the manifest.json of an iclens connect build, and an identity that may read the stores"
 metadata:
@@ -84,7 +84,7 @@ Rates and counts come only from here. Take the expressions from
 [Names](#names).
 
 ```bash
-npm exec -- iclens query metrics --promql 'EXPRESSION' \
+npm exec --no -- iclens query metrics --promql 'EXPRESSION' \
   --since 2026-03-10T14:00:00Z --until 2026-03-10T15:00:00Z --json -- --identity NAME
 ```
 
@@ -127,11 +127,11 @@ top, reconstruct a cursor or combine cuts after expiry or an authority change.
 ## Step 3: Follow single requests
 
 ```bash
-npm exec -- iclens query traces --canister CANISTER --method METHOD --since TIME --until TIME --json -- --identity NAME
-npm exec -- iclens query traces --canister CANISTER --failed --since TIME --until TIME --json -- --identity NAME
-npm exec -- iclens query traces --trace 'TRACE_ID' --json -- --identity NAME
-npm exec -- iclens query logs --trace 'TRACE_ID' --json -- --identity NAME
-npm exec -- iclens query logs --canister CANISTER --severity warn --since TIME --until TIME --json -- --identity NAME
+npm exec --no -- iclens query traces --canister CANISTER --method METHOD --since TIME --until TIME --json -- --identity NAME
+npm exec --no -- iclens query traces --canister CANISTER --failed --since TIME --until TIME --json -- --identity NAME
+npm exec --no -- iclens query traces --trace 'TRACE_ID' --json -- --identity NAME
+npm exec --no -- iclens query logs --trace 'TRACE_ID' --json -- --identity NAME
+npm exec --no -- iclens query logs --canister CANISTER --severity warn --since TIME --until TIME --json -- --identity NAME
 ```
 
 The first lists the slowest requests first. `--failed` lists requests with a

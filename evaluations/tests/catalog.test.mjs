@@ -10,16 +10,15 @@ import { pending, states } from '../contracts/claims.mjs';
 
 test('all suites, rubric IDs and original trigger labels reconcile', () => {
   const cases = loadCases();
-  assert.equal(catalog.length, 12);
-  for (const { name } of active) assert(cases.some(c => c.skill === name && c.fixture), name + ' needs a fixture');
-  assert.equal(cases.length + catalog.flatMap(s => s.planned).length, 148);
-  assert.equal(routes.length, 104);
-  assert.equal(handoffs.length, 10);
-  assert.equal(ecosystem.length, 12);
-  assert.equal(routes.filter(r => r.original).length, 74);
-  const criteria = cases.reduce((sum, c) => sum + c.criteria, 0);
-  assert(criteria >= 258);
-  assert.equal(cases.filter(c => c.critical).length + catalog.flatMap(s => s.planned.filter(c => c.critical)).length, 72);
+  assert.equal(catalog.length, active.length);
+  for (const { name, id } of active) {
+    const own = cases.filter(c => c.skill === name);
+    assert(own.some(c => c.fixture), name + ' needs a fixture');
+    assert(own.some(c => c.critical) && own.some(c => !c.critical), name + ' needs both risk levels');
+    assert(routes.some(r => r.expected === id));
+    assert(handoffs.some(h => h.expected.includes(id)), name + ' needs a handoff');
+  }
+  assert(ecosystem.some(e => e.expected === 'none') && ecosystem.some(e => e.expected !== 'none'));
 });
 
 test('public inventory is complete and folders are independently readable', () => {

@@ -49,7 +49,7 @@
     "cases": [
       { "id": "S03-01", "name": "Quick start to lasting build", "criteria": 4 },
       { "id": "S03-02", "name": "Existing setup differs", "criteria": 3, "critical": true },
-      { "id": "S03-03", "name": "Which Err replies are failures", "criteria": 4 },
+      { "id": "S03-03", "legacyWording": true, "name": "Which Err replies are failures", "criteria": 4 },
       { "id": "S03-04", "name": "Business refusal without code", "criteria": 4 },
       { "id": "S03-05", "name": "Count once", "criteria": 2 },
       { "id": "S03-06", "name": "Unbounded attribute", "criteria": 2, "critical": true },
@@ -126,7 +126,7 @@
     "cases": [
       { "id": "S06-01", "name": "No Astelon mentioned", "criteria": 4 },
       { "id": "S06-02", "name": "Custom rule in This browser", "criteria": 3 },
-      { "id": "S06-03", "name": "Rule that never fires", "criteria": 2 },
+      { "id": "S06-03", "legacyWording": true, "name": "Rule that never fires", "criteria": 2 },
       { "id": "S06-04", "name": "Engine alarm for one canister", "criteria": 3, "critical": true },
       { "id": "S06-05", "name": "Error ratio suggestion", "criteria": 4 },
       { "id": "S06-06", "name": "Cycles threshold units", "criteria": 2 },

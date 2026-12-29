@@ -51,9 +51,15 @@ Capture the exit code and both output streams. Inspect each target's
 | 2 | Review required. Resolve unsupported or uncertain calls individually. |
 | 3 | Blocked. Identify the conflicting mapping, route, payment or wait. |
 
+Only `unknown_outcome` and `review_read` can carry a review ID for approval.
+An unsupported import such as a Motoko package outside `mo:core/` or
+`mo:base/` can leave exit 2 without an ID. Report the unresolved finding
+and stop. Do not remove dependencies to force a clear result.
+
 For a subnet mismatch, stop and ask for the verified current network,
 canister ID, subnet and observation time alongside the intended target
-subnet. Creation flags cannot move an existing ID. Preserve `observed`
+subnet. Creation flags cannot move an existing ID. ID migration is a
+separate reviewed procedure with its own prerequisites. Preserve `observed`
 and the existing mapping even when the source scan passed.
 
 Use [Call review](references/call-review.md) for each crossing. A blocked

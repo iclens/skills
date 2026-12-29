@@ -1,5 +1,8 @@
 # icLens Skills
 
+**Release candidate.** Default-branch installs track changes on `main`.
+See [release checks](evaluations/RELEASE.md) for what has been verified.
+
 Twelve [icLens](https://iclens.io) skills for Internet Computer developers.
 Choose one for a specific task or install the bundle. You can start with
 a local project. Reading live data requires access to the relevant stores
@@ -26,7 +29,7 @@ Install one skill with the [skills CLI](https://www.npmjs.com/package/skills).
 Omit `--skill instrument-icp-canister` to choose from the full catalog.
 
 ```bash
-npx skills@1.13.0 add iclens/skills --skill instrument-icp-canister
+npx skills@1.13.1 add iclens/skills --skill instrument-icp-canister
 ```
 
 To install the Claude Code plugin, run these commands.

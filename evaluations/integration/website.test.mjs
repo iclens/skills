@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
+import { createRum, defaultConfig } from '@iclens/rum';
 import { versions } from '../lib/catalog.mjs';
 import { digest, fixtures, json, root, run, scratch } from '../lib/project.mjs';
 import { withPocketIc } from './local-canister.mjs';
@@ -25,6 +26,37 @@ test('Goals distinguishes conversion, volume, small samples and absent denominat
   assert.equal(goalShare({ steps: [0, 0, 0] }), undefined);
   assert(tooFew({ steps: [9, 8, 8] }));
   assert(!tooFew({ steps: [10, 8, 8] }));
+});
+
+test('approved handled errors reach the matching release without raw exception text', async t => {
+  const { defaultEventConfig, decodeEventRequest } = await load('packages/contracts/src/events.ts');
+  const { defaultErrorPolicy } = await load('packages/contracts/src/error-policy.ts');
+  const config = { ...defaultConfig(1), enabled: true, denominator: 1 };
+  const errors = { ...defaultErrorPolicy(), enabled: true, denominator: 1, origins: ['handled'] };
+  const build = 'checkout-42';
+  const events = { ...defaultEventConfig(1), enabled: true, revision: 1, releaseCode: 1, build: [build], errors: [errors] };
+  const now = Date.now();
+  const policy = { config, minimumRevision: 1, generation: 1, updatedAt: 0n, names: [],
+    verifiedAt: now, serverTime: now, validUntil: now + 60000,
+    instrumentation: { routes: [], campaigns: [], referrers: [], webVitals: true, errors: true, exemplars: false },
+    events: { enabled: true, policy: { config: events, generation: 1, updatedAt: 0n } } };
+  const sent = [];
+  const rum = await createRum({ build, events: { codes: [], errors: { origins: ['handled'] } },
+    consent: 'granted', policyApproved: true, transport: {
+      configuration: async () => config, policy: () => policy,
+      submit: async () => ({ ok: { accepted: 1n, duplicate: false } }),
+      submitEvents: async payload => {
+        sent.push(structuredClone(payload));
+        return { ok: { accepted: 1n, duplicate: false, revision: 1, generation: 1, records: 1 } };
+      },
+    } });
+  t.after(() => rum.dispose());
+  assert(rum.captureError(new Error('synthetic private detail')));
+  assert(await rum.flush());
+  assert.equal(sent.length, 1);
+  const payload = JSON.stringify(decodeEventRequest(sent[0]), (_, v) => typeof v === 'bigint' ? String(v) : v);
+  assert.match(payload, /checkout-42/);
+  assert.doesNotMatch(payload, /synthetic private detail/);
 });
 
 async function buildCollector() {

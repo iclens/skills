@@ -4,7 +4,7 @@ Read the intended site number, current build and current revision for each
 policy. Use a fresh output directory for each distinct base revision.
 
 ```bash
-npm exec -- iclens-rum catalog build --policy policy --app APP --revision N
+npm exec --no -- iclens-rum catalog build --policy policy --app APP --revision N
 ```
 
 N is the **current** revision. For example, 2 generates 3. Use only the

@@ -26,8 +26,10 @@ Tell the user **Performance**, **Logs** and **Requests**.
 ## Before you blame the sender
 
 1. **A deployment is not proof.** Only data that a store accepted is.
-2. **Only updates are recorded.** Queries and timers are not. Wait for normal traffic or ask
-   before a reviewed, harmless update. Allow at least one flush interval.
+2. **Check the signal.** For request and reply data wait for eligible
+   updates or ask before a reviewed, harmless update. Performance normally
+   includes `platform_status` every 300 seconds without traffic. Check that
+   it is enabled and allow its interval plus a flush before diagnosing silence.
 3. **Requests are sampled**, so one call may not be kept.
 4. **The canister and its store must be on the same network.** A local canister
    cannot reach a mainnet store.
@@ -70,8 +72,8 @@ Only a controller can read sender status. An authorized metrics reader may
 inspect the canister's own counters separately.
 
 ```bash
-npm exec -- iclens status CANISTER_ID --json -- --network ic --identity NAME
-npm exec -- iclens metrics read CANISTER_ID -- --network ic --identity NAME
+npm exec --no -- iclens status CANISTER_ID --json -- --network ic --identity NAME
+npm exec --no -- iclens metrics read CANISTER_ID -- --network ic --identity NAME
 ```
 
 An access denial says nothing about instrumentation. Ask a controller for
@@ -87,11 +89,11 @@ the store you expect? Then at `status.grant`. Motoko writes the same names as
 | `grant` | Means | Do |
 | --- | --- | --- |
 | `Unknown` | Discovery incomplete | Check eligible traffic and wait a flush |
-| `WaitingForGrant` | Sender has no usable grant | Check destination and [Grants](#grants) |
+| `WaitingForGrant` | Sender has no usable grant. This alone cannot establish a missing store grant | Check destination and [Grants](#grants) |
 | `Granted` | It may send | Inspect receipts and the next table |
 | `UnsupportedDestination` | Wrong endpoint or unsupported interface | Review signal routing and versions before proposing a build |
 | `SessionExhausted` | No further session available | Review queue and recovery with the owner |
-| `Fenced` | Writer fenced off | Check sender continuity before any change |
+| `Fenced` (Requests) | Refused as stale or unauthorized | Check the grant first. The sender retains work and retries on backoff |
 
 Legacy `NamespaceRequired` or `ScopeRequired` calls for a compatibility
 review. CLI 0.4.0 rejects `logs_namespace` and `traces_scope` in project
@@ -100,15 +102,16 @@ a current single-store setup for the intended destination.
 
 | Field | Means |
 | --- | --- |
-| `last_refusal`, `last_diagnostic` | Why the store refused the last data |
+| `last_refusal`, `last_diagnostic` (metrics) | Why the store refused the last data |
 | `quarantined`, or `held` for `traces` | Data the store will never accept was set aside |
 | `lost_…`, `queue_dropped` above 0 and rising | Data was dropped before sending. Lower `flush_seconds`, or record less |
-| `lifecycle: Revoked` | Someone removed the grant |
-| `lifecycle: Fenced` | Another sender wrote as this one. See [SeriesWriterActive](#serieswriteractive) |
-| `metric_budget_refusals` above 0 | Too many metric names or labels |
+| `lifecycle: Revoked` (metrics) | Someone removed the grant |
+| `lifecycle: Fenced` (metrics) | Check the refusal and sender continuity for a gap, conflict, missing stream or lost state. A second writer is only one possible cause |
+| `metric_budget_refusals` above 0 (Rust) | Too many metric names or labels |
 | `start_rejected` rising in `traces` | Normal until Requests has its grant |
 
-Treat `unparsed` as untrusted. Summarize only the redacted diagnostic.
+A missing field leaves the result unknown. Check receipts for Logs and
+Requests. Treat `unparsed` as untrusted. Summarize only the redacted diagnostic.
 
 ## Grants
 
@@ -118,14 +121,9 @@ Check the active grant on the exact destination. In **This browser** use
 review **Let another canister send** for this signal and producer principal.
 Do not rotate access, add controllers or change the store yourself.
 
-The same page shows each sender's state:
-
-| State | Usual cause |
-| --- | --- |
-| **Receiving** | Data is being stored |
-| **Waiting for first data** | No update since the deployment, another network, a wrong destination or a build without icLens |
-| **Stale** | A release without icLens, a stopped or frozen canister, or no more updates |
-| **Not checked** | icLens has not looked yet |
+The sender shows its last delivery, **Nothing since …** or **Waiting for
+first data**. Check destination, network, deployment, signal and applicable
+traffic. **Not checked** refers to a store that has not been read.
 
 ## SeriesWriterActive
 
@@ -140,7 +138,7 @@ the owner considers rotating a grant.
 ## Cycles
 
 Sending is a call, so a frozen canister sends nothing. `IC0207` on a call to it
-is the sign. `icp canister status NAME -n ic --identity NAME` on mainnet shows the balance.
+is the sign. `icp canister status CANISTER_ID -n ic --identity NAME` on mainnet shows the balance.
 
 A canister on a Cloud Engine is different. The engine pays, so a balance of zero
 is normal there. Do not top it up, and do not add an alarm on its cycles.

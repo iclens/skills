@@ -36,6 +36,29 @@ test('source-only success cannot clear a conflicting engine placement', () => sc
   assert.equal(orders.findings[0].code, 'dynamic_peer');
 }));
 
+test('external Motoko packages remain open without an approval ID', () => scratch('declined-payment', dir => {
+  const main = join(dir, 'main.mo');
+  writeFileSync(main, 'import Map "mo:map/Map";\n' + read(main));
+  const result = run(dir, cli, ['engine', 'check', '--json'], { env: { ...offlineCargo, HOME: dir } });
+  assert.equal(result.status, 2, result.stderr);
+  const finding = JSON.parse(result.stdout).targets[0].findings.find(f => f.code === 'unsupported');
+  assert.match(finding.reason, /external Motoko package/);
+  assert(!finding.review_id && !finding.read_id);
+}));
+
+test('custom Rust replies block instrumentation even with an exclusion', () => scratch('two-canisters-preview', dir => {
+  const source = join(dir, 'orders/src/lib.rs');
+  writeFileSync(source, read(source).replace('ic_cdk::update', 'ic_cdk::update(manual_reply = true)'));
+  write(join(dir, 'iclens.yaml'), {
+    schema: 1, destination: stores.metrics, signals: ['metrics'], flush_seconds: 15, min_severity: 9,
+    canisters: [{ name: 'orders', language: 'rust', project: 'orders', entry: 'src/lib.rs',
+      package: 'orders', exclude: ['place_order'] }],
+  });
+  const r = run(dir, cli, ['check', '--write', '--json'], { env: { ...offlineCargo, HOME: dir } });
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout + r.stderr, /manual instrumentation adapter/);
+}));
+
 function project(check) {
   scratch('engine-route', dir => {
     const path = join(dir, 'placement.json');

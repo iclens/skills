@@ -24,7 +24,9 @@ copy adds a snapshot. Loading it is a separate destructive decision.
 
 Match the saved operation, actor, source, destination and snapshot. Use
 **Check its copy** evidence for an unknown piece. **Go on with its copy**
-belongs to the operator only after reconciliation of the same transfer.
+requires evidence that the same transfer is resumable and the uncertain
+piece is resolved. If still running, complete, ambiguous or missing a
+verified next step, stop. A saved transfer ID alone never authorizes retry.
 Do not start a second copy, assume a lost piece failed or load a partial one.
 
 ## Verify the outcome

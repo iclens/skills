@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
+import ts from 'typescript';
 import { createRum, defaultConfig } from '@iclens/rum';
 import { createRollouts } from '@iclens/rum/rollouts';
 import { approvedAttributes } from '@iclens/rum/facade';
@@ -60,6 +62,65 @@ test('build the published catalog and type-check the actual browser examples', (
   assert.equal(check.status, 0, check.stdout + check.stderr);
 }));
 
+// Run the actual snippets with observable application and SDK boundaries.
+function example(source, modules = {}) {
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  });
+  const api = {};
+  runInNewContext(outputText, { exports: api, require: key => modules[key] }, { timeout: 1000 });
+  return api;
+}
+
+test('the site uses the release build and keeps the approved events and error origins', () => {
+  const rum = { start: options => { rum.options = options; } };
+  const ceilings = { build: 'catalog-default', events: { codes: [3] } };
+  example(blocks(frontend, 'ts')[1], {
+    '@iclens/rum/facade': { rum, icpRequestOperation: () => undefined },
+    '@iclens/rum/settings': { settings: { connection: { build: 'checkout-42' } } },
+    './iclens.catalog': { ceilings }, './consentManager': {},
+  }).startAnalytics();
+  assert.equal(rum.options.build, 'checkout-42');
+  assert.deepEqual(structuredClone(rum.options.events), { codes: [3], errors: { origins: ['handled'] } });
+});
+
+test('the site reuses a rollout unit and records exposure only on display', () => {
+  const units = [], calls = [];
+  const current = {
+    setFeatureFlag: (...args) => calls.push(args),
+    trackFlagExposure: (...args) => calls.push(args),
+  };
+  const { checkoutFlag } = example(blocks(frontend, 'ts', 'references/flags-and-experiments.md')[0], {
+    '@iclens/rum/facade': { rum: { current } },
+    '@iclens/rum/rollouts': { createRollouts: options => units.push(options.unitKey) },
+  });
+  for (let i = 0; i < 2; i++) {
+    const flag = checkoutFlag('collector', 4, 'opaque-unit');
+    assert.equal(calls.length, 2 * i);
+    flag.exposed(1, 7, 3);
+  }
+  assert.deepEqual(units, ['opaque-unit', 'opaque-unit']);
+  assert.deepEqual(calls, [[0, 1], [3, 0, 7], [0, 1], [3, 0, 7]]);
+});
+
+test('replay uses the existing metrics instance and honors withdrawal while starting', async () => {
+  const { beginReplay } = example(blocks(frontend, 'ts', 'references/replay.md')[0]);
+  const controller = new AbortController();
+  const calls = [];
+  const metrics = { replay: ({ consent }) => {
+    assert.equal(consent, controller.signal);
+    calls.push('start');
+    return { trigger: value => calls.push(value) };
+  } };
+  const clip = await beginReplay(metrics, controller.signal);
+  clip.failed();
+  const pending = beginReplay(metrics, controller.signal);
+  controller.abort();
+  assert.equal(await pending, undefined);
+  assert.equal(await beginReplay(metrics, controller.signal), undefined);
+  assert.deepEqual(calls, ['start', 'failure', 'start']);
+});
+
 test('release maps stay outside public assets and match one exact release and script', () => scratch(null, dir => {
   symlinkSync(join(root, 'node_modules'), join(dir, 'node_modules'), 'dir');
   writeFileSync(join(dir, 'index.html'), '<script type="module" src="/index.js"></script>');
@@ -105,16 +166,30 @@ test('one approved page view reaches a local collector and withdrawal stops deli
       return { ok: { accepted: 1n, duplicate: false } };
     },
   };
-  const rum = await createRum({ transport, policyApproved: true, consent: 'granted' });
+  const stored = new Map([['analytics-consent', 'granted']]);
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+    getItem: key => stored.get(key), setItem: (key, value) => stored.set(key, value),
+  } });
+  const source = 'references/consent.md';
+  const options = runInNewContext('({' + blocks(frontend, 'ts', source)[1] + '})');
+  const rum = await createRum({ transport, policyApproved: true, ...options });
   try {
     rum.trackPageView(0);
     assert(await rum.flush());
     assert.deepEqual(batches, [1]);
-    await rum.setTrackingConsent('denied');
+    stored.set('analytics-consent', 'denied');
+    assert.equal(rum.status().enabled, true);
+    const button = blocks(frontend, 'tsx', source)[0].match(/^const answer = .+$/m)[0];
+    example('import { rum } from "app"; export ' + button, { app: { rum } }).answer('denied');
+    await rum.flush();
+    assert.equal(rum.status().enabled, false);
     rum.trackPageView(0);
     await rum.flush();
     assert.deepEqual(batches, [1]);
   } finally {
     rum.dispose();
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete globalThis.localStorage;
   }
 });

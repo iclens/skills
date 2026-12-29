@@ -1,6 +1,6 @@
 ---
 name: iclens-alerts
-description: "Use for icLens alert conditions, including which presets work with Performance data alone. Draft notification thresholds, PromQL alerts and recording rules for an application or Astelon. Troubleshoot rules that never fire and check Email, Slack and webhook delivery. A person reviews and saves changes."
+description: "Use for icLens alert conditions, including which presets work with Performance data alone. Draft notification thresholds, PromQL alerts and recording rules for an application or Astelon. Troubleshoot rules that never fire and check Email, Slack and webhook delivery. Use investigate-with-astelon for read-only OQL evidence or an existing rule inventory."
 license: Apache-2.0
 compatibility: "Performance data arriving in icLens, in a separate store, on a Cloud Engine or in an Astelon. submitAssistantRule needs an Astelon and the ICP MCP connector in Actions & questions mode"
 metadata:
@@ -22,8 +22,11 @@ It runs in one of two places:
 | **This browser** | An **alert service**: a canister of its own beside the Performance store. No Astelon is needed | The application's **Turn on alerts**, or **Alerts › What you watch** |
 | **An Astelon** | The team's Astelon | **Alerts › What you watch** |
 
-You draft. A person saves the rule, chooses who is told and pays for anything
-that has to be created.
+Draft only the requested change. A person saves the rule, selects recipients
+and approves any cost. A partial read, OQL result or redacted export cannot
+reconstruct a configuration. Never turn it into a replacement rule set,
+recipient list or import. Report missing information and seek the complete
+current configuration through an authorized review.
 
 ## Step 1: Find out where the data is
 
@@ -81,11 +84,16 @@ costs and scope before the person saves. Never ask for a secret address.
 | Cycles low (not on a Cloud Engine) | `iclens_canister_balance_cycles{CANISTER="<id>"}` | below `1000000000000` (1 TC) |
 | Runway short (not on a Cloud Engine) | `iclens_canister_estimated_freeze_seconds{CANISTER="<id>"}` | below `604800` (7 days) |
 | Memory high | `iclens_canister_memory_bytes{CANISTER="<id>"}` | above, in bytes |
-| Canister not running | `iclens_canister_status_code{CANISTER="<id>"}` | above `0` |
+| Canister not running (Astelon polling only) | `iclens_canister_status_code{canister_id="<id>",source="monitor"}` | above `0` |
 | Rejected calls, % | `100 * sum by (CANISTER) (rate(rpc_server_call_duration_seconds_count{CANISTER="<id>",error_type!=""}[5m])) / sum by (CANISTER) (rate(rpc_server_call_duration_seconds_count{CANISTER="<id>"}[5m]))` | above `5` |
 | One slow method, ms | `1000 * histogram_quantile(0.95, sum by (CANISTER, le) (rate(rpc_server_call_duration_seconds_bucket{CANISTER="<id>",rpc_method="<method>"}[5m])))` | above `2000` |
 | A custom counter stalled | `increase(orders_created_total{CANISTER="<id>"}[5m])` | below `1` |
 | Availability check failing (Astelon only) | `iclens_canister_availability_up{canister_id="<id>"}` | below `1` |
+
+A stopped sender cannot report its own downtime. Verify independent polling.
+Otherwise use **Goes quiet** for missing telemetry and leave the cause open.
+When both SDK and Monitor report a gauge, select one source. A custom counter
+needs an initial observation and subsequent samples before testing a stall.
 
 Give the person the query with the real label and ID in it, never the word
 `CANISTER`.
@@ -121,9 +129,9 @@ with the app.
 
 Provide a name, expression, comparison, threshold, evaluation frequency,
 pending duration and recipient. Preview a current value before saving.
-The standalone preview limits the query to 4,096 UTF-8 bytes and five-minute
-windows. It rejects `offset`, `@` and subqueries even where charts support them.
-If no samples match, verify label, ID, metric, traffic and reader.
+Both editors limit the query to 4,096 UTF-8 bytes and five-minute
+windows. They reject `offset`, `@` and subqueries even where charts support them.
+Treat missing data as unknown. Check the label, ID, metric, traffic and reader.
 
 ## Step 4b: An Astelon
 
@@ -150,9 +158,9 @@ notification starts until an Admin configures and activates it.
 ```candid
 record {
   name = "checkout: rejected calls above 5%";           // 1..160 bytes
-  native_query = "100 * sum by (canister_id) (rate(rpc_server_call_duration_seconds_count{canister_id=\"<id>\",error_type!=\"\"}[5m])) / sum by (canister_id) (rate(rpc_server_call_duration_seconds_count{canister_id=\"<id>\"}[5m]))";  // <= 4096 bytes
+  native_query = "ceil(100 * sum by (canister_id) (rate(rpc_server_call_duration_seconds_count{canister_id=\"<id>\",error_type!=\"\"}[5m])) / sum by (canister_id) (rate(rpc_server_call_duration_seconds_count{canister_id=\"<id>\"}[5m])))";  // <= 4096 bytes
   comparator = variant { above };                       // below | atMost | above | atLeast | equal
-  threshold = 5 : nat;                                  // whole numbers only: scale the query instead
+  threshold = 5 : nat;
   subject = opt "<canister-id>";                        // an active registry canister, or null; same id as the query
   every_nanos = 60_000_000_000 : nat64;
   pending_for_nanos = 300_000_000_000 : nat64;
@@ -160,6 +168,11 @@ record {
   description = "Why this rule exists and what to do when it fires.";  // <= 1024 bytes
 }
 ```
+
+An integer condition discards fractional samples. For this strict `above 5`
+comparison only, `ceil` maps 7.3 to 8 and 5 to 5. Keep the unrounded query
+for charts. For other comparisons verify the threshold type and boundary
+separately. Never round a missing result into zero.
 
 It returns an ID such as `external-3`. An Admin opens **Ask AI › Alerts suggested to you**, verifies the author and draft, then uses **Check it and turn it on** for review.
 

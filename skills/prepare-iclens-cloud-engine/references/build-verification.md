@@ -9,7 +9,9 @@ npm exec --no -- iclens engine plan --environment staging --network pocketic --p
 ```
 
 Use [Call review](call-review.md) for every proposal. Rerun after human
-review. Require exit 0, the intended target and the reviewed change list.
+review. If exit 2 has no approvable ID, the reviewed build is unavailable.
+Stop with the manual assessment. Otherwise require exit 0, the intended
+target and the reviewed change list.
 Original-source preflight can still block the unbounded call. Its result
 continues to apply to an unchanged deployment.
 

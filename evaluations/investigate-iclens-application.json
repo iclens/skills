@@ -47,7 +47,7 @@
         "Identifies the partial, non-current log cut and recommends a bounded recheck without claiming an absence",
         "Says that only 2% of requests are kept, so a missing request proves nothing",
         "Explains the absence of a refusal rule and the possible loss of Motoko trap evidence",
-        "Offers to add what is missing, such as reply rules, with `instrument-icp-canister`, or suggests the canister's own log for a trap"
+        "Offers to add what is missing, such as reply rules, or suggests the canister's own log for a trap"
       ]
     },
     {

@@ -11,7 +11,8 @@ explicit access denial from an unavailable read or an observed zero.
 | **Astelon** | That Astelon controls the target, the requester has the appropriate current role and the installed workspace permits the operation. |
 | **You** inside a workspace | The option is available for this action and the selected person controls the target. Recheck workspace restrictions. |
 
-**Viewer** can read permitted workspace records. Live management reads and
+The following roles apply to workspace actions. In **This browser**, check
+direct authority instead. **Viewer** can read permitted workspace records. Live management reads and
 changes have their own permissions. **Editor** can normally deploy, take
 and restore snapshots or start and stop a controlled canister. **Admin**
 or Owner is required for controller changes, code removal, deletion and

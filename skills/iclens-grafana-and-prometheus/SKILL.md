@@ -22,9 +22,13 @@ can write through it.
 
 Separately, Prometheus can scrape an **instrumented canister**. For a saved
 exporter response, `up` only confirms the scrape. If
-`iclens_target_read_success` is 0, the upstream read failed. Check the
+`iclens_target_read_success` is 0, the upstream read failed. This gauge is
+specific to the exporter. For a direct scrape check the response and fresh
+canister samples instead. For exporter failures, check the
 authorized reader, metrics policy, target canister ID and network. Require
 a successful read and fresh samples before assessing application health.
+Verify the producer ID against the deployment or its matching connect
+manifest. A local `iclens.yaml` name alone cannot identify the deployment.
 
 **Find out where the data is first. Never assume an Astelon.** Three things
 depend on it:
@@ -70,8 +74,8 @@ With the wrong label a query is valid and returns nothing.
 
 5. **Assuming full Prometheus.** A store runs a bounded PromQL subset (see
    PromQL below). Composite durations such as `1h30m` are rejected. Long
-   windows over many canisters can exhaust one query's budget and return 503
-   with `errorType: "timeout"`.
+   windows over many canisters can exhaust one query's budget and return 422
+   with `errorType: "execution"`. A client timeout can yield 503 `timeout`.
 
 6. **Expecting Logs or Requests.** The credential reads Performance
    only. The rest is read in icLens, which exports nothing over OTLP or Loki.
@@ -109,7 +113,7 @@ or ask to see it.
 | --- | --- |
 | Prometheus server URL | From the table at the top |
 | HTTP headers | `Authorization` = `Bearer <credential>` |
-| Scrape interval | `60s`, the default sender flush, so `$__rate_interval` spans at least four samples |
+| Scrape interval | `60s` for a default sender. Use a fixed `[5m]` rate window. Grafana macros can expand to unsupported durations such as `4m0s` |
 | HTTP method | `POST` or `GET`. Both work for queries |
 
 Select **Save & test**. Provisioned as code:
@@ -173,7 +177,7 @@ Discover before you write queries: `/api/v1/labels`, then
 | `iclens_canister_estimated_freeze_seconds` | seconds | the same |
 | `iclens_canister_idle_burn_cycles_per_day` | cycles/day | the same |
 | `iclens_canister_memory_bytes`, `iclens_canister_memory_stable_bytes`, `iclens_canister_memory_wasm_bytes` | bytes | the same |
-| `iclens_canister_status_code` | 0 running, 1 stopping, 2 stopped | the same |
+| `iclens_canister_status_code` | 0 running, 1 stopping, 2 stopped | use independent polling for downtime |
 | `iclens_canister_query_calls_total` | count | the same |
 | `iclens_canister_consumed_cycles_total` for the total, and `iclens_canister_consumed_*_cycles_total` for each kind | cycles | SDK, when `cycle_consumption` is on |
 | `rpc_server_call_duration_seconds_count{rpc_method, error_type}` | calls received; `error_type` is there only if the call was rejected | SDK |
@@ -258,7 +262,7 @@ snapshot, written every `metrics.scrape.snapshot_seconds` (15 by default).
 **B. A signed query through a loopback exporter**, with no canister changes:
 
 ```bash
-npm exec -- iclens metrics export <canister-id> 9109 /path/to/token -- --network ic --identity READER
+npm exec --no -- iclens metrics export CANISTER_ID 9109 /path/to/token -- --network ic --identity READER
 ```
 
 It serves `http://127.0.0.1:9109/metrics` for Prometheus, signs each read with the
@@ -266,7 +270,7 @@ user's dedicated reader identity, and expects the token file to hold a
 private token of 32–256 printable ASCII bytes, readable only by its owner.
 Choose an authorized metrics identity and the correct network explicitly.
 For a one-off mainnet read use
-`npm exec -- iclens metrics read <canister-id> -- --network ic --identity READER`.
+`npm exec --no -- iclens metrics read CANISTER_ID -- --network ic --identity READER`.
 
 Scraping and pushing are independent: `metrics.push.enabled: false` keeps the
 endpoint without sending to a store; `metrics.scrape.enabled: false` keeps

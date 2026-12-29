@@ -1,6 +1,6 @@
 ---
 name: investigate-with-astelon
-description: "Read a team's icLens Astelon over ICP MCP with OQL. Use for workspace questions about cycles, alerts, availability and recent changes across canisters, for connecting an external assistant as Viewer, or for writing or troubleshooting bounded OQL queries. For a slow or failing application use investigate-iclens-application, for alert drafts use iclens-alerts, for dashboards use iclens-grafana-and-prometheus and for missing telemetry use check-telemetry-sender."
+description: "Read a team's icLens Astelon over ICP MCP with OQL. Use for read-only inspection of existing rules and receivers, workspace questions about cycles, counts, filters, pagination or availability, Viewer setup and bounded OQL queries. For a slow or failing application use investigate-iclens-application, for alert drafts use iclens-alerts, for dashboards use iclens-grafana-and-prometheus and for missing telemetry use check-telemetry-sender."
 license: Apache-2.0
 compatibility: "icLens Astelon made discoverable by its owner; ICP MCP (https://mcp.internetcomputer.org/mcp) or icp-cli >= 1.8.0 linked to the Astelon"
 metadata:
@@ -125,8 +125,13 @@ installed entity catalogue. If access is refused, check the address and grant.
 | `metra_sample` | id, source_id, expression, canister_id, labels, observed_at_nanos, value | Needs expression + time bounds |
 | `timeline_event` | id, source_id, canister_id, observed_at_nanos, category, title, summary, status, impact | Last 24 hours unless bounded; at most 30 days |
 | `custra_rule` | id, revision, enabled, source, expression, every_nanos, max_age_nanos, condition, pending_nanos, subject | Alert and recording rules |
-| `custra_instance` | id, source_id, canister_id, observed_at_nanos, rule_id, episode, phase, health | Alert episodes; last 24 hours unless bounded |
+| `custra_instance` | id, source_id, canister_id, observed_at_nanos, rule_id, episode, phase, health | Current state by rule and subject, filtered by last observation (24 hours by default, 30 days maximum). Earlier transitions may be overwritten |
 | `availability` | id, canister_id, revision, interval_seconds, state, observed_at_nanos, round_trip_nanos, replied | Availability checks and their last result |
+
+Read a sample before filtering enum text. Category, status, impact, phase,
+health and availability state can include a leading `#`, such as `#code`.
+Fix the end in the past before paging. A moving end changes the evaluation
+times and can duplicate or skip rows.
 
 ### 4. Metrics: `metra_sample`
 
@@ -140,7 +145,11 @@ Use symbols in prose only. In JSON, supply actual integer bounds and
 quoted expressions as in the example.
 
 Each expression is evaluated as a range
-with about 100 points per series ((end − start) / 99). Put the canister in
+with about 100 points per series ((end − start) / 99). For continuous coverage
+use a range selector at least as wide as this step or split the time window.
+A point marks evaluation time. Instant selectors can reuse a sample up to
+two hours old. Check sample freshness separately.
+Put the canister in
 the PromQL selector, and add a `canister_id` predicate (`eq`, or `in` with up
 to 50 values) to keep only registry canisters' rows. The predicate matches the
 result's `canister_id` label, so an aggregation must keep it:
@@ -172,20 +181,25 @@ Useful expressions:
 
 | Question | Expression |
 | --- | --- |
-| Lowest runway | `bottomk(5, iclens_canister_estimated_freeze_seconds)` |
-| Biggest cycle burners | `topk(5, iclens_canister_idle_burn_cycles_per_day)` |
+| Lowest runway | `bottomk(5, max by (canister_id) (iclens_canister_estimated_freeze_seconds{source="monitor"}))` |
+| Biggest cycle burners | `topk(5, max by (canister_id) (iclens_canister_idle_burn_cycles_per_day{source="monitor"}))` |
 | Rejections per method | `sum by (canister_id, rpc_method) (increase(rpc_server_call_duration_seconds_count{canister_id="<id>",error_type!=""}[1h]))` |
 | p95 latency | `histogram_quantile(0.95, sum by (canister_id, le) (rate(rpc_server_call_duration_seconds_bucket{canister_id="<id>"}[5m])))` |
 | Memory growth | `delta(iclens_canister_memory_bytes{canister_id="<id>"}[1d])` |
 | Availability | `avg_over_time(iclens_canister_availability_up{canister_id="<id>"}[1h])` |
 
+Rank one source per canister at a single time. These rankings require
+Monitor data. Membership can change at each step of a range query.
+
 ### 5. Investigation pattern
 
 1. `workspace`, then `canister` to resolve the subjects.
-2. `custra_instance` and `timeline_event` for the window around the incident:
-   what fired, and what changed (deploys, settings, top-ups, status). Scope
+2. Use `custra_instance` for current state. Its absence cannot disprove a
+   past alert. Check separate notification evidence and `timeline_event`
+   for changes around the incident (deploys, settings, top-ups, status). Scope
    `timeline_event` with `canister_id`: across a large registry it refuses
-   with `timeline_event input is incomplete` rather than return part of it.
+   with `timeline_event input is incomplete`. If this persists for a single
+   canister, narrow the interval and report any unresolved gap.
 3. `metra_sample` for the signals that explain it, starting a little before
    the first change or alert.
 4. Report: what happened, when, on which canisters, the evidence (query and

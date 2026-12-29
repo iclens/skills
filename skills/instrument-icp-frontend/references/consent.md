@@ -6,7 +6,9 @@ site that has one keeps it, and `rum.start` follows it.
 Choose **one** control. For the built-in notice use the following browser
 entry instead of the `rum.start` example. Add the site's approved catalog,
 ceilings and accounting options as needed. Keep a visible privacy button
-after refusal. Translate the copy as well as setting the language tag.
+after refusal. `init` already tracks routes. Do not mount `RumProvider` as
+a second page tracker. For router-owned page views use the facade example
+instead, without automatic routes. Translate the copy as well as setting the language tag.
 
 ```ts
 import { consentWidget } from '@iclens/rum/consent';
@@ -57,7 +59,8 @@ Use a stored choice in `rum.start`, in place of the consent manager:
 consent: { storageKey: 'analytics-consent' },
 ```
 
-Then one hook serves the notice and the setting, so they always agree:
+Use the setter for same-tab changes. Writing the key alone only notifies other
+tabs. Both controls below use the same subscription.
 
 ```tsx
 // src/analyticsConsent.tsx

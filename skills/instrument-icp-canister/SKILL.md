@@ -23,10 +23,11 @@ It does not see every failure, so say this to the user:
 - **An update that throws** is recorded as rejected. Only Motoko can do this.
 - **A trap** is recorded as rejected in Rust when it comes after an `await`. An
   earlier trap, and any trap in Motoko, leaves no record. Read
-  `icp canister logs`, or turn on `platform_logs`.
+  `icp canister logs` with permission. `platform_logs` reports counts, not the trap text.
 - **A reply such as `Err`, `#err` or `declined`** counts as replied in both
   languages, until a reply rule says otherwise (step 2).
-- **A failed call to another canister** is recorded in both languages.
+- **Failed downstream calls** need instrumentation. In Motoko only calls
+  selected by `outgoing` or `reuse_outgoing` are covered.
 
 In JSON and configuration the signals are `metrics`, `logs` and `traces`. Tell
 the user **Performance**, **Logs** and **Requests**.
@@ -57,7 +58,7 @@ The largest N may belong to another environment. Check the target IDs,
 network and destinations against the reviewed manifest first.
 
 ```bash
-npm exec -- iclens init --from .iclens/connect-N/iclens.yaml --json
+npm exec --no -- iclens init --from .iclens/connect-N/iclens.yaml --json
 ```
 
 This imports a parsed setup. Compare targets, destinations per signal,
@@ -72,7 +73,7 @@ none, ask for a setup code from the console and use
 have the ID of one store or Astelon for everything, this works too:
 
 ```bash
-npm exec -- iclens init --destination CANISTER_ID --json
+npm exec --no -- iclens init --destination CANISTER_ID --json
 ```
 
 On discovery failure inspect workspace membership, package paths, entry
@@ -91,16 +92,16 @@ canisters:
       steps:
         - type: script
           commands:
-            - npm exec -- iclens build shop
+            - npm exec --no -- iclens build shop
 ```
 
 The Wasm goes to `ICP_WASM_OUTPUT_PATH`, which ICP CLI sets. Each step builds
 one name. A step in a separate `canister.yaml` runs in that folder, so go to
 the project root first:
-`sh -c 'cd ../.. && npm exec -- iclens build shop'`. If the old steps did more
+`sh -c 'cd ../.. && npm exec --no -- iclens build shop'`. If the old steps did more
 than compile, such as optimising or adding metadata, preserve them and their order. Review any incompatible step with the owner.
 
-Check it with `npm exec -- iclens doctor` and then `icp build NAME`. Verify
+Check it with `npm exec --no -- iclens doctor` and then `icp build NAME`. Verify
 the artifact selected for release contains the expected update exports and
 sender methods. A successful build alone cannot prove this.
 
@@ -109,7 +110,8 @@ sender methods. A successful build alone cannot prove this.
 Performance counts successful and rejected calls. A decline returned as
 a normal reply contributes to successful calls by default. This says how
 that outcome is counted. Never infer that a method cannot fail or that
-all traps are recorded.
+all traps are recorded. Use Performance counters for business totals.
+Sampled Requests can illustrate a case but cannot establish a total.
 
 Read the reply type of every update `doctor` lists. Count each business
 refusal and only the successes the user needs. Set `reply_rules` on the
@@ -187,7 +189,15 @@ A canister may have 64 metric names of its own.
 For a traced call, pair `outgoing: ["stock.reserve"]` on the caller with
 `incoming: ["reserve"]` on exactly one receiving canister. Match the actual
 binding and method. Check caller and receiver together before changing a
-public signature or a context already in use.
+public signature or a context already in use. Upgrade the receiver first.
+It starts its own trace unless a controller authorizes this caller for the
+method. The controller reads the receiver's current policy with
+`npm exec --no -- iclens trace-access get RECEIVER_ID -- --network NETWORK --identity CONTROLLER`.
+Use the deployed principal. Preserve the revision and unrelated grants in
+the replacement file. Only after explicit approval of the network, receiver,
+method, caller and complete policy should the controller run
+`npm exec --no -- iclens trace-access set RECEIVER_ID FILE -- --network NETWORK --identity CONTROLLER`.
+Read back the allowlist and verify one linked request.
 
 ## Step 4: Keep values bounded
 
@@ -209,7 +219,7 @@ Run this if the canister, or a canister it calls, is on a Cloud Engine or may
 move to one. It is offline and changes nothing:
 
 ```bash
-npm exec -- iclens engine check
+npm exec --no -- iclens engine check
 ```
 
 Exit 0 means nothing found, 1 invalid input, 2 review and 3 a blocker. Explain
@@ -224,13 +234,13 @@ a business counter or, for Motoko, rejected calls.
 
 ## Step 6: Keep the coverage
 
-If a baseline exists, run `npm exec -- iclens check` first. On
+If a baseline exists, run `npm exec --no -- iclens check` first. On
 `lost_coverage` compare the former method with the current source, including
 possible renames. Keep the baseline until the change is explicitly accepted.
 For a new or approved baseline use
 
 ```bash
-npm exec -- iclens check --write
+npm exec --no -- iclens check --write
 ```
 
 Read `iclens.coverage.json` with the user, above all `uncovered_updates`: those
@@ -238,7 +248,7 @@ methods are not recorded. Review its diff and propose this CI step after the pac
 install. It needs no compiler and does not build:
 
 ```bash
-npm exec -- iclens check
+npm exec --no -- iclens check
 ```
 
 It fails when a covered method, reply rule, signal or trace link was lost, a
@@ -246,8 +256,9 @@ destination changed, or `icp.yaml` or `dfx.json` no longer builds the canister
 with `iclens build` (`build_not_instrumented`). For that last one, restore the
 build step from step 1. If a change was intended, review the revised baseline with the owner. Never overwrite it only to make CI pass.
 
-`build_unknown` is not a pass. The check cannot see what a script, a Makefile or
-an own recipe runs. Read the file it names, and tell the user whether it runs
+Verify the build step before writing the baseline. A pre-existing
+`build_not_instrumented` can be grandfathered in. `build_unknown` is only
+a note with exit 0. Check what the script, Makefile or custom recipe runs. Read the file it names, and tell the user whether it runs
 `iclens build` for that canister.
 
 ## Project notes

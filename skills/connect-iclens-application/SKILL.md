@@ -83,7 +83,7 @@ Read the JSON from every command below. A failure has `ok: false` and
 ## Step 2: Preview and ask
 
 ```bash
-npm exec -- iclens connect CODE --preview --json
+npm exec --no -- iclens connect CODE --preview --json
 ```
 
 This writes nothing. For a named deployment add `--environment NAME`. If the
@@ -113,13 +113,14 @@ Say that the build runs the project's own build tools and, for a site, the file
 in `vite_config` with its plugins, so they must trust the project. Only Vite
 runs. If `build_script` does more, name what is skipped. Ask them to compare the
 IDs with the console. Check the configured asset source against Vite's output.
-Wait for a clear yes. Repeat the preview if the code, source, environment or
-build options change.
+Stop the first answer here. Ask for the preview and wait for approval before
+showing a build command. Inspect the Vite config separately to identify plugins.
+Repeat the preview if the code, source, environment or build options change.
 
 ## Step 3: Build
 
 ```bash
-npm exec -- iclens connect CODE --yes --json
+npm exec --no -- iclens connect CODE --yes --json
 ```
 
 `built` lists each canister's `deployable` file and `coverage`, and
