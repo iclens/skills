@@ -29,6 +29,15 @@ test('console labels, roles, Goals boundaries and linked documentation', async (
     const params = goalParams({ steps: Array.from({ length: steps }, (_, i) => ({ event: 'ev' + i, name: 'step ' + i })), minutes });
     assert.equal(Boolean(readGoal({ name: 'Checkout', params })), expected, steps + ' steps in ' + minutes + ' minutes');
   }
+  for (const [source, guide, labels] of [
+    ['telemetry/frontends/site/SitePart.tsx', 'investigate-iclens-website/SKILL', ['Goals', 'Events', 'Visits', 'Speed', 'Calls', 'Errors', 'Releases', 'Tests']],
+    ['canisters/CanisterDeployWorkflow.tsx', 'operate-iclens-canister/references/code-and-lifecycle', ['Put it on', 'Update it', 'Erase it and start again']],
+    ['astelon/operations/ManagedSnapshots.tsx', 'operate-iclens-canister/references/snapshots-and-recovery', ['Copy it into another canister', 'Check its copy', 'Go on with its copy']],
+  ]) {
+    const view = read(join(app, 'src/places', source));
+    const text = read(join(root, 'skills', guide + '.md'));
+    for (const label of labels) assert(view.includes('"' + label + '"') && text.includes('**' + label + '**'), label);
+  }
   const tutor = read(join(root, 'skills/iclens-tutor/SKILL.md'));
   const links = [...tutor.matchAll(/\| \/(.*?)\/(?:#[\w-]+)? \|/g)];
   assert.equal(links.length, 11);
@@ -42,8 +51,25 @@ test('console labels, roles, Goals boundaries and linked documentation', async (
   for (const [, path] of links) assert(existsSync(join(app, 'sites/docs/src/content/docs', path + '.mdx')), path);
 });
 
+test('an upgrade review checks current code, snapshot headroom and ambiguous completion', async () => {
+  const review = json(join(fixtures, 'canister-review/upgrade.json'));
+  const { deploymentModes, installedMatchesTarget, resumeInstallUnproven } = await load('places/canisters/canisterDeployModel.ts');
+  const { snapshotStorageCostPerDay } = await load('places/canisters/canisterSnapshotCostModel.ts');
+  assert.equal(review.moduleSha256, review.expectedCurrentSha256);
+  const target = { empty: false, canVerifySnapshot: false };
+  assert(deploymentModes('upgrade', target).valid);
+  assert(!deploymentModes('reinstall', target).valid);
+  assert(review.estimatedSnapshotMiB > review.availableMemoryMiB);
+  assert.equal(snapshotStorageCostPerDay(BigInt(review.estimatedSnapshotMiB) * 1048576n, BigInt(review.subnetNodes)), 9644062500n);
+  const journal = { phase: 'installing', baselineCanisterVersion: '10',
+    baselineModuleHash: review.moduleSha256, targetModuleHash: review.candidateSha256 };
+  assert(!installedMatchesTarget(journal, review.moduleSha256));
+  assert(installedMatchesTarget(journal, review.candidateSha256));
+  assert(resumeInstallUnproven({ ...journal, baselineModuleHash: review.candidateSha256 }));
+});
+
 test('local connection, alert, invitation, snapshot and deploy review models', () => {
-  const suites = ['alertWords', 'connectionsModel', 'canisterDeployModel', 'canisterSnapshotCostModel', 'astelonInviteLinks', 'setupWords'];
+  const suites = ['alertWords', 'connectionsModel', 'canisterDeployModel', 'canisterSnapshotCostModel', 'astelonInviteLinks', 'setupWords', 'canisterMoveModel'];
   const result = run(app, process.execPath, ['--test', '--test-reporter=tap', ...suites.map(f => 'tests/places/' + f + '.test.ts')], {
     env: { PATH: process.env.PATH },
   });
@@ -53,12 +79,17 @@ test('local connection, alert, invitation, snapshot and deploy review models', (
 
 // The service imports a generated vendor path. Assemble that path in the
 // disposable copy so a console checkout needs no source fetch or edits.
-test('console services check automatic funding, alert recipients, website settings, flags and issue attribution', () => scratch(null, dir => {
+test('console fixtures verify website reports, funding, roles, deployment and snapshot recovery', () => scratch(null, dir => {
   const rum = resolve(process.env.ICLENS_RUVITRA ?? join(app, '../ruvitra'));
   assert.equal(run(rum, 'git', ['rev-parse', 'HEAD']).stdout.trim(), versions.ruvitra);
-  const suites = ['applicationAlerts', 'siteSettings', 'siteFeatures', 'siteIssue', 'sitePages', 'siteProblems'].map(name => 'tests/services/' + name + '.test.ts');
+  const suites = [
+    'applicationAlerts', 'siteSettings', 'siteFeatures', 'siteIssue', 'sitePages', 'siteProblems',
+    'canisterStatusAccessClassification', 'astelonRoleAuthority', 'deployWasm', 'reviewedStoppedDeployment',
+    'directStagingRecovery', 'astelonManagedCode', 'astelonOperationReconciliation',
+    'astelonSnapshotRecovery', 'astelonSnapshotTransfer', 'snapshotTransferCycles',
+  ].map(name => 'tests/services/' + name + '.test.ts');
   suites.push('tests/places/automaticFundingModel.test.ts');
-  for (const path of ['src', 'contracts', 'demo/fixture', 'demo/runtime', 'demo/story', 'package.json', ...suites]) cpSync(join(app, path), join(dir, path), { recursive: true });
+  for (const path of ['src', 'contracts', 'demo/fixture', 'demo/runtime', 'demo/story', 'package.json', 'tests/support/certifiedReject.ts', ...suites]) cpSync(join(app, path), join(dir, path), { recursive: true });
   mkdirSync(join(dir, '.engine-source'));
   symlinkSync(rum, join(dir, '.engine-source/ruvitra'));
   for (const name of ['node_modules', 'vendor']) symlinkSync(join(app, name), join(dir, name));

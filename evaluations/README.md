@@ -87,10 +87,14 @@ individual group with e.g. `node --test evaluations/integration/build.test.mjs`.
 Unavailable prerequisites fail their group. Never publish internal source,
 raw traces or identities.
 
-The suite checks Wasm exports, PocketIC strict and ordinary reads, browser
-consent and withdrawal, console role and alert models, Astelon query tests,
-Candid encoding, Metra execution of the example queries and Prometheus firing and recovery. The directory check
-builds isolated candidate and control installations from the pinned folders.
+The suite checks ordinary and reviewed engine builds, Wasm exports, PocketIC
+reads, consent and withdrawal, and the console's role, deployment and recovery
+models. A two-canister PocketIC test restores the local shop and reconciles
+its missing record against an external receipt without duplicating it.
+The suite compiles the pinned collector in a temporary directory to check
+ordered visits, late events and incomplete goals. It also checks Astelon,
+Candid, Metra and Prometheus firing and recovery. The directory check builds
+isolated candidate and control installations from the pinned folders.
 It does not submit a listing or certify agent selection. Console model tests
 do not establish every rendered route or grant. Prometheus rule tests do
 not establish notification delivery. The Metra fixtures check acceptance of the
@@ -110,9 +114,10 @@ npm run eval:report -- evaluations/generated/RUN
 These commands are offline by default. Each schedule creates a new ignored
 directory with a manifest and inventory. Keep the first attempt. The manifest
 records the source revision, package and executable hashes, platform, models,
-installed skills, arms and repeat numbers. The catalog covers 12 skills.
-The nine active skills have 118 behavior cases. The three planned skills
-account for the remaining 30. Model pass rates are **unmeasured**.
+installed skills, arms and repeat numbers.
+All 12 skills are active with 148 behavior cases, 104 routing prompts,
+10 handoffs and 12 ecosystem comparisons. Offline schedules do not measure
+model pass rates.
 
 Routing uses three fresh trials per prompt. Behavior uses three pairs, or
 five for critical cases. The control has no icLens skills. Ecosystem pairs

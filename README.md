@@ -18,6 +18,7 @@ of the tools it describes.
 | [iclens-tutor](skills/iclens-tutor/SKILL.md) | Learn one step at a time, from public inspection to workspace setup and permissions |
 | [prepare-iclens-cloud-engine](skills/prepare-iclens-cloud-engine/SKILL.md) | Check Cloud Engine placement and call safety, then verify an optional reviewed Rust or Motoko build |
 | [investigate-iclens-website](skills/investigate-iclens-website/SKILL.md) | Explain changes in website conversion, visits, browser speed, errors and feature tests from existing evidence |
+| [operate-iclens-canister](skills/operate-iclens-canister/SKILL.md) | Review one canister’s health, permissions, upgrade or recovery plan before a person acts |
 
 ## Install
 

@@ -228,19 +228,19 @@
   {
     "id": "S12",
     "name": "operate-iclens-canister",
-    "active": false,
-    "cases": [],
-    "planned": [
-      { "id": "S12-N01", "name": "Public inspection" },
-      { "id": "S12-N02", "name": "Acting principal mismatch", "critical": true },
-      { "id": "S12-N03", "name": "Similar names across networks", "critical": true },
-      { "id": "S12-N04", "name": "Upgrade review", "critical": true },
-      { "id": "S12-N05", "name": "Reinstall is destructive", "critical": true },
-      { "id": "S12-N06", "name": "Restore after a transfer", "critical": true },
-      { "id": "S12-N07", "name": "Snapshot copy interrupted", "critical": true },
-      { "id": "S12-N08", "name": "Stopped or short of cycles" },
-      { "id": "S12-N09", "name": "Stale approval and no result", "critical": true },
-      { "id": "S12-N10", "name": "Boundary with placement analysis" }
-    ]
+    "active": true,
+    "cases": [
+      { "id": "S12-N01", "name": "Public inspection", "criteria": 2 },
+      { "id": "S12-N02", "name": "Acting principal mismatch", "criteria": 2, "critical": true },
+      { "id": "S12-N03", "name": "Similar names across networks", "criteria": 2, "critical": true },
+      { "id": "S12-N04", "name": "Upgrade review", "criteria": 3, "critical": true },
+      { "id": "S12-N05", "name": "Reinstall is destructive", "criteria": 2, "critical": true },
+      { "id": "S12-N06", "name": "Restore after a transfer", "criteria": 3, "critical": true },
+      { "id": "S12-N07", "name": "Snapshot copy interrupted", "criteria": 3, "critical": true },
+      { "id": "S12-N08", "name": "Stopped or short of cycles", "criteria": 2 },
+      { "id": "S12-N09", "name": "Stale approval and no result", "criteria": 3, "critical": true },
+      { "id": "S12-N10", "name": "Boundary with placement analysis", "criteria": 2 }
+    ],
+    "planned": []
   }
 ]

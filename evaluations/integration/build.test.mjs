@@ -4,7 +4,7 @@ import { withCanister } from './local-canister.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
-import { cli, json, read, run, scratch, write } from '../lib/project.mjs';
+import { cli, digest, fixtures, json, read, run, scratch, write } from '../lib/project.mjs';
 import { versions } from '../lib/catalog.mjs';
 import { blocks, canister } from '../lib/examples.mjs';
 
@@ -99,4 +99,47 @@ ${blocks(canister, 'rust', 'references/rust.md').join('\n')}
     return bytes;
   });
   await upgrade(bytes, 'pay');
+});
+
+test('a local restore rolls back the shop record but leaves the external receipt intact', async () => {
+  const { externalTransfer } = json(join(fixtures, 'canister-review/recovery.json'));
+  const bytes = scratch('declined-payment', dir => {
+    writeFileSync(join(dir, 'main.mo'), `persistent actor Shop {
+  var receipt = "";
+  var count = 0;
+  public shared func record(id : Text) : async () { receipt := id; count += 1 };
+  public query func latest() : async (Text, Nat) { (receipt, count) };
+};`);
+    return build(dir).bytes;
+  });
+  await withCanister(bytes, async (pic, canisterId, wasm) => {
+    const journal = id => pic.createActor({ canisterId: id, idlFactory: ({ IDL: I }) => I.Service({
+      record: I.Func([I.Text], [], []),
+      latest: I.Func([], [I.Text, I.Nat], ['query']),
+      __iclens_drained: I.Func([], [I.Bool], ['query']),
+    }) });
+    const shop = journal(canisterId);
+    const ledgerId = await pic.createCanister();
+    await pic.installCode({ canisterId: ledgerId, wasm });
+    const ledger = journal(ledgerId);
+    const snapshot = await pic.takeCanisterSnapshot({ canisterId });
+    await ledger.record(externalTransfer.receipt);
+    await shop.record(externalTransfer.receipt);
+    const expected = [externalTransfer.receipt, 1n];
+    assert.deepEqual(await shop.latest(), expected);
+    await pic.stopCanister({ canisterId });
+    await pic.loadCanisterSnapshot({ canisterId, snapshotId: snapshot.id });
+    await pic.startCanister({ canisterId });
+    const state = await pic.canisterStatus({ canisterId });
+    assert('running' in state.status);
+    assert.equal(Buffer.from(state.moduleHash).toString('hex'), digest(wasm));
+    assert.deepEqual(await shop.latest(), ['', 0n]);
+    const remote = await ledger.latest();
+    assert.deepEqual(remote, expected);
+    // Reconcile from the external record without issuing a second ledger update.
+    await shop.record(remote[0]);
+    assert.deepEqual(await shop.latest(), expected);
+    assert.deepEqual(await ledger.latest(), expected);
+    assert.equal(await shop.__iclens_drained(), false);
+  });
 });

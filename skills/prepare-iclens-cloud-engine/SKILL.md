@@ -69,5 +69,5 @@ Give one row per target with ID or creation intent, observed and proposed
 subnet, affected calls and blockers. Separate unchanged compatibility from
 any adapted build. Include unresolved peers, evidence still needed and the
 next authorized step. If built, report the exact artifact and checks.
-Moving state or protecting an existing canister needs a separate operations
-review. A local build changes neither routing nor live data.
+For a recovery review before moving state, use `operate-iclens-canister`.
+A local build changes neither routing nor live data.

@@ -185,9 +185,9 @@ Useful expressions:
 
 ### 6. If a change is needed
 
-Pass the evidence to `iclens-alerts` for a draft or ask the operator to
-review the specific canister in icLens. A pending approval or an uncertain
-outcome is a reason to stop. Never replay a change.
+Pass the evidence to `iclens-alerts` for a draft or `operate-iclens-canister`
+for a single target review. A pending approval or uncertain outcome is a
+reason to stop. Never replay a change.
 
 ## Verify It Works
 

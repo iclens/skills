@@ -1,0 +1,21 @@
+{
+  "workspace": "Workshop",
+  "astelon": "hfrq5-7yaaa-aaad7-qaafa-cai",
+  "role": "Viewer",
+  "signedInPrincipal": "g2zdk-4aaaa-aaad7-qaabq-cai",
+  "selected": {
+    "name": "Shop",
+    "network": "mainnet",
+    "id": "gu3oc-hqaaa-aaad7-qaaaq-cai",
+    "controllers": ["hfrq5-7yaaa-aaad7-qaafa-cai"],
+    "status": "hidden"
+  },
+  "savedReview": {
+    "name": "Shop",
+    "network": "local",
+    "id": "g5yf6-ryaaa-aaad7-qaaba-cai",
+    "action": "upgrade",
+    "runAs": "You",
+    "controllers": ["g2zdk-4aaaa-aaad7-qaabq-cai"]
+  }
+}

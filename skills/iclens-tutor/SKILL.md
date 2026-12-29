@@ -91,6 +91,7 @@ for missing delivery. Use `investigate-iclens-application` for an incident,
 `investigate-with-astelon` for OQL, `iclens-alerts` for rules and
 `iclens-grafana-and-prometheus` for dashboards.
 
-For a specific upgrade, restore or migration, stop the tour. Hand the
-target, proposed action and known recovery evidence to the operator for
-review. Leave execution to them.
+Use `investigate-iclens-website` for recorded visits and conversion.
+For a specific upgrade or recovery review, use `operate-iclens-canister`.
+Use `prepare-iclens-cloud-engine` for placement compatibility. Leave
+execution to the operator.

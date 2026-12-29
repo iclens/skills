@@ -53,5 +53,10 @@
     "examples": "6cb85c1b0cd84aafcee19b96bb7e06cf1c1f9e17dcfc017b2d947151f9583085",
     "cases": "8e11dbc46a3a349fc4d3da6b41e004f9b3b755d845505f3d82acce2451155cf6",
     "mistakes": "526d4bbbc8c3fa8950617fe8557dd2219f291c9d6969181d758b34b12c0678ef"
+  },
+  "S12": {
+    "examples": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "cases": "1ebdf52a459fe7cab72fd81ff3724162dcdd0d759486b7f86f6c0243b7a1d4b1",
+    "mistakes": "3be1ffd79535bfa59fc481bfe4590c552250feaad6c1457ed267fd96b4d22db0"
   }
 }
