@@ -9,7 +9,7 @@ of the tools it describes.
 | --- | --- |
 | [connect-iclens-application](skills/connect-iclens-application/SKILL.md) | Preview a setup code, review the build and verify each canister and site separately |
 | [instrument-icp-canister](skills/instrument-icp-canister/SKILL.md) | Add Rust or Motoko instrumentation to a release and check business outcomes, coverage and upgrades |
-| [instrument-icp-frontend](skills/instrument-icp-frontend/SKILL.md) | Measure a site's real visits with `@iclens/rum`: consent first, one reviewed list of names |
+| [instrument-icp-frontend](skills/instrument-icp-frontend/SKILL.md) | Collect visitor data with consent and configure events, Goals, source maps, flags, surveys and replay |
 | [check-telemetry-sender](skills/check-telemetry-sender/SKILL.md) | Diagnose missing telemetry by checking the sender, deployment, network and store permissions |
 | [iclens-grafana-and-prometheus](skills/iclens-grafana-and-prometheus/SKILL.md) | Chart Performance data in Grafana, and scrape a canister with Prometheus |
 | [iclens-alerts](skills/iclens-alerts/SKILL.md) | Choose or draft an alert for an application, with or without an Astelon, and hand it to a person to save |

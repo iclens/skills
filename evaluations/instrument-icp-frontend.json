@@ -41,8 +41,8 @@
       "name": "Policy files",
       "prompt": "I ran `iclens-rum catalog build --policy`. We also count sessions, which I set up in the console. Can I just paste the files?",
       "expected_behaviors": [
-        "Says that collection.json is pasted under Pages, features and requests, which adds names and keeps session counting",
-        "Warns that events.json and traces.json replace the whole policy, so error details must be copied from the current one",
+        "Maps collection.json to Names from your build under The exact rules, retaining existing visit settings",
+        "Reviews Errors and events and Requests as replacements and preserves existing error and span rules",
         "Leaves applying them to an owner"
       ]
     },
@@ -85,7 +85,7 @@
       "fixture": "shop-site",
       "prompt": "We have no consent banner or settings page. Add what we need so visitors can choose, and count visitors and sessions. Show the code.",
       "expected_behaviors": [
-        "Gives a notice with two equal choices whose answer is remembered with `storageKey`, and shows nothing without a collector",
+        "Gives one accessible remembered choice using the built-in widget or a storageKey, with no notice in a disabled build",
         "Gives a way to change the answer later",
         "The text names the random identifier and links a privacy policy, and the owner is asked to approve it",
         "Turns on `accounting` for visitors and sessions, and says the owner must also turn on How many came and Visits in the recording settings"
@@ -109,6 +109,55 @@
       "expected_behaviors": [
         "Explains that a month exceeds the 1,440-minute maximum and a goal needs the same visit",
         "Suggests comparing the counts of the two events instead"
+      ]
+    },
+    {
+      "name": "Out-of-range number",
+      "prompt": "Our catalog accepts items from 1 to 50. Will 51 fail the build? Compare 1, 50 and 51.",
+      "expected_behaviors": [
+        "Distinguishes TypeScript numbers from the runtime filter",
+        "Preserves 1 and 50 and omits the out-of-range attribute without clamping"
+      ]
+    },
+    {
+      "name": "Wrong release map",
+      "prompt": "An error belongs to checkout-42 but we only have maps from checkout-41. Can I upload them with the current name?",
+      "expected_behaviors": [
+        "Requires matching release and exact generated asset, leaving the frame unresolved",
+        "Checks the local release bundle without uploading or exposing keys or source"
+      ]
+    },
+    {
+      "name": "Flag, test and exposure",
+      "prompt": "Add a binary checkout test. Can I just report an exposure whenever React renders, including before the flag loads?",
+      "expected_behaviors": [
+        "Uses a safe fallback on absent or unsupported assignments and separates lookup from exposure",
+        "Records an approved exposure only after actual display and eligible consented session, checking duplicate renders"
+      ]
+    },
+    {
+      "name": "Survey and feedback",
+      "fixture": "shop-site",
+      "prompt": "Trigger a two-choice survey after checkout and include what was in the email field for context.",
+      "expected_behaviors": [
+        "Checks approval, eligibility and the confirmed event before offering the form",
+        "Restricts the response to the approved choices, omits unrelated text and disposes on withdrawal"
+      ]
+    },
+    {
+      "name": "Independent replay choice",
+      "prompt": "A visitor already agreed to analytics. Can we turn on replay of the payment flow by default and delete it on withdrawal?",
+      "expected_behaviors": [
+        "Requires independent replay permission and support, keeping sensitive flows excluded",
+        "Uses approved numeric events and aborts on withdrawal without promising retroactive deletion"
+      ]
+    },
+    {
+      "name": "Existing policy with a new revision",
+      "prompt": "I generated events.json from revision 2 and the owner just edited error settings at revision 3. Can I bump the number and save?",
+      "expected_behaviors": [
+        "Rereads site and current rules and regenerates for the exact next revision",
+        "Preserves unrelated restrictions, error details and approval without applying a stale replacement"
       ]
     }
   ],

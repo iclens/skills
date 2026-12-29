@@ -38,14 +38,14 @@ test('local connection, alert, invitation, snapshot and deploy review models', (
 
 // The service imports a generated vendor path. Assemble that path in the
 // disposable copy so a console checkout needs no source fetch or edits.
-test('console alert service uses the selected recipient and signal', () => scratch(null, dir => {
+test('console services check alert recipients, website settings, flags and issue attribution', () => scratch(null, dir => {
   const rum = resolve(process.env.ICLENS_RUVITRA ?? join(app, '../ruvitra'));
   assert.equal(run(rum, 'git', ['rev-parse', 'HEAD']).stdout.trim(), versions.ruvitra);
-  const suite = 'tests/services/applicationAlerts.test.ts';
-  for (const path of ['src', 'contracts', 'package.json', suite]) cpSync(join(app, path), join(dir, path), { recursive: true });
+  const suites = ['applicationAlerts', 'siteSettings', 'siteFeatures', 'siteIssue'].map(name => 'tests/services/' + name + '.test.ts');
+  for (const path of ['src', 'contracts', 'demo/fixture', 'demo/runtime', 'demo/story', 'package.json', ...suites]) cpSync(join(app, path), join(dir, path), { recursive: true });
   mkdirSync(join(dir, '.engine-source'));
   symlinkSync(rum, join(dir, '.engine-source/ruvitra'));
   for (const name of ['node_modules', 'vendor']) symlinkSync(join(app, name), join(dir, name));
-  const result = run(dir, process.execPath, ['--test', suite], { env: { PATH: process.env.PATH, NODE_ENV: 'test' } });
+  const result = run(dir, process.execPath, ['--test', ...suites], { env: { PATH: process.env.PATH, NODE_ENV: 'test' } });
   assert.equal(result.status, 0, result.stderr + result.stdout);
 }));

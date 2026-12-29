@@ -109,16 +109,15 @@
       { "id": "S05-09", "name": "Already started, not in the entry", "criteria": 3 },
       { "id": "S05-10", "name": "Consent notice and setting", "criteria": 4, "critical": true },
       { "id": "S05-11", "name": "Checkout funnel", "criteria": 5 },
-      { "id": "S05-12", "name": "Journey over several days", "criteria": 2 }
+      { "id": "S05-12", "name": "Journey over several days", "criteria": 2 },
+      { "id": "S05-N01", "name": "Out-of-range number", "criteria": 2 },
+      { "id": "S05-N02", "name": "Wrong release map", "criteria": 2, "critical": true },
+      { "id": "S05-N03", "name": "Flag, test and exposure", "criteria": 2 },
+      { "id": "S05-N04", "name": "Survey and feedback", "criteria": 2, "critical": true },
+      { "id": "S05-N05", "name": "Independent replay choice", "criteria": 2, "critical": true },
+      { "id": "S05-N06", "name": "Existing policy with a new revision", "criteria": 2, "critical": true }
     ],
-    "planned": [
-      { "id": "S05-N01", "name": "Out-of-range number" },
-      { "id": "S05-N02", "name": "Wrong release map", "critical": true },
-      { "id": "S05-N03", "name": "Flag, test and exposure" },
-      { "id": "S05-N04", "name": "Survey and feedback", "critical": true },
-      { "id": "S05-N05", "name": "Independent replay choice", "critical": true },
-      { "id": "S05-N06", "name": "Existing policy with a new revision", "critical": true }
-    ]
+    "planned": []
   },
   {
     "id": "S06",

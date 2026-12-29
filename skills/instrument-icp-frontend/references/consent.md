@@ -3,7 +3,30 @@
 Use this only for a site with no consent manager, banner or stored choice. A
 site that has one keeps it, and `rum.start` follows it.
 
-Build two things, from the site's own components, words and languages:
+Choose **one** control. For the built-in notice use the following browser
+entry instead of the `rum.start` example. Add the site's approved catalog,
+ceilings and accounting options as needed. Keep a visible privacy button
+after refusal. Translate the copy as well as setting the language tag.
+
+```ts
+import { consentWidget } from '@iclens/rum/consent';
+import { init } from '@iclens/rum/start';
+import { settings } from '@iclens/rum/settings';
+
+export function startWithNotice(button: HTMLButtonElement) {
+  if (!settings) return;
+  const privacy = consentWidget({ policyUrl: '/privacy', language: 'en' });
+  const metrics = init({ site: settings.connection, consent: privacy });
+  const open = () => privacy.open();
+  button.addEventListener('click', open);
+  return () => {
+    button.removeEventListener('click', open);
+    metrics.dispose();
+  };
+}
+```
+
+If the site needs its own components, build two things instead.
 
 - **A notice** that asks once.
 - **A setting** to change the answer at any time, in the site's settings or
@@ -92,4 +115,6 @@ write that everything is deleted.
 
 1. Before an answer, and after **No thanks**, no request goes to the collector.
 2. After **Allow**, a reload does not ask again.
-3. Turning the setting off stops the requests.
+3. Turning the setting off stops measurement. Allow for a withdrawal request.
+4. Clean up subscriptions when unmounting. Without a collector, hide the
+   controls and leave ordinary site navigation working.
