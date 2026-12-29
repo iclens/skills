@@ -120,12 +120,13 @@ Explain the result in plain words:
   stops the preview even with a backend. Check `reasons`.
 - **What is written:** `writes`, all inside `output`.
 
-Say that the build runs the project's own build tools and, for a site, the file
-in `frontend.vite_config` with its plugins, so they must trust the project.
-Only Vite runs. If `frontend.build_script` does more, name what is skipped.
-Compare the IDs with the console and the asset source with Vite's output.
+Trust the project before running its build tools. For a site, only Vite runs.
+If `frontend.vite_config` is null, Vite uses its defaults. Otherwise inspect
+the named file and its plugins before approval. The build executes them.
+If `frontend.build_script` does more, name what is skipped. Compare the IDs
+with the console and the asset source with Vite's output.
 Stop the first answer here. Ask for the preview and wait for approval before
-showing a build command. Inspect the Vite config separately to identify plugins.
+showing a build command.
 Repeat the preview if the code, source, environment or build options change.
 
 ## Step 3: Build

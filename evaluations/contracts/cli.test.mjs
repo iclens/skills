@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { IDL } from '@icp-sdk/core/candid';
@@ -54,6 +54,8 @@ test('connect respects an existing sampling policy and refuses duplicate deploym
 
 test('a backend can survive an instrumented site but cannot bypass Vite discovery', () => {
   scratch('workspace-and-vite', dir => {
+    renameSync(join(dir, 'site/vite.config.ts'), join(dir, 'site/disabled.ts'));
+    assert.equal(preview(dir).frontend.vite_config, null);
     const site = json(join(dir, '.icp/data/mappings/production.ids.json')).site;
     writeFileSync(join(dir, 'site/src/main.ts'), "import '@iclens/rum';\n");
     const mixed = preview(dir);

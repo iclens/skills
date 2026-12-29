@@ -30,8 +30,11 @@ verification. A sender grant or observed status confers no control.
   stop or unfinished job before recommending any action.
 - Check used memory against the applicable limit and include snapshot storage.
   On ordinary subnets compare balance and burn history in **Cycles** with
-  the freezing threshold in **Settings**. Check freshness before estimating
-  runway. A Cloud Engine pays for its canisters,
-  so zero own cycles alone cannot establish an outage.
+  the freezing threshold in **Settings**. Prefer the latest runway reading.
+  To estimate it, subtract reserved cycles from the idle cost over the
+  threshold, with a minimum of zero. Subtract that reserve from the balance,
+  again flooring at zero. Divide by positive daily burn to estimate days.
+  Missing inputs leave the estimate unknown. A Cloud Engine pays for its
+  canisters, so zero own cycles alone cannot establish an outage.
 - If the read is stale or refused, state the last known time and what an
   authorized operator needs to verify. Request no credentials or private keys.

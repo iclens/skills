@@ -35,6 +35,13 @@ test('console labels, roles, Goals boundaries and linked documentation', async (
     assert.equal(allows(role, 'cycle_top_up'), role !== 'readonly', role);
     assert.equal(allows(role, 'code_deploy'), allows(role, 'cycle_top_up'), role);
   }
+  const { freezingReserve, runwayDays } = await load('services/ic/canisterRunway.ts');
+  const status = { idleCyclesBurnedPerDay: 100n, freezingThreshold: 86_400n };
+  assert.equal(freezingReserve(status), undefined);
+  assert.equal(freezingReserve({ ...status, reservedCycles: 120n }), 0n);
+  const reserve = freezingReserve({ ...status, reservedCycles: 40n });
+  assert.equal(runwayDays(50n, 100n, reserve), 0n);
+  assert.equal(runwayDays(260n, 100n, reserve), 2n);
   const { readGoal, goalParams } = await load('services/frontends/site/siteItems.ts');
   for (const [steps, minutes, expected] of [[1, 15, false], [2, 1, true], [3, 45, true], [5, 1440, true], [6, 30, false], [2, 1441, false]]) {
     const params = goalParams({ steps: Array.from({ length: steps }, (_, i) => ({ event: 'ev' + i, name: 'step ' + i })), minutes });
