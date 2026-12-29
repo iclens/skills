@@ -80,6 +80,13 @@ persistent actor Ledger {
 End every span on every path. These counters take no labels. Put a short list
 of outcomes in the names.
 
+## Before a local upgrade
+
+Test with synthetic state and queued sends. Let outstanding callbacks finish.
+For enhanced orthogonal persistence keep Wasm memory across the upgrade.
+Check the balance or another application invariant afterwards. Stopping a
+live canister interrupts traffic and needs separate operational approval.
+
 ## Upgrades that change where data goes
 
 The actor keeps its senders and what they have not sent. An upgrade that
@@ -87,9 +94,11 @@ changes a destination, or turns a signal on or off, stops with
 `icLens sender configuration changed`. First check that nothing is waiting:
 
 ```bash
-icp canister call NAME __iclens_drained '()'
+icp canister call NAME __iclens_drained '()' --query -n ic --identity CONTROLLER
 ```
 
-At `(true)`, or if the user accepts losing what is waiting, set
+Use the intended network and an authorized controller. A negative answer
+is never clearance. Pause new traffic where authorized and wait for pending
+sends. At `(true)`, or if the user explicitly accepts the identified loss, set
 `"motoko_replace_senders": true` in the canister's entry for that one release,
 then remove it.

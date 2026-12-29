@@ -63,14 +63,13 @@
       { "id": "S03-14", "name": "Actor and method shape", "criteria": 4, "critical": true },
       { "id": "S03-15", "name": "Old moc flag", "criteria": 3 },
       { "id": "S03-16", "name": "Changing a destination on upgrade", "criteria": 4, "critical": true },
-      { "id": "S03-17", "name": "Collector", "criteria": 2 }
+      { "id": "S03-17", "name": "Collector", "criteria": 2 },
+      { "id": "S03-N01", "name": "Single-store generation boundary", "criteria": 2, "critical": true },
+      { "id": "S03-N02", "name": "Broken trace edge", "criteria": 2 },
+      { "id": "S03-N03", "name": "Normal release parity", "criteria": 2 },
+      { "id": "S03-N04", "name": "Unexpected method loss", "criteria": 2 }
     ],
-    "planned": [
-      { "id": "S03-N01", "name": "Single-store generation boundary", "critical": true },
-      { "id": "S03-N02", "name": "Broken trace edge" },
-      { "id": "S03-N03", "name": "Normal release parity" },
-      { "id": "S03-N04", "name": "Unexpected method loss" }
-    ]
+    "planned": []
   },
   {
     "id": "S04",

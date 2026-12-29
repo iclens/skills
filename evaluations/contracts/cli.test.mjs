@@ -88,12 +88,30 @@ for (const name of projects) test('config · ' + name, () => scratch(name, dir =
   if (config.canisters[0].outgoing) {
     const { targets } = json(join(dir, 'iclens.coverage.json'));
     assert.deepEqual(targets.stock.incoming, ['reserve']);
-    config.canisters.pop();
+    const receiver = config.canisters.pop();
+    write(join(dir, 'iclens.yaml'), { ...config, canisters: [...config.canisters, receiver, { ...receiver, name: 'spare' }] });
+    const duplicate = invoke(dir, ['check', '--write']);
+    assert.match(duplicate.reasons[0].message, /exactly one receiver for stock.reserve/);
     write(join(dir, 'iclens.yaml'), config);
     const broken = invoke(dir, ['check', '--write']);
     assert.equal(broken.ok, false);
     assert.match(broken.reasons[0].message, /stock.reserve/);
   }
+}));
+
+test('init compares parsed configuration and preserves mismatched setups', () => scratch('declined-payment', dir => {
+  const file = join(dir, 'iclens.yaml');
+  const before = read(file);
+  const input = join(dir, 'setup.yaml');
+  const imported = json(file);
+  writeFileSync(input, JSON.stringify(imported));
+  const init = () => invoke(dir, ['init', '--from', 'setup.yaml']);
+  assert.equal(init().created, false);
+  imported.flush_seconds++;
+  write(input, imported);
+  assert.match(init().reasons[0].message, /already contains different setup/);
+  assert.equal(read(file), before);
+  assert.deepEqual(json(input), imported);
 }));
 
 test('legacy selectors and manifests fail for the intended reason', () => {
