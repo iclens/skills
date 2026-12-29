@@ -129,6 +129,10 @@ npm exec --no -- iclens-rum catalog build --module src/iclens.catalog.ts
 
 ## Step 4: Start it, following the site's consent
 
+Check the generated exports first. The example below uses the full
+catalog from step 3. Every start requires `policyApproved: true` after
+policy review. The visitor's separate choice still controls collection.
+
 ```ts
 // src/analytics.ts
 import { rum, icpRequestOperation } from '@iclens/rum/facade';
@@ -180,6 +184,29 @@ matching collector policy approve that data. Test an approved synthetic error be
 
 Withdrawal stops collection and requests deletion of eligible visitor and
 session records. Aggregates can remain. Verify the result before promising deletion.
+
+### Routes only
+
+With just routes and path patterns, the generator omits `ceilings` and
+`requests`. Use this alternative with the site's consent adapter. Keep
+the generated connection, including any custom gateway.
+
+```ts
+import type { ConsentOption } from '@iclens/rum';
+import { rum } from '@iclens/rum/facade';
+import { settings } from '@iclens/rum/settings';
+import { routePaths } from './iclens.catalog';
+
+export function startRoutes(consent: ConsentOption) {
+  if (!settings) return;
+  rum.start({
+    ...settings.connection,
+    policyApproved: true,
+    consent,
+    instrumentation: { routes: routePaths },
+  });
+}
+```
 
 ## Step 5: Pages and features
 

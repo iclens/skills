@@ -208,7 +208,7 @@ Check `reasons` on failure and `notes` for site issues on success.
 | `unmatched_canister` | Check you are at the project root and in the right deployment, and try `--environment NAME`. Match backend names to Cargo or Mops canisters. For a site look for `package.json` beside `index.html` or a Vite config. Never invent a mapping or leave a canister out. |
 | `ambiguous_match` | Messages can omit the candidates. Compare deployment IDs by principal and inspect Vite roots. Have the owner resolve the ambiguity before previewing again. |
 | `existing_instrumentation` | The canister or site already contains icLens code. In `notes`, only the site is left out: say that the canisters are still built and that `verify` will not check Visitors. Leave the code in place and work on it with `instrument-icp-canister` or `instrument-icp-frontend`. |
-| `routing_conflict` | Compare the signal set and each destination with `iclens.yaml`. Show the difference and let the user decide. Do not edit or delete it. |
+| `routing_conflict` | Compare the signal set and each destination with `iclens.yaml`. Stop and ask the owner which routing is intended. Preserve both the console setup and the project file until they decide. |
 | `unsupported_vite` | Report what `message` says the site needs. In `notes`, only the site is left out. Do not change the Vite version or configuration to get past it. |
 | `tool_missing` | Name the tool and version from `message`. Ask before installing it. |
 | `failed` | `message` is all there is. Report it as it is. |

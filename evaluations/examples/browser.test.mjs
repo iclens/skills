@@ -32,11 +32,16 @@ test('build the published catalog and type-check the actual browser examples', (
   assert.equal(rename.status, 1);
   assert.match(rename.stdout + rename.stderr, /renamed|order_placed/);
 
-  const [vite, analytics, agent, event] = blocks(frontend, 'ts');
+  const [vite, analytics, routesOnly, agent, event] = blocks(frontend, 'ts');
+  const { schema, sampling, routes } = catalog;
+  write(join(dir, 'minimal.json'), { schema, sampling, routes });
+  const minimal = rum('build', 'minimal.json', '--module', 'minimal/iclens.catalog.ts');
+  assert.equal(minimal.status, 0, minimal.stderr);
   const consent = 'references/consent.md';
   const files = {
     'vite.ts': 'declare const process: {env: Record<string, string | undefined>};\n' + vite,
     'analytics.ts': analytics,
+    'minimal/analytics.ts': routesOnly,
     'agent.ts': agent,
     'consentManager.d.ts': 'export declare const consentManager: {state(): {analytics?: boolean}, onChange(f:()=>void):()=>void};',
     'event.ts': `import {track} from './iclens.catalog';
@@ -80,8 +85,25 @@ test('the site uses the release build and keeps the approved events and error or
     '@iclens/rum/settings': { settings: { connection: { build: 'checkout-42' } } },
     './iclens.catalog': { ceilings }, './consentManager': {},
   }).startAnalytics();
+  assert.equal(rum.options.policyApproved, true);
   assert.equal(rum.options.build, 'checkout-42');
   assert.deepEqual(structuredClone(rum.options.events), { codes: [3], errors: { origins: ['handled'] } });
+});
+
+test('routes alone preserve the approved connection and consent source', () => {
+  const consent = { get: () => 'denied', subscribe: () => {} };
+  const host = 'https://gateway.example';
+  const routePaths = { '/orders/:id': 1 };
+  let options;
+  example(blocks(frontend, 'ts')[2], {
+    '@iclens/rum/facade': { rum: { start: value => { options = value; } } },
+    '@iclens/rum/settings': { settings: { connection: { host } } },
+    './iclens.catalog': { routePaths },
+  }).startRoutes(consent);
+  assert.equal(options.policyApproved, true);
+  assert.equal(options.host, host);
+  assert.equal(options.consent, consent);
+  assert.equal(options.instrumentation.routes, routePaths);
 });
 
 test('the site reuses a rollout unit and records exposure only on display', () => {
