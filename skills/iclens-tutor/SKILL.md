@@ -63,8 +63,11 @@ before creation because placement is fixed.
 - **Cloud Engine**. Confirm that the identity can create canisters on
   the selected engine before **Create it**.
 
-For a workspace already started, return with the same identity and resume
-the saved request. Reconnect the original OISY account if prompted.
+For an interrupted launch, return to the original browser profile, site and
+identity. The saved request and OISY payment journal are local to that
+browser. Reconnect the original account if prompted. On another device
+or without the record, preserve the receipts and reconcile the existing
+payment and workspace before proposing any further step.
 For application telemetry, **The last step may have worked** means the
 installation is uncertain. Check the application, completed steps and
 remaining cost. The owner can choose **Check it and carry on** to verify the

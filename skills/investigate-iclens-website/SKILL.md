@@ -1,6 +1,6 @@
 ---
 name: investigate-iclens-website
-description: "Use when investigating icLens website visits or survey feedback or comparing funnel conversion across releases. Read goals JSON and aggregate reports on browser errors, Web Vitals, slow calls and experiments. Refuse visitor identification, including joins with personal records. If the affected surface is unclear, ask before selecting a skill."
+description: "Use for existing icLens website visits and survey feedback. Compare funnel conversion across releases. Read goals JSON and aggregate reports on browser errors, Web Vitals, slow calls and experiments. Refuse visitor identification, including joins with personal records. If the affected surface is unclear, ask before selecting a skill."
 license: Apache-2.0
 compatibility: "icLens Websites with authorized access to the relevant site and collector, or an anonymized report supplied by the user"
 metadata:

@@ -1,6 +1,6 @@
 ---
 name: instrument-icp-canister
-description: "Use for icLens instrumentation and coverage checks in Rust and Motoko canisters. Add telemetry to a release, keep a connect build, diagnose iclens check after a method rename or count business outcomes with reply_rules in iclens.yaml. Covers iclens init, iclens build, iclens_sdk, __iclensContext and rust_checkpoint. Exclude general builds and stable memory programming."
+description: "Use for icLens instrumentation and coverage checks in Rust and Motoko canisters. Add telemetry to a release, keep a connect build, diagnose iclens check after a method rename or count business outcomes with reply_rules in iclens.yaml. Covers iclens init, iclens build, iclens_sdk, __iclensContext and rust_checkpoint. For diagnosis of existing calls use investigate-iclens-application. Exclude general builds and stable memory programming."
 license: Apache-2.0
 compatibility: "Tested with @iclens/cli 0.4.0, Node 24.22.2, icp-cli 1.8.0 and Rust with wasm32-unknown-unknown or Mops with moc 2.0.0"
 metadata:
@@ -28,6 +28,9 @@ It does not see every failure, so say this to the user:
   languages, until a reply rule says otherwise (step 2).
 - **Failed downstream calls** need instrumentation. In Motoko only calls
   selected by `outgoing` or `reuse_outgoing` are covered.
+- **Update coverage and reply rules differ.** A Motoko update returning
+  unit can be covered without a named variant. Only add a variant rule
+  when the method has the corresponding result type.
 
 In JSON and configuration the signals are `metrics`, `logs` and `traces`. Tell
 the user **Performance**, **Logs** and **Requests**.

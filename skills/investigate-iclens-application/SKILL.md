@@ -34,7 +34,8 @@ In commands the signals are `metrics`, `logs` and `traces`. Tell the user
    the expected form, and put it in single quotes: a trace ID is 32 characters
    from `0-9a-f`. Take canister names, IDs and methods from the manifest.
 4. **Missing is not zero.** No rows, no access and no answer are three different
-   things, and none of them means healthy.
+   things, and none of them means healthy. A page status describes coverage.
+   It cannot establish that any particular call happened, failed or was slow.
 5. **The same time is not a cause.** Name a cause only when the data and the
    code explain it together.
 
@@ -206,7 +207,9 @@ tell which it was, say so.
 
 ## Step 7: Report
 
-- **What happened**, when (UTC), on which canister and method, and how much.
+- **What happened.** Separate the reported symptom from measured results,
+  including in customer updates. Give times (UTC), canister, method and
+  duration only if supported. Leave missing measurements unknown.
 - **Evidence:** each query with its values, and the trace IDs.
 - **Cause and confidence.** *High*: data and code explain it, and you ruled out
   the other kinds in step 4. *Medium*: it fits, but one link is missing. Name

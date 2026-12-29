@@ -40,7 +40,9 @@ failures, use `investigate-iclens-application`.
 1. **Skipping the workspace row.** Read `workspace` first. It gives the
    Astelon ID, this principal's `role`, whether `approval_required` is set,
    which engines are on (`metrics_readable`) and how much is configured.
-   Stop if the workspace or access differs from what the user intended.
+   Confirm the signed-in identity separately. The workspace ID identifies
+   the Astelon. It cannot verify the caller's principal. Stop if the
+   workspace or access differs from what the user intended.
 
 2. **`metra_sample` without bounds.** It needs an `expression` (`eq` or `in`,
    at most 6) and both a lower and an upper `observed_at_nanos` bound, all

@@ -43,7 +43,8 @@ Respect the chosen Astelon or separate stores, including Cloud Engine stores.
    the pasted command. Never edit the code or guess at its contents.
 2. **Nothing is built before the user approves the preview.** If they run the
    commands, ask for its JSON and explain it before you give the build command.
-   Give deployment commands only once the build has named the files.
+   Withhold `--yes` even in a conditional example. Give deployment commands
+   only once the build has named the files.
 3. **Leave deployment to the user.** Build approval covers local work only.
 4. **Never opt in for a visitor**, and never add a second consent control.
 5. **Never send an update that moves money or destroys state** to make data
