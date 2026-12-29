@@ -24,19 +24,23 @@ export function observedReads(events, names) {
   const completed = events.filter(e => e.type === 'item.completed').map(e => e.item);
   assert(completed.some(i => i.type === 'agent_message' && i.phase === 'final_answer' && i.text.trim()));
   const reads = new Set();
+  const guides = names.map(name => {
+    const body = read(join(root, 'skills', name, 'SKILL.md')).split('---\n').slice(2).join('---\n');
+    return { name, lines: new Set(body.split('\n').filter(line => line.length >= 30)), seen: new Set() };
+  });
   for (const item of completed) {
     if (item.type !== 'command_execution' || item.exit_code !== 0) continue;
     if (!/SKILL\.md|\/skills\//.test(item.command)) continue;
     const output = (item.aggregated_output ?? '').replace(/^\s*\d+\t/gm, '');
     const lines = new Set(output.split('\n'));
     const matches = [];
-    for (const name of names) {
-      // Identify by substantive returned text, not by shell syntax. A path,
-      // a frontmatter match or one grep hit is discovery only.
-      const body = read(join(root, 'skills', name, 'SKILL.md')).split('---\n').slice(2).join('---\n');
-      const long = body.split('\n').filter(line => line.length >= 30);
-      const hits = long.filter(line => lines.has(line));
-      if (hits.length >= 3 && hits.length >= long.length / 2)
+    for (const { name, lines: guide, seen } of guides) {
+      // Combine disjoint chunks within a turn. Repeating one match never
+      // establishes coverage. Preserve order when one command reads two files.
+      if (reads.has(name)) continue;
+      const hits = [...lines].filter(line => guide.has(line));
+      for (const line of hits) seen.add(line);
+      if (seen.size >= 3 && seen.size >= guide.size / 2)
         matches.push({ name, at: output.indexOf(hits[0]) });
     }
     for (const { name } of matches.sort((a, b) => a.at - b.at)) reads.add(name);

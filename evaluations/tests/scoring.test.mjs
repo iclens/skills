@@ -64,6 +64,12 @@ test('Codex evidence distinguishes a search hit from a read and rejects interrup
   assert.deepEqual(observedReads(events, [skill]), []);
   command.aggregated_output = read(join(root, 'skills', skill, 'SKILL.md'));
   assert.deepEqual(observedReads(events, [skill]), [skill]);
+  const lines = command.aggregated_output.split('---\n').slice(2).join('---\n').split('\n').filter(l => l.length >= 30);
+  const third = Math.ceil(lines.length / 3);
+  const chunk = i => ({ type: 'item.completed', item: { ...command,
+    aggregated_output: lines.slice(i, i + third).join('\n') } });
+  assert.deepEqual(observedReads([events[0], chunk(0), chunk(0), ...events.slice(2)], [skill]), []);
+  assert.deepEqual(observedReads([events[0], chunk(0), chunk(third), ...events.slice(2)], [skill]), [skill]);
   const retry = { type: 'error', message: 'Reconnecting... 1/5 (exceeded retry limit, last status: 429 Too Many Requests)' };
   const started = [events[0], { type: 'turn.started' }];
   assert.deepEqual(observedReads([...started, retry, ...events.slice(1)], [skill]), [skill]);
