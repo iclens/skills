@@ -30,8 +30,10 @@ npm exec --no -- iclens engine build api --environment staging --network pocketi
    `instrumented`. The `calls` list contains all call findings, including
    unchanged calls. Read `changes` directly as an integer count of
    adaptations. It has no length.
-2. Compare the selected file's hash to the build result's `sha256` and
-   the manifest's `artifacts[deployable]`. Verify the other files too.
+2. Hash the file at `result.deployable`. Its hash must equal both
+   `result.sha256` and `manifest.artifacts[manifest.deployable]`. The
+   manifest key is the filename alone. Resolve it beside the manifest
+   and confirm it identifies the same file. Verify the other files too.
 3. `baseline_sha256` records the uncompressed baseline hash. The temporary
    baseline is not a published artifact. The CLI compares exports,
    `canister.did` and either `resolved.Cargo.lock` or `canister.most` between

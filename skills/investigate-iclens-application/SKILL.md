@@ -75,7 +75,7 @@ comma-separated principals. Use ordinary reads by default. Ask before any
 
 **No manifest:** a project that only used `iclens build` has none, and a fresh
 clone lacks it because `.iclens/` is not committed. Ask whoever ran
-`iclens connect` for the file, and pass its path after the signal, as in
+`iclens connect` to locate the file locally. Pass its path after the signal, as in
 `iclens query logs manifest.json`. It holds no credentials. Never write one by
 hand. If there is none, say that you cannot read the stores from here. The user
 can open the application in the console. If the data is in an Astelon,
@@ -192,11 +192,13 @@ icp canister logs CANISTER_ID --since TIME --until TIME -n ic --identity NAME
   a window that starts well before the symptom. A new value means other code was
   installed between those two times. Only compare values for equality. It is
   missing if status collection is off.
-- **Which build runs now:** `iclens verify` gives `module.deployed`. Compare it
-  with `sha256` in `.iclens/artifacts/NAME/coverage.json`. `not_deployed` is
-  normal after `iclens build`. Neither says when it was deployed.
-  Read `built_at` from `manifest.json` for build time. The coverage file
-  lacks this field.
+- **Which build runs now:** compare `module.deployed` from `iclens verify`
+  with `sha256` in the matching coverage file. For `iclens connect` use
+  `.iclens/connect-N/artifacts/NAME/coverage.json` and read `built_at` from
+  `.iclens/connect-N/manifest.json` in that same release folder. This is
+  build time only. For a separate `iclens build`, use
+  `.iclens/artifacts/NAME/coverage.json`. In that case `not_deployed` is
+  normal. Neither coverage file establishes deployment time.
 - **What changed:** the project's tags, releases and commits around that time.
 - **Network changes:** the CLI does not know them. The application's page in the
   console shows them beside the canisters' changes. An Astelon also has a
