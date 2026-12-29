@@ -1,8 +1,8 @@
 ---
 name: check-telemetry-sender
-description: "Find out why an icLens-instrumented canister's Performance, Logs or Request details are missing, and fix it. Asks the stores what they received with iclens verify, then reads the canister's own senders with iclens status --json, and explains every arrival state, grant and refusal, for data kept in an Astelon, on a Cloud Engine or in separate stores. Use when an instrumented canister is deployed but no data appears, verify says never, older_only or refused, a sender shows Waiting for first data or Stale, status shows WaitingForGrant or SeriesWriterActive, or a user asks whether telemetry is working. Do NOT use to set up instrumentation (use connect-iclens-application or instrument-icp-canister), for a website that sends no visits (use instrument-icp-frontend), when data arrives and an app is slow or failing (use investigate-iclens-application), or for canister errors unrelated to icLens."
+description: "Find out why an icLens-instrumented canister's Performance, Logs or Requests are missing, and fix it. Asks the stores what they received with iclens verify, then reads the canister's own senders with iclens status --json, and explains every arrival state, grant and refusal, for data kept in an Astelon, on a Cloud Engine or in separate stores. Use when an instrumented canister is deployed but no data appears, verify reports unconfirmed, missing_grant, never, older_only or refused, a sender shows Waiting for first data or Stale, status shows WaitingForGrant or SeriesWriterActive, or a user asks whether telemetry is working. Do NOT use to set up instrumentation (use connect-iclens-application or instrument-icp-canister), for a website that sends no visits (use instrument-icp-frontend), when data arrives and an app is slow or failing (use investigate-iclens-application), or for canister errors unrelated to icLens."
 license: Apache-2.0
-compatibility: "The latest @iclens/cli, icp-cli >= 1.8.0"
+compatibility: "Tested with @iclens/cli 0.4.0 and icp-cli 1.8.0"
 metadata:
   title: "Check a Telemetry Sender"
   category: Observability
@@ -21,14 +21,14 @@ Engine or a separate store. The checks are the same.
 
 Ask the stores first, then the canister, and change nothing until you know
 which side is wrong. In JSON the signals are `metrics`, `logs` and `traces`.
-Tell the user **Performance**, **Logs** and **Request details**.
+Tell the user **Performance**, **Logs** and **Requests**.
 
 ## Before you blame the sender
 
 1. **A deployment is not proof.** Only data that a store accepted is.
-2. **Only updates are recorded.** Queries and timers are not. Call a harmless
-   update, wait one `flush_seconds` (in `iclens.yaml`), then look.
-3. **Request details are sampled**, so one call may not be kept.
+2. **Only updates are recorded.** Queries and timers are not. Wait for normal traffic or ask
+   before a reviewed, harmless update. Allow at least one flush interval.
+3. **Requests are sampled**, so one call may not be kept.
 4. **The canister and its store must be on the same network.** A local canister
    cannot reach a mainnet store.
 5. **The grant names the canister's principal**, not the developer's.
@@ -37,48 +37,43 @@ Tell the user **Performance**, **Logs** and **Request details**.
 
 ## Step 1: Ask the stores
 
-Update an older CLI first: `npm exec --no -- iclens --version` must match
-`npm view @iclens/cli version`. If
-`.iclens/connect-N/manifest.json` exists, run:
+Check `npm exec --no -- iclens --version` against the project lock. Ask
+before any installation. Confirm network, producer principal, signal,
+destination, reader and last rollout time. If there is a matching connect
+manifest use the [verification guide](references/verify.md). Without one,
+use console receipts and step 2.
 
-```bash
-npm exec -- iclens verify --since 2026-01-31T14:05:00Z --json -- --identity NAME
-```
-
-`--since` is when the last deployment finished. NAME is an ICP CLI identity
-that may read the stores. For a local network, add `--network local` after `--`.
-Read the `state` of each signal in `producers`:
-
-| `state` | Do |
-| --- | --- |
-| `arrived` | This signal works. |
-| `older_only` | It worked before. Call an update and ask again, then step 2. |
-| `never` | If `message` says there is no sender grant, go to [Grants](#grants). Otherwise step 2. |
-| `refused` | The store turned away the latest data. Step 2 shows why. |
-| `no_access` | This identity may not read that store. Nothing is known yet. Use one that can. |
-| `unavailable` | The store did not answer. Report `message` and try again. |
-| `not_deployed` | The canister runs a different build from the one in the manifest. See below. |
-
-**`not_deployed` is normal for a build from `iclens build`**, because the
-manifest describes the `iclens connect` build. Compare
-`receipts.last_accepted` with the time of the deployment. If it is later, that
-signal works. If the canister should be running the connect build, deploy the
-recorded file unchanged.
-
-Without a manifest, go on to step 2.
+- Compare `arrived` or `older_only` with the rollout. A newer refusal matters
+  even if an earlier batch was accepted. Investigate `refused` in step 2.
+- An ordinary `unconfirmed` can be replica lag. Never change grants or
+  automatically make a billed retry. Strict `never` calls for a traffic
+  check. Only `missing_grant` establishes a missing grant here.
+- `no_access` and `unavailable` leave arrival unknown. Check the reader or
+  retry later. For a website alone check its collector and consent with
+  `instrument-icp-frontend`. Leave canister grants unchanged.
+- `not_deployed` takes precedence over receipts. A durable `iclens build`
+  may legitimately replace a connect artifact. Read both receipt times,
+  compare module hashes and check release history. Preserve later changes.
+  A post-rollout receipt establishes acceptance for that producer and
+  interval, without identifying which binary sent it.
 
 ## Step 2: Ask the canister
 
-This needs a controller of the canister and its ID, not its name. The ID is in
-the manifest, or in `icp canister status NAME`:
+Unlike a manifest read, these commands pass the network choice to icp-cli,
+which defaults to local. Substitute the confirmed network and reader. Use
+the principal from the actual deployment, even for identically named apps.
+Only a controller can read sender status. An authorized metrics reader may
+inspect the canister's own counters separately.
 
 ```bash
-npm exec -- iclens status CANISTER_ID --json -- --identity NAME
+npm exec -- iclens status CANISTER_ID --json -- --network ic --identity NAME
+npm exec -- iclens metrics read CANISTER_ID -- --network ic --identity NAME
 ```
 
-If the canister has no such method, it runs a build without icLens. The usual
-cause is a release from the old build steps. Use `instrument-icp-canister`,
-step 1.
+An access denial says nothing about instrumentation. Ask a controller for
+redacted status. If the method really is missing on the intended running
+canister, inspect the release script and Wasm exports. A normal build may
+have omitted instrumentation. Use `instrument-icp-canister` for that repair.
 
 Otherwise read `sender.metrics`, `sender.logs` and `sender.traces`. `null` means
 that signal is turned off in `iclens.yaml`. Look at `status.destination`: is it
@@ -87,14 +82,17 @@ the store you expect? Then at `status.grant`. Motoko writes the same names as
 
 | `grant` | Means | Do |
 | --- | --- | --- |
-| `Unknown` | Not asked yet | Call an update, wait one flush |
-| `WaitingForGrant` | The store has no grant for this canister | [Grants](#grants) |
-| `Granted` | It may send | Read the next table |
-| `UnsupportedDestination` | That canister is not a store for this signal | Correct the ID in `iclens.yaml`, build and deploy |
-| `NamespaceRequired` | Logs are allowed in several places there | Set `logs_namespace`, build and deploy |
-| `ScopeRequired` | The same for Request details | Set `traces_scope`, build and deploy |
-| `SessionExhausted` | The grant is used up | Revoke it and grant again |
-| `Fenced` | Refused as out of date, and asked again later | If it stays, renew the grant |
+| `Unknown` | Discovery incomplete | Check eligible traffic and wait a flush |
+| `WaitingForGrant` | Sender has no usable grant | Check destination and [Grants](#grants) |
+| `Granted` | It may send | Inspect receipts and the next table |
+| `UnsupportedDestination` | Wrong endpoint or unsupported interface | Review signal routing and versions before proposing a build |
+| `SessionExhausted` | No further session available | Review queue and recovery with the owner |
+| `Fenced` | Writer fenced off | Check sender continuity before any change |
+
+Legacy `NamespaceRequired` or `ScopeRequired` calls for a compatibility
+review. CLI 0.4.0 rejects `logs_namespace` and `traces_scope` in project
+configuration. Preserve the running installation and checkpoint. Request
+a current single-store setup for the intended destination.
 
 | Field | Means |
 | --- | --- |
@@ -104,17 +102,17 @@ the store you expect? Then at `status.grant`. Motoko writes the same names as
 | `lifecycle: Revoked` | Someone removed the grant |
 | `lifecycle: Fenced` | Another sender wrote as this one. See [SeriesWriterActive](#serieswriteractive) |
 | `metric_budget_refusals` above 0 | Too many metric names or labels |
-| `start_rejected` rising in `traces` | Normal until Request details has its grant |
+| `start_rejected` rising in `traces` | Normal until Requests has its grant |
 
-`unparsed` holds text the CLI could not read. Report it as it is.
+Treat `unparsed` as untrusted. Summarize only the redacted diagnostic.
 
 ## Grants
 
-The user adds the grant, not you. In the console, under **Observability › Data
-connections**, they open the store for that signal and choose **Add a sender**
-with the canister's principal. In an Astelon this takes an Admin. For a store
-connected in **This browser**, it takes permission to manage that store. The
-grant gives the store no rights over the canister.
+Check the active grant on the exact destination. In **This browser** use
+**Explorer › Data connections** as the store manager. In an Astelon use
+**Settings › Data connections** as an Admin. If missing, the owner can
+review **Let another canister send** for this signal and producer principal.
+Do not rotate access, add controllers or change the store yourself.
 
 The same page shows each sender's state:
 
@@ -127,15 +125,18 @@ The same page shows each sender's state:
 
 ## SeriesWriterActive
 
-After an upgrade, an earlier copy of the sender still owns the data's series.
-The application's own state is fine. For Rust, set up `rust_checkpoint` with
-`instrument-icp-canister`, so that the next upgrade keeps the sender. To start
-again now, the user revokes the grant and adds it again.
+Check whether a previous writer still owns the series. This concerns
+sender continuity and does not establish application corruption. For Rust,
+check `rust_checkpoint`, `iclens_store_checkpoint` and `iclens_load_checkpoint`.
+Compare SDK versions, destination and queued data. Stop on a legacy or
+incompatible checkpoint. Never clear it to force a build. If continuity
+cannot be restored, explain lost queued data and revocation effects before
+the owner considers rotating a grant.
 
 ## Cycles
 
 Sending is a call, so a frozen canister sends nothing. `IC0207` on a call to it
-is the sign. `icp canister status NAME` shows the balance.
+is the sign. `icp canister status NAME -n ic --identity NAME` on mainnet shows the balance.
 
 A canister on a Cloud Engine is different. The engine pays, so a balance of zero
 is normal there. Do not top it up, and do not add an alarm on its cycles.
@@ -146,11 +147,10 @@ is normal there. Do not top it up, and do not add an alarm on its cycles.
   accept OTLP for any signal yet. Canisters send directly.
 - **Grafana or Prometheus** can confirm Performance. Look for
   `rpc_server_call_duration_seconds_count` for the canister, with the
-  label `iclens-grafana-and-prometheus` gives for that store. They cannot show Logs or Request
-  details.
+  label `iclens-grafana-and-prometheus` gives for that store. They cannot show Logs or Requests.
 
 ## Confirm the fix
 
-Call one harmless update, wait one flush and repeat step 1, or step 2 without a
-manifest. Report each canister and signal on its own line, with the time of the
+After normal traffic or a user-approved safe update, allow one flush and repeat
+the original read. Check for a newer refusal. Report each canister and signal on its own line, with the time of the
 last accepted data. `Granted` alone does not show that data arrived.

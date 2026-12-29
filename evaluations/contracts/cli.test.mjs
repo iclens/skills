@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
+import { IDL } from '@icp-sdk/core/candid';
 import { versions } from '../lib/catalog.mjs';
-import { fixtures, invoke, json, read, root, run, scratch, write } from '../lib/project.mjs';
+import { cli, fixtures, invoke, json, read, root, run, scratch, write } from '../lib/project.mjs';
 import { checkReceipt } from '../lib/probes.mjs';
 import { capture, preview, previews, seeds } from './capture.mjs';
 
@@ -111,6 +112,35 @@ test('legacy selectors and manifests fail for the intended reason', () => {
     assert.match(result.reasons[0].message, /Legacy connect manifest/);
   });
 });
+
+test('both standalone skills ship the same receipt guide', () => {
+  const guide = name => read(join(root, 'skills', name, 'references/verify.md'));
+  assert.equal(guide('connect-iclens-application'), guide('check-telemetry-sender'));
+});
+
+test('direct sender reads pass network and identity through without assuming mainnet', () => scratch(null, dir => {
+  const icp = join(dir, 'icp');
+  writeFileSync(icp, `#!${process.execPath}
+    require('node:fs').writeFileSync('args.json', JSON.stringify(process.argv.slice(2)));
+    process.stdout.write(process.env.RESPONSE);
+  `, { mode: 0o700 });
+  const principal = seeds.find(s => s.producers).producers[0].canister;
+  for (const [args, type, value] of [
+    [['status'], IDL.Text, '{"logs":null}'],
+    [['metrics', 'read'], IDL.Opt(IDL.Text), ['example 1']],
+    [['status'], IDL.Text, ''],
+  ]) {
+    for (const flags of [[], ['--network', 'ic', '--identity', 'reader']]) {
+      const RESPONSE = Buffer.from(IDL.encode([type], [value])).toString('hex');
+      const result = run(dir, cli, [...args, principal, '--', ...flags], { env: { HOME: dir, PATH: '', ICLENS_ICP: icp, RESPONSE } });
+      const call = json(join(dir, 'args.json'));
+      assert(call.includes('--query'));
+      assert.deepEqual(call.slice(call.indexOf('--query') + 1), flags);
+      assert.equal(result.status, value ? 0 : 1, result.stderr);
+      if (!value) assert.match(result.stderr, /controller-only/);
+    }
+  }
+}));
 
 test('same receipt evidence, different read guarantees', () => {
   const seed = seeds.find(s => s.file === 'mixed-access/verify.json');

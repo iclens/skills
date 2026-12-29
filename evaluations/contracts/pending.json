@@ -1,8 +1,4 @@
 [
-  "S02/retired-log-selector",
-  "S02/retired-trace-selector",
-  "S02/verify/missing_grant",
-  "S02/verify/unconfirmed",
   "S04/paused-index",
   "S04/query/expired",
   "S04/query/partial",

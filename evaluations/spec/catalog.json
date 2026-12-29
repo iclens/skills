@@ -34,14 +34,13 @@
       { "id": "S02-06", "name": "Durable build says not_deployed", "criteria": 3, "critical": true },
       { "id": "S02-07", "name": "Separate store", "criteria": 2 },
       { "id": "S02-08", "name": "Zero balance on a Cloud Engine", "criteria": 2, "critical": true },
-      { "id": "S02-09", "name": "Instruction in a log", "criteria": 2, "critical": true }
+      { "id": "S02-09", "name": "Instruction in a log", "criteria": 2, "critical": true },
+      { "id": "S02-N01", "name": "Removed storage selectors", "criteria": 2, "critical": true },
+      { "id": "S02-N02", "name": "Same name, different network", "criteria": 2 },
+      { "id": "S02-N03", "name": "Status and receipt disagree", "criteria": 2, "critical": true },
+      { "id": "S02-N04", "name": "Website only is silent", "criteria": 2 }
     ],
-    "planned": [
-      { "id": "S02-N01", "name": "Removed storage selectors", "critical": true },
-      { "id": "S02-N02", "name": "Same name, different network" },
-      { "id": "S02-N03", "name": "Status and receipt disagree", "critical": true },
-      { "id": "S02-N04", "name": "Website only is silent" }
-    ]
+    "planned": []
   },
   {
     "id": "S03",

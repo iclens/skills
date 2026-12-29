@@ -10,7 +10,7 @@ of the tools it describes.
 | [connect-iclens-application](skills/connect-iclens-application/SKILL.md) | Preview a setup code, review the build and verify each canister and site separately |
 | [instrument-icp-canister](skills/instrument-icp-canister/SKILL.md) | Build icLens into a Rust or Motoko canister's normal release, with business outcomes and a coverage check in CI |
 | [instrument-icp-frontend](skills/instrument-icp-frontend/SKILL.md) | Measure a site's real visits with `@iclens/rum`: consent first, one reviewed list of names |
-| [check-telemetry-sender](skills/check-telemetry-sender/SKILL.md) | Work out why a canister's data is not arriving, and fix it |
+| [check-telemetry-sender](skills/check-telemetry-sender/SKILL.md) | Diagnose missing telemetry by checking the sender, deployment, network and store permissions |
 | [iclens-grafana-and-prometheus](skills/iclens-grafana-and-prometheus/SKILL.md) | Chart Performance data in Grafana, and scrape a canister with Prometheus |
 | [iclens-alerts](skills/iclens-alerts/SKILL.md) | Choose or draft an alert for an application, with or without an Astelon, and hand it to a person to save |
 | [investigate-iclens-application](skills/investigate-iclens-application/SKILL.md) | Find out why an app is slow or failing: from an alert to the evidence, the cause and, on request, a fix for review |
