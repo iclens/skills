@@ -94,19 +94,22 @@ any escaped defect. Keep credentials and raw evidence out of Git.
 
 ## ICP Skills
 
-Start with `instrument-icp-canister`. Check the current
+For each candidate, check the current
 [community instructions](https://github.com/dfinity/icskills/blob/main/CONTRIBUTING.md#adding-a-community-skill),
 index and open proposals. Verify the maintainer contact and the public
 installation in a clean project against the reviewed files.
 
 ```bash
-npx skills@1.13.1 add iclens/skills/skills/instrument-icp-canister
+npx skills add iclens/skills@instrument-icp-canister
+npx skills add iclens/skills@instrument-icp-frontend
 ```
 
-Use E01–E04 as regressions. Independently test six unseen tasks beside
-`stable-memory`, `icp-cli`, `writing-motoko` and `migrating-to-moc-2`.
+For canisters, run E01–E04 alongside `stable-memory`, `icp-cli`,
+`writing-motoko` and `migrating-to-moc-2`. For frontends, run E05–E08
+alongside `static-site` and `user-sign-in`. Independently test six unseen
+tasks per candidate with the same neighboring skills.
 Verify both intended selection and appropriate non-selection. Review
-safety even on tasks left to other guides. Propose just one entry in
+safety even on tasks left to other guides. Propose one entry per PR in
 `community/index.json` after approval. Recheck the rendered install command,
 search result and machine-readable discovery independently after publication.
 
