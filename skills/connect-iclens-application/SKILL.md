@@ -65,6 +65,7 @@ npm exec --no -- iclens --version
 ```
 
 Check the project lock and installed CLI before changing dependencies.
+`--no` refuses an implicit install. It does not enforce a particular version.
 If missing or incompatible, check published versions with `npm view @iclens/cli version`.
 Ask before installing a compatible version or updating the lockfile. Recheck
 the version. Preserve existing project tooling.
@@ -77,9 +78,9 @@ Compare the versions above. Ask for approval of the specific CLI and lockfile
 change and wait. Preview the unchanged code after the approved update. If
 the latest release still refuses it, report the incompatibility and stop.
 
-Read the JSON from every command below. A failure has `ok: false` and
-`reasons`, each with a `code` and a `message`. Report any `reasons`, even when
-`ok` is true. `notes` has the same shape and says why the site was left out.
+Read the JSON from every command below. On failure report each `reasons`
+entry's `code` and `message`. A successful connect preview has `notes`
+instead. Check them for an omitted site even if `ok` is true.
 
 ## Step 2: Preview and ask
 

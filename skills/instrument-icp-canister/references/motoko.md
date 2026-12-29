@@ -36,7 +36,9 @@ recorded.
 ## Reply rules
 
 Only a variant-based rule needs a named variant result. A unit reply can
-still have update coverage. `field` names a `Nat64` in the
+still have update coverage. Preserve the existing public signature. Before
+claiming a breaking change, compare the proposed Candid interface with
+the published one and check affected callers. `field` names a `Nat64` in the
 variant's record. A rule for `#insufficient_funds` is
 `"variant": "insufficient_funds"`.
 

@@ -155,7 +155,8 @@ observed wait. Check sampling and incomplete pages before naming a service.
 
 **Requests are sampled.** Compare `sampling` in the manifest with
 `sample_rate_ppm` in `iclens.yaml` and check for later changes. Never
-estimate totals from traces. Logs below `min_severity` were not sent.
+estimate totals from traces. SDK call logs are emitted independently of
+request sampling. Logs below `min_severity` were not sent.
 
 ## Step 4: Say which kind it is
 

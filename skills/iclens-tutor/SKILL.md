@@ -63,12 +63,14 @@ before creation because placement is fixed.
 - **Cloud Engine**. Confirm that the identity can create canisters on
   the selected engine before **Create it**.
 
-For an interrupted launch, return to the original browser profile, site and
-identity. The saved request and OISY payment journal are local to that
-browser. Reconnect the original account if prompted. On another device
-or without the record, preserve the receipts and reconcile the existing
+**Workspace creation.** Return to the original browser profile, site and
+identity. icLens keeps its request and recovery journal there. Check payment
+history in OISY. If the launch asks for a block, use the original payment's
+block with **Find the payment**. Resume via **Carry on** only when offered.
+Without the saved request, preserve receipts and reconcile the existing
 payment and workspace before proposing any further step.
-For application telemetry, **The last step may have worked** means the
+
+**Application telemetry only.** **The last step may have worked** means the
 installation is uncertain. Check the application, completed steps and
 remaining cost. The owner can choose **Check it and carry on** to verify the
 existing installation first. Look for the updated step or the next blocker.

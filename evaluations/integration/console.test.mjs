@@ -32,6 +32,7 @@ test('console labels, roles, Goals boundaries and linked documentation', async (
   for (const [source, guide, labels] of [
     ['telemetry/frontends/site/SitePart.tsx', 'investigate-iclens-website/SKILL', ['Goals', 'Events', 'Visits', 'Speed', 'Calls', 'Errors', 'Releases', 'Tests']],
     ['canisters/CanisterDeployWorkflow.tsx', 'operate-iclens-canister/references/code-and-lifecycle', ['Put it on', 'Update it', 'Erase it and start again']],
+    ['astelon/setup/LaunchPage.tsx', 'iclens-tutor/SKILL', ['Find the payment', 'Carry on']],
     ['astelon/operations/ManagedSnapshots.tsx', 'operate-iclens-canister/references/snapshots-and-recovery', ['Copy it into another canister', 'Check its copy', 'Go on with its copy']],
   ]) {
     const view = read(join(app, 'src/places', source));

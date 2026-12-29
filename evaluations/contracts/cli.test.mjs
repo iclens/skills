@@ -18,6 +18,7 @@ test('every capture belongs to exactly one scenario', () => {
 for (const name of previews) test('offline preview · ' + name, () => {
   const out = scratch(name, preview);
   assert.deepEqual(out, json(join(fixtures, name, 'preview.json')));
+  assert(Array.isArray(out.notes) && !Object.hasOwn(out, 'reasons'));
   assert.equal(out.flush_seconds, 60);
   assert.deepEqual(out.built, []);
   if (out.frontend) {
