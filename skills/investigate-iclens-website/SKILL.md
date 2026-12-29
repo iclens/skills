@@ -32,9 +32,11 @@ nonresponses, and avoid inferring visitor prevalence or reasons for nonresponse.
    aggregate or leave the question open. Check
    whether a figure covers whole UTC days. Prefer complete, equal periods
    with comparable traffic patterns and time to finish.
-3. Check what each period actually recorded. Compare consent, sampling,
-   visits, retention, catalog and release changes. Keep refused, unavailable,
-   expired, partial and unmeasured results distinct from a measured zero.
+3. Compare visits, retention, catalog and release changes. **Visits**
+   cannot establish consent rates or sampling settings. Request approved
+   consent aggregates and the collection policy for each period or leave
+   these unknown. Distinguish refused, unavailable, expired, partial and
+   unmeasured results from a measured zero.
 
 ## Choose the evidence
 

@@ -1,8 +1,10 @@
 # Code and lifecycle
 
-In **Code**, inspect **Every version** and the **Module hash**. Compare the
-running hash with the trusted current build separately from the proposed
-release. Compare the bytes submitted for installation. The icLens console
+In **Code**, check **What is on it now › Module hash** for the current
+module. **Every version** shows history. A history entry cannot establish
+the current hash after a restore. Compare the running hash with the
+trusted current build separately from the proposed release. Compare
+the bytes submitted for installation. The icLens console
 decodes gzip before deployment. For other tools verify which bytes were
 sent before comparing hashes. A SHA-256 match establishes byte equality
 only. Verify release provenance, interface, data compatibility and intended

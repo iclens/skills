@@ -59,7 +59,8 @@ npm exec --no -- iclens --version
 Check the project lock and supported version. Ask before changing packages.
 After `iclens connect` identify the folder used for the approved release.
 The largest N may belong to another environment. Check the target IDs,
-network and destinations against the reviewed manifest first.
+network and destinations against the reviewed manifest first. Read `network`
+from the manifest. The CLI rejects this field in `iclens.yaml`.
 
 ```bash
 npm exec --no -- iclens init --from .iclens/connect-N/iclens.yaml --json
@@ -145,7 +146,8 @@ For counts alone, omit events and attributes. If requested, add an
 attribute such as `{"payment.outcome": "declined"}`. Never record the
 free-text reason.
 
-- `variant` is the name in the Candid interface.
+- `variant` is the name in the Candid interface. For Motoko `#err`, write
+  `"variant": "err"`. The CLI rejects the leading `#`.
 - `counter` adds 1, or the value of `field`, a `Nat64` in the variant's record.
   It is stored with `_total` at the end.
 - `event` is a log entry linked to the request. `severity` 9 is information,

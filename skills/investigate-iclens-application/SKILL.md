@@ -91,8 +91,10 @@ npm exec --no -- iclens query metrics --promql 'EXPRESSION' \
 
 - NAME is an ICP CLI identity that may read the stores. Ask which one to use.
   For a local network add `--network local` after `--`.
-- The window is at most 7 days. `--step SECONDS` sets the distance between
-  values.
+- Each window is at most 7 days. Metrics allow at most 500 points per
+  window. Leave `--step` unset or choose a positive step in seconds such
+  that the window spans fewer than 500 steps. For 7 days use 1,800 seconds
+  or split the query into shorter windows.
 - Read the time before the symptom too. Slow may be normal for this method.
 - `null` is unknown. Check series coverage, units and denominator.
 - A series without labels or its original expression cannot establish
@@ -189,8 +191,9 @@ icp canister logs CANISTER_ID --since TIME --until TIME -n ic --identity NAME
   missing if status collection is off.
 - **Which build runs now:** `iclens verify` gives `module.deployed`. Compare it
   with `sha256` in `.iclens/artifacts/NAME/coverage.json`. `not_deployed` is
-  normal after `iclens build`. Neither says when it was deployed, and `built_at`
-  is only when it was built.
+  normal after `iclens build`. Neither says when it was deployed.
+  Read `built_at` from `manifest.json` for build time. The coverage file
+  lacks this field.
 - **What changed:** the project's tags, releases and commits around that time.
 - **Network changes:** the CLI does not know them. The application's page in the
   console shows them beside the canisters' changes. An Astelon also has a
