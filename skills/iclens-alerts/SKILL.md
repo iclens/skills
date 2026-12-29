@@ -209,8 +209,10 @@ evidence age. Keep `fleet:` reserved. Saving a figure alone sends no alert.
 ## Confirm delivery
 
 Pausing a rule stops evaluation. To keep checking during a quiet period,
-review notification settings separately. Check **Now** for the evaluated
-state, then inspect the recipient and delivery history. Verify Email confirmation,
+review notification settings separately. Check the evaluated state under
+**Alerts › Now** in an Astelon. In **This browser**, inspect the rule under
+**Alerts › What you watch**. Check the recipient and delivery history.
+Verify Email confirmation,
 Slack or **Your own service** with the person who manages it. Keep URLs and
 tokens out of examples, logs and chat. An enabled rule can still be silent.
 

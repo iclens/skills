@@ -113,7 +113,7 @@ Explain the result in plain words:
 - **The site:** if `frontend` is set, every built page gains an unticked opt-in
   and sends nothing until a visitor ticks it. With `errors: allowed` it then
   counts errors too. With `not_allowed`, or `unknown` when the collector could
-  not be asked, it does not. List the packages in `installs`.
+  not be asked, it does not. List packages from the top-level `installs` array.
 - **A site left out:** with a backend, an already instrumented site can
   leave `frontend` null with a note. Only the backend will be built.
   For a site alone this stops the preview. Missing or outdated Vite
@@ -121,9 +121,9 @@ Explain the result in plain words:
 - **What is written:** `writes`, all inside `output`.
 
 Say that the build runs the project's own build tools and, for a site, the file
-in `vite_config` with its plugins, so they must trust the project. Only Vite
-runs. If `build_script` does more, name what is skipped. Ask them to compare the
-IDs with the console. Check the configured asset source against Vite's output.
+in `frontend.vite_config` with its plugins, so they must trust the project.
+Only Vite runs. If `frontend.build_script` does more, name what is skipped.
+Compare the IDs with the console and the asset source with Vite's output.
 Stop the first answer here. Ask for the preview and wait for approval before
 showing a build command. Inspect the Vite config separately to identify plugins.
 Repeat the preview if the code, source, environment or build options change.

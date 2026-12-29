@@ -17,8 +17,9 @@ continues to apply to an unchanged deployment.
 
 Only on trusted source with authorized local build steps, use the exact
 reviewed plan `digest` as `REVIEWED_DIGEST` and replace `api` with the requested
-target. Check the output path if `ICP_WASM_OUTPUT_PATH` is set. Never fall
-back to another target or drop the digest on failure.
+target. If set, `ICP_WASM_OUTPUT_PATH` receives a copy and can overwrite
+a normal build output. Verify the resolved destination first and stop on
+a conflict. Never switch targets or drop the digest on failure.
 
 ```bash
 npm exec --no -- iclens engine build api --environment staging --network pocketic --placement placement.json --expect-digest "$REVIEWED_DIGEST" --json

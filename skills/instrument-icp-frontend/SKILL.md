@@ -90,8 +90,9 @@ example in `.ic-assets.json5`, allow the configured host in `connect-src`
 
 ## Step 3: Name things once
 
-Write `iclens.catalog.json` in the project root. If the collector is in use
-already, start with the codes it holds, or old reports change their meaning.
+Write `iclens.catalog.json` in the project root. Include both `schema` and
+the `sampling` denominator even in a minimal catalog. If the collector is
+already in use, preserve its codes so old reports keep their meaning.
 
 ```json
 {

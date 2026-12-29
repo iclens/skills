@@ -250,9 +250,10 @@ After they deploy, run the same queries again and compare.
 ## Names
 
 `ID` is the canister's ID and `METHOD` its method. Select by ID every time,
-because other applications can report to the same store. The store sets that
-label itself, in an Astelon and in a separate store. An Astelon adds `canister_id`,
-and what it collects by itself has only that.
+because other applications can report to the same store. Confirm the store
+before writing a selector. The examples below use a separate store's
+`metra_protected_ic_canister_id`. In an Astelon use `canister_id` instead,
+including for metrics it collects itself.
 
 | Question | Expression |
 | --- | --- |

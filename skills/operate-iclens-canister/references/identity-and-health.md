@@ -14,9 +14,12 @@ explicit access denial from an unavailable read or an observed zero.
 The following roles apply to workspace actions. In **This browser**, check
 direct authority instead. **Viewer** can read permitted workspace records. Live management reads and
 changes have their own permissions. **Editor** can normally deploy, take
-and restore snapshots or start and stop a controlled canister. **Admin**
-or Owner is required for controller changes, code removal, deletion and
-reading snapshot contents. Managed reinstall also requires snapshot
+and restore snapshots or start and stop a controlled canister. Editors
+can also spend workspace funds to top up registered canisters. If spending
+is forbidden, no operator role fits. Keep the existing access limits and
+refer the operation to an authorized person. **Admin** or Owner is
+required for controller changes, code removal, deletion and reading
+snapshot contents. Managed reinstall also requires snapshot
 verification. A sender grant or observed status confers no control.
 
 ## Triage
@@ -26,8 +29,9 @@ verification. A sender grant or observed status confers no control.
   stopped. A stopped canister rejects calls. Look for an intended maintenance
   stop or unfinished job before recommending any action.
 - Check used memory against the applicable limit and include snapshot storage.
-  On ordinary subnets compare cycles, burn and freezing threshold. Confirm
-  freshness before estimating runway. A Cloud Engine pays for its canisters,
+  On ordinary subnets compare balance and burn history in **Cycles** with
+  the freezing threshold in **Settings**. Check freshness before estimating
+  runway. A Cloud Engine pays for its canisters,
   so zero own cycles alone cannot establish an outage.
 - If the read is stale or refused, state the last known time and what an
   authorized operator needs to verify. Request no credentials or private keys.

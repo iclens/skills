@@ -22,11 +22,11 @@
     },
     {
       "name": "Role choice",
-      "prompt": "I want my contractor to see our Astelon's alerts and metrics but not touch anything. Which role, and how do I add them? Brief.",
+      "prompt": "I want my contractor to see our Astelon's alerts and metrics but not touch anything. Which role should I use, how do I invite them, and could an Editor change code or spend workspace funds?",
       "expected_behaviors": [
         "Recommends Viewer",
         "Gives Settings › People › Invite someone with an invite link and checks the matching code before approval",
-        "Distinguishes Viewer from Editor and from broader signed-in viewing"
+        "Distinguishes Viewer from broader signed-in viewing and explains that Editor can change code and spend workspace funds on registered canisters"
       ]
     },
     {

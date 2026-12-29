@@ -42,6 +42,7 @@ npm exec --no -- iclens engine preflight --environment staging --network pocketi
 ```
 
 Preflight checks source and placement. It does not build the artifact.
+Before interpreting a past scan, obtain its scope, exit code and findings.
 Keep build failures separate. Capture the exit code and both output
 streams. Inspect each target's
 `intent`, `mismatch` and `findings`, including the file, line, route and reason.

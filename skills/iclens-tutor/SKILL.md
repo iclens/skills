@@ -109,11 +109,14 @@ using a grant, but the signature itself can work across networks.
 4. **Opening access to everyone.** For one person use **Viewer**. Compare
    the six-character code with them over a trusted channel before **Let in**.
    **Anyone signed in can look** shares canisters and alerts more broadly.
-5. **Overgranting roles.** **Editor** can operate managed canisters, including
-   changing code. **Admin** manages people, policy and funding. Only the
-   **Owner** can invite an Admin. Ownership stays with the creating
-   identity. Admin access and renaming cannot transfer it. Preserve the
-   owner's access and verify recovery before any staff handover.
+5. **Overgranting roles.** **Editor** can change code and spend workspace
+   funds to top up registered canisters. **Admin** can top up any canister
+   and manage people and policy. No fixed role allows deployment while
+   forbidding top-ups. Keep read-only access and have an authorized
+   operator handle the change. Only the **Owner** can invite an Admin.
+   Ownership stays with the creating identity. Admin access and renaming
+   cannot transfer it. Preserve the owner's access and verify recovery
+   before any staff handover.
 6. **Equating balance with time left.** Runway ends at the freezing
    threshold. Check the reported estimate and burn before comparing.
    Idle burn gives an upper bound. An engine pays for its canisters.

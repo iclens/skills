@@ -30,6 +30,11 @@ test('console labels, roles, Goals boundaries and linked documentation', async (
   }
   const { ROLE_WORDS } = await load('places/astelon/team/roleWords.ts');
   assert.deepEqual(ROLE_WORDS, { readonly: 'Viewer', readwrite: 'Editor', admin: 'Admin' });
+  const { agentRoleAllowsOperation: allows } = await load('services/ic/astelon/operations/targetAuthority.ts');
+  for (const role of ['readonly', 'readwrite', 'admin', 'owner']) {
+    assert.equal(allows(role, 'cycle_top_up'), role !== 'readonly', role);
+    assert.equal(allows(role, 'code_deploy'), allows(role, 'cycle_top_up'), role);
+  }
   const { readGoal, goalParams } = await load('services/frontends/site/siteItems.ts');
   for (const [steps, minutes, expected] of [[1, 15, false], [2, 1, true], [3, 45, true], [5, 1440, true], [6, 30, false], [2, 1441, false]]) {
     const params = goalParams({ steps: Array.from({ length: steps }, (_, i) => ({ event: 'ev' + i, name: 'step ' + i })), minutes });
