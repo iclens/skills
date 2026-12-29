@@ -1,6 +1,6 @@
 ---
 name: instrument-icp-canister
-description: "Use for icLens instrumentation and coverage checks in Rust and Motoko canisters. Add telemetry to a release, keep a connect build, diagnose iclens check after a method rename or count business outcomes with reply_rules in iclens.yaml. Covers iclens init, iclens build, iclens_sdk, __iclensContext and rust_checkpoint. For diagnosis of existing calls use investigate-iclens-application. Exclude general builds and stable memory programming."
+description: "Use for icLens instrumentation and coverage checks in Rust and Motoko canisters. Make a temporary connect build permanent, compare and import iclens.yaml files, diagnose iclens check after a method rename or add reply_rules to count business outcomes. Covers iclens init, iclens build, iclens_sdk, __iclensContext and rust_checkpoint. For diagnosis of existing calls use investigate-iclens-application. Exclude general builds and stable memory programming."
 license: Apache-2.0
 compatibility: "Tested with @iclens/cli 0.4.0, Node 24.22.2, icp-cli 1.8.0 and Rust with wasm32-unknown-unknown or Mops with moc 2.0.0"
 metadata:
@@ -26,7 +26,8 @@ It does not see every failure, so say this to the user:
   Separately, `platform_logs` can report aggregate trap counts. Read
   `icp canister logs` with permission for the trap text.
 - **A reply such as `Err`, `#err` or `declined`** counts as replied in both
-  languages, until a reply rule says otherwise (step 2).
+  languages. Only an error selector (`Err` or `err`) can use `failed: true`.
+  Other variants can have counters without becoming rejections.
 - **Failed downstream calls** need instrumentation. In Motoko only calls
   selected by `outgoing` or `reuse_outgoing` are covered.
 - **Update coverage and reply rules differ.** A Motoko update returning

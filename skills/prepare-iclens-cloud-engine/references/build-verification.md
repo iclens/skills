@@ -28,7 +28,8 @@ npm exec --no -- iclens engine build api --environment staging --network pocketi
 1. Require success. Read `manifest` and `deployable` from this build's JSON.
    Verify the manifest target, environment, network, `input_digest` and
    `instrumented`. The `calls` list contains all call findings, including
-   unchanged calls. Use `changes` for the number of adaptations.
+   unchanged calls. Read `changes` directly as an integer count of
+   adaptations. It has no length.
 2. Compare the selected file's hash to the build result's `sha256` and
    the manifest's `artifacts[deployable]`. Verify the other files too.
 3. `baseline_sha256` records the uncompressed baseline hash. The temporary
