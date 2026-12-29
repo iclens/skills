@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { cli, json, read, run, scratch, write } from '../lib/project.mjs';
+import { cli, json, offlineCargo, read, run, scratch, write } from '../lib/project.mjs';
 import { stores } from './store.mjs';
 
 test('source-only success cannot clear a conflicting engine placement', () => scratch('two-canisters-preview', dir => {
@@ -19,7 +19,7 @@ test('source-only success cannot clear a conflicting engine placement', () => sc
   }
   function engine(command, expected) {
     const options = command === 'check' ? [] : ['--environment', 'production', '--network', 'ic', '--placement', 'placement.json'];
-    const r = run(dir, cli, ['engine', command, ...options, '--json'], { env: { PATH: process.env.PATH, HOME: dir } });
+    const r = run(dir, cli, ['engine', command, ...options, '--json'], { env: { ...offlineCargo, HOME: dir } });
     assert.equal(r.status, expected, r.stderr + r.stdout);
     return JSON.parse(r.stdout);
   }

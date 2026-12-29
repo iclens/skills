@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 export const root = resolve(import.meta.dirname, '../..');
@@ -14,6 +14,12 @@ export const write = (path, value) => writeFileSync(path, JSON.stringify(value, 
 export const digest = data => createHash('sha256').update(data).digest('hex');
 export const packages = json(join(root, 'package.json')).devDependencies;
 export const cli = join(root, 'node_modules/@iclens/cli/bin', process.platform + '-' + process.arch, 'iclens');
+
+// Rustup needs its installed toolchains even when a fixture has a disposable HOME.
+export const offlineCargo = {
+  PATH: process.env.PATH, CARGO_NET_OFFLINE: 'true',
+  RUSTUP_HOME: process.env.RUSTUP_HOME ?? join(homedir(), '.rustup'),
+};
 
 export function snapshot(dir) {
   const files = readdirSync(dir, { recursive: true, withFileTypes: true });

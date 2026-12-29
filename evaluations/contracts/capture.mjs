@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fixtures, invoke, json, packages, root, scratch, snapshot, write } from '../lib/project.mjs';
+import { fixtures, invoke, json, offlineCargo, packages, root, scratch, snapshot, write } from '../lib/project.mjs';
 import { ids, stores, replies } from './store.mjs';
 
 export const seeds = json(join(import.meta.dirname, 'observations.json'));
@@ -21,10 +21,9 @@ export function preview(dir, extra = {}) {
     copyFileSync(join(root, 'node_modules/vite/package.json'), join(vite, 'package.json'));
   }
   const before = snapshot(dir);
-  const output = invoke(dir, ['connect', '-', '--preview'], { input, env: {
-    PATH: process.env.PATH, CARGO_NET_OFFLINE: 'true', RUSTUP_HOME: process.env.RUSTUP_HOME ?? process.env.HOME + '/.rustup',
-    ICLENS_ICP: join(dir, 'no-network'),
-  } });
+  const output = invoke(dir, ['connect', '-', '--preview'], {
+    input, env: { ...offlineCargo, ICLENS_ICP: join(dir, 'no-network') },
+  });
   assert.deepEqual(snapshot(dir), before, 'Preview modified project files');
   return output;
 }
