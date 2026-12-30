@@ -215,6 +215,11 @@ method, caller and complete policy should the controller run
 Read back the allowlist and verify one linked request. In Requests, open a
 sampled call. Match the client step to its server child in the same trace.
 Receiving all signals or sampling every root cannot join independent traces.
+If a request appears only under All applications, check whether several
+canisters report the same service name. Use distinct service names for
+separate instances sharing a store. Verify the target and artifact mapping
+before rebuilding. A shared name alone cannot identify the sender.
+
 A stopped receiver cannot report a server step. Look for the caller's
 rejected step even if it returned a normal reply such as `pending`. On
 recovery verify the final state and the number of committed operations,
