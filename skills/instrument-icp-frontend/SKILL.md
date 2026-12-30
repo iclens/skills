@@ -37,6 +37,11 @@ Names are sent as numbers the collector approved. The project keeps the list in
 
 ## Step 1: Look before adding
 
+Check both the source and what actually shipped. A temporary connect build
+can add an opt-in and page speed measurements without editing the project.
+Replace that build when switching to the permanent integration. Do not layer
+two collectors or consent controls on one page.
+
 Search the source, and tell the user what you found:
 
 - **`@iclens/rum`**: extend what is there. Never start it twice.
@@ -383,9 +388,13 @@ Run the project's type check and build, and show the user the files changed.
 Search the source for each event in the catalog, and list any that nothing
 records.
 
-After the release they open the site and make their own choice. After a refusal,
-no measurements should be sent. A few minutes after agreeing, the visit shows
-in the site's visit reports if accounting and policy permit it.
+Use an isolated test visit. Record the starting counts and time range. Check
+refusal, explicit agreement, withdrawal in the same tab, navigation and reload.
+Verify new measurements only while consent is active. Allow for queued data.
+Compare **Websites → Visitors → Pages** with the approved route codes. A
+fallback code can combine several paths. Page views alone do not prove
+sessions, returning visitors, errors or events. Verify each enabled signal
+separately against the collector policy.
 
 If nothing arrives, check in this order: the released collector ID
 and app number, visitor opt-in, then access to the configured host through

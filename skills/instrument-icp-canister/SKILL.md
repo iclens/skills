@@ -109,7 +109,9 @@ than compile, such as optimising or adding metadata, preserve them and their ord
 
 Check it with `npm exec --no -- iclens doctor` and then `icp build NAME`. Verify
 the artifact selected for release contains the expected update exports and
-sender methods. A successful build alone cannot prove this.
+sender methods. Compare the original build's Cargo features and conditional
+exports with the actual Wasm. Source coverage can include a method compiled
+out of the release. Stop on a mismatch. Keep test-only methods out of production.
 
 ## Step 2: Record business outcomes from replies
 
@@ -210,7 +212,13 @@ Use the deployed principal. Preserve the revision and unrelated grants in
 the replacement file. Only after explicit approval of the network, receiver,
 method, caller and complete policy should the controller run
 `npm exec --no -- iclens trace-access set RECEIVER_ID FILE -- --network NETWORK --identity CONTROLLER`.
-Read back the allowlist and verify one linked request.
+Read back the allowlist and verify one linked request. In Requests, open a
+sampled call. Match the client step to its server child in the same trace.
+Receiving all signals or sampling every root cannot join independent traces.
+A stopped receiver cannot report a server step. Look for the caller's
+rejected step even if it returned a normal reply such as `pending`. On
+recovery verify the final state and the number of committed operations,
+not just the number of attempts.
 
 ## Step 4: Keep values bounded
 

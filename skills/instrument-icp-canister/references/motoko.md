@@ -15,9 +15,11 @@ Motoko.
 | `use a named Motoko result type for METHOD` | Give the reply a name: `type Reply = { #ok; #failed : Text }`, then `async Reply`. Callers see no difference. |
 | `no supported public shared Motoko updates found` | Write updates as `public shared func`. A plain `public func` is not covered. |
 
-Keep the explicit `persistent` keyword for the icLens CLI, even where
-moc 2 infers it. Review automated migration or lint fixes before accepting
-removal and rerun `iclens doctor`.
+The tested CLI 0.4.0 requires explicit `persistent`. If the project already
+has a named actor and moc 2 infers persistence, check the installed CLI's
+`doctor` and build first. Leave a supported declaration alone. A parser
+error before an actor type expression does not justify moving type aliases
+or changing persistence.
 
 **Warning:** in an older actor without `persistent` or that flag, an upgrade
 resets a `var` that is not `stable`. A persistent actor keeps it, unless it is
