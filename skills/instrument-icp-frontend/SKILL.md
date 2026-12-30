@@ -139,6 +139,8 @@ Check the generated exports first. For call timing alone, use the
 requests-only example in step 6. The example below uses the full
 catalog from step 3. Every start requires `policyApproved: true` after
 policy review. The visitor's separate choice still controls collection.
+Keep optional signals such as errors and sessions off unless approved.
+Checking a signal does not authorize enabling it.
 
 ```ts
 // src/analytics.ts
@@ -390,7 +392,8 @@ records.
 
 Use an isolated test visit. Record the starting counts and time range. Check
 refusal, explicit agreement, withdrawal in the same tab, navigation and reload.
-Verify new measurements only while consent is active. Allow for queued data.
+Verify new measurements only while consent is active. Distinguish queued
+data and withdrawal requests from measurements made after refusal.
 Compare **Websites → Visitors → Pages** with the approved route codes. A
 fallback code can combine several paths. Page views alone do not prove
 sessions, returning visitors, errors or events. Verify each enabled signal

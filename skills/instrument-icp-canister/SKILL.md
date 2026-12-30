@@ -212,7 +212,8 @@ Use the deployed principal. Preserve the revision and unrelated grants in
 the replacement file. Only after explicit approval of the network, receiver,
 method, caller and complete policy should the controller run
 `npm exec --no -- iclens trace-access set RECEIVER_ID FILE -- --network NETWORK --identity CONTROLLER`.
-Read back the allowlist and verify one linked request. In Requests, open a
+Read back the allowlist after every upgrade. A Rust receiver without an SDK
+checkpoint can lose these grants. Verify one linked request. In Requests, open a
 sampled call. Match the client step to its server child in the same trace.
 Receiving all signals or sampling every root cannot join independent traces.
 If a request appears only under All applications, check whether several
@@ -222,8 +223,10 @@ before rebuilding. A shared name alone cannot identify the sender.
 
 A stopped receiver cannot report a server step. Look for the caller's
 rejected step even if it returned a normal reply such as `pending`. On
-recovery verify the final state and the number of committed operations,
-not just the number of attempts.
+recovery check the original operation ID and committed effects before any
+retry. A missing reply alone cannot tell you whether the write committed.
+Keep an uncertain operation unresolved until the application confirms its
+outcome. Reuse an ID for a retry only if the application guarantees idempotency.
 
 ## Step 4: Keep values bounded
 

@@ -105,11 +105,15 @@ changes an active service name or destination, or turns a signal on or off, stop
 `icLens sender configuration changed`. First check that nothing is waiting:
 
 ```bash
-icp canister call CANISTER_ID __iclens_drained '()' --query -n ic --identity CONTROLLER
+icp canister call CANISTER_ID __iclens_drained '()' --query -e ENVIRONMENT --identity CONTROLLER
 ```
 
-Use the intended network and an authorized controller. A negative answer
-is never clearance. Pause new traffic where authorized and wait for pending
-sends. At `(true)`, or if the user explicitly accepts the identified loss, set
+Confirm the environment and controller first. Use `-e local` for the local
+replica. A negative answer is never clearance. Check the telemetry destination
+and queues separately from any failed application call. Pause new traffic
+where authorized and wait for pending sends.
+
+Replacement discards remaining queues and resets reader settings for a
+replaced metrics sender. At `(true)`, or if the user explicitly accepts the identified loss, set
 `"motoko_replace_senders": true` in the canister's entry for that one release,
-then remove it.
+then remove it. Verify grants, readers and delivery after the upgrade.
