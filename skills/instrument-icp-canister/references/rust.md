@@ -89,7 +89,9 @@ binary and state, and plan a compatible transition with the owner. Never
 rewrite a version, return `None` for unreadable data or discard pending sends.
 
 Without this, each upgrade drops data that was not sent yet and starts the
-sender again. Set `"rust_checkpoint": true` in the canister's entry in
+sender again. Read back the trace allowlist after an upgrade. If it reset,
+review the intended grants with the controller before restoring them.
+Set `"rust_checkpoint": true` in the canister's entry in
 `iclens.yaml`, and give the bytes a stable memory region of their own. With
 `ic-stable-structures` 0.7:
 

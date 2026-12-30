@@ -11,13 +11,16 @@ Motoko.
 | --- | --- |
 | `needs moc 2.0.0, and this project uses …` | Set `moc = "2.0.0"` under `[toolchain]` in `mops.toml`. A new compiler can change more than this build, so ask first. |
 | `moc 2.0.0 rejects --default-persistent-actors` | Remove only that flag from `[moc] args` in `mops.toml`, and from `moc_args` in `iclens.yaml` if it is there. |
-| `requires a named persistent actor` | Write `persistent actor Shop { … }`. See the warning below. |
+| `requires a named persistent actor` | Check the compiler and CLI versions first. See the warning below. |
 | `use a named Motoko result type for METHOD` | Give the reply a name: `type Reply = { #ok; #failed : Text }`, then `async Reply`. Callers see no difference. |
 | `no supported public shared Motoko updates found` | Write updates as `public shared func`. A plain `public func` is not covered. |
 
-Keep the explicit `persistent` keyword for the icLens CLI, even where
-moc 2 infers it. Review automated migration or lint fixes before accepting
-removal and rerun `iclens doctor`.
+CLI 0.4.0 requires explicit `persistent`. Published 0.5.0 also rejects
+Northline’s named actor with implicit persistence. If the project already
+has a named actor and moc 2 infers persistence, check the installed CLI's
+`doctor` and build first. Leave a supported declaration alone. A parser
+error before an actor type expression does not justify moving type aliases
+or changing persistence.
 
 **Warning:** in an older actor without `persistent` or that flag, an upgrade
 resets a `var` that is not `stable`. A persistent actor keeps it, unless it is
@@ -99,15 +102,19 @@ live canister interrupts traffic and needs separate operational approval.
 ## Upgrades that change where data goes
 
 The actor keeps its senders and what they have not sent. An upgrade that
-changes a destination, or turns a signal on or off, stops with
+changes an active service name or destination, or turns a signal on or off, stops with
 `icLens sender configuration changed`. First check that nothing is waiting:
 
 ```bash
-icp canister call CANISTER_ID __iclens_drained '()' --query -n ic --identity CONTROLLER
+icp canister call CANISTER_ID __iclens_drained '()' --query -e ENVIRONMENT --identity CONTROLLER
 ```
 
-Use the intended network and an authorized controller. A negative answer
-is never clearance. Pause new traffic where authorized and wait for pending
-sends. At `(true)`, or if the user explicitly accepts the identified loss, set
+Confirm the environment and controller first. Use `-e local` for the local
+replica. A negative answer is never clearance. Check the telemetry destination
+and queues separately from any failed application call. Pause new traffic
+where authorized and wait for pending sends.
+
+Replacement discards remaining queues and resets reader settings for a
+replaced metrics sender. At `(true)`, or if the user explicitly accepts the identified loss, set
 `"motoko_replace_senders": true` in the canister's entry for that one release,
-then remove it.
+then remove it. Verify grants, readers and delivery after the upgrade.

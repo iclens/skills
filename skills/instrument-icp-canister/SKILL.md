@@ -109,7 +109,9 @@ than compile, such as optimising or adding metadata, preserve them and their ord
 
 Check it with `npm exec --no -- iclens doctor` and then `icp build NAME`. Verify
 the artifact selected for release contains the expected update exports and
-sender methods. A successful build alone cannot prove this.
+sender methods. Compare the original build's Cargo features and conditional
+exports with the actual Wasm. Source coverage can include a method compiled
+out of the release. Stop on a mismatch. Keep test-only methods out of production.
 
 ## Step 2: Record business outcomes from replies
 
@@ -210,7 +212,24 @@ Use the deployed principal. Preserve the revision and unrelated grants in
 the replacement file. Only after explicit approval of the network, receiver,
 method, caller and complete policy should the controller run
 `npm exec --no -- iclens trace-access set RECEIVER_ID FILE -- --network NETWORK --identity CONTROLLER`.
-Read back the allowlist and verify one linked request.
+Read back the allowlist after every upgrade. A Rust receiver without an SDK
+checkpoint can lose these grants. Before generating a test request, have a
+controller check `__iclens_ready` on each instrumented canister. Even at 100%
+sampling, a sender still waiting for its trace grant can miss the first call.
+If readiness stays false, use `check-telemetry-sender`. In Requests, open a
+sampled call. Match the client step to its server child in the same trace.
+Receiving all signals or sampling every root cannot join independent traces.
+If a request appears only under All applications, check whether several
+canisters report the same service name. Use distinct service names for
+separate instances sharing a store. Verify the target and artifact mapping
+before rebuilding. A shared name alone cannot identify the sender.
+
+A stopped receiver cannot report a server step. Look for the caller's
+rejected step even if it returned a normal reply such as `pending`. On
+recovery check the original operation ID and committed effects before any
+retry. A missing reply alone cannot tell you whether the write committed.
+Keep an uncertain operation unresolved until the application confirms its
+outcome. Reuse an ID for a retry only if the application guarantees idempotency.
 
 ## Step 4: Keep values bounded
 
