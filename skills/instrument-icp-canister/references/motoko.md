@@ -101,7 +101,7 @@ live canister interrupts traffic and needs separate operational approval.
 ## Upgrades that change where data goes
 
 The actor keeps its senders and what they have not sent. An upgrade that
-changes a destination, or turns a signal on or off, stops with
+changes an active service name or destination, or turns a signal on or off, stops with
 `icLens sender configuration changed`. First check that nothing is waiting:
 
 ```bash
