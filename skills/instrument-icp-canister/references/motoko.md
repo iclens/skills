@@ -11,11 +11,12 @@ Motoko.
 | --- | --- |
 | `needs moc 2.0.0, and this project uses …` | Set `moc = "2.0.0"` under `[toolchain]` in `mops.toml`. A new compiler can change more than this build, so ask first. |
 | `moc 2.0.0 rejects --default-persistent-actors` | Remove only that flag from `[moc] args` in `mops.toml`, and from `moc_args` in `iclens.yaml` if it is there. |
-| `requires a named persistent actor` | Write `persistent actor Shop { … }`. See the warning below. |
+| `requires a named persistent actor` | Check the compiler and CLI versions first. See the warning below. |
 | `use a named Motoko result type for METHOD` | Give the reply a name: `type Reply = { #ok; #failed : Text }`, then `async Reply`. Callers see no difference. |
 | `no supported public shared Motoko updates found` | Write updates as `public shared func`. A plain `public func` is not covered. |
 
-The tested CLI 0.4.0 requires explicit `persistent`. If the project already
+CLI 0.4.0 requires explicit `persistent`. Published 0.5.0 also rejects
+Northline’s named actor with implicit persistence. If the project already
 has a named actor and moc 2 infers persistence, check the installed CLI's
 `doctor` and build first. Leave a supported declaration alone. A parser
 error before an actor type expression does not justify moving type aliases

@@ -91,6 +91,10 @@ npm exec --no -- iclens connect CODE --preview --json
 ```
 
 This writes nothing. For a named deployment add `--environment NAME`.
+Published CLI 0.5.0 can miss connected local IDs under
+`.icp/data/mappings` and reject a named Motoko actor with implicit
+persistence. Keep the mapping and source intact. Check the installed
+binary on this project before recommending an upgrade.
 For backends with an existing `iclens.yaml`, omit `--sample-rate-ppm` even
 if the value matches. The file owns the policy. Otherwise the user can request
 a fixed rate via `--sample-rate-ppm N` (`20000` is 2%).
@@ -141,6 +145,15 @@ and `coverage.json`. Use the reported path. `built_frontend` is the site
 folder. If a requested site is missing, read `notes` again. The output
 `manifest.json` records what should report and where. Keep it for step 5. Report any
 `uncovered_updates` in `coverage` that the preview did not show.
+
+Compare preview `targets[].updates` with `built[].coverage.updates` by
+name. Review any `update_not_exported` notes. Stop if a required update
+is missing. Cargo defaults can omit conditional methods. If the installed
+`connect --help` supports it, review the feature with the user and repeat
+the preview and approved build with the same `--cargo-feature NAME:FEATURE`.
+For example, Northline's local recovery drills need
+`--cargo-feature ledger:sandbox` for `lose_reply` and `exercise_recovery`.
+Never enable a sandbox feature outside its local test environment.
 
 ## Step 4: Hand over the deployment
 
