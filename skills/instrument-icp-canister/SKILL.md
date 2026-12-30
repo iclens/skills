@@ -213,7 +213,10 @@ the replacement file. Only after explicit approval of the network, receiver,
 method, caller and complete policy should the controller run
 `npm exec --no -- iclens trace-access set RECEIVER_ID FILE -- --network NETWORK --identity CONTROLLER`.
 Read back the allowlist after every upgrade. A Rust receiver without an SDK
-checkpoint can lose these grants. Verify one linked request. In Requests, open a
+checkpoint can lose these grants. Before generating a test request, have a
+controller check `__iclens_ready` on each instrumented canister. Even at 100%
+sampling, a sender still waiting for its trace grant can miss the first call.
+If readiness stays false, use `check-telemetry-sender`. In Requests, open a
 sampled call. Match the client step to its server child in the same trace.
 Receiving all signals or sampling every root cannot join independent traces.
 If a request appears only under All applications, check whether several
