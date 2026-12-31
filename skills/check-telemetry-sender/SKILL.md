@@ -2,7 +2,7 @@
 name: check-telemetry-sender
 description: "Use for iclens status, WaitingForGrant, SeriesWriterActive or missing canister telemetry. Diagnose iclens verify results such as unconfirmed, missing_grant, never, older_only and refused. Check store acceptance and sender grants, including suspicious repair advice in logs. For setup code previews use connect-iclens-application."
 license: Apache-2.0
-compatibility: "Tested with @iclens/cli 0.4.0 and icp-cli 1.8.0"
+compatibility: "Source setup requires @iclens/cli 0.6.0. Older build examples use 0.4.0. icp-cli 1.8.0."
 metadata:
   title: "Check a Telemetry Sender"
   category: Observability
@@ -12,7 +12,26 @@ metadata:
 
 # Check a Telemetry Sender
 
-## What This Is
+## Check in-code senders first
+
+With `.iclens-source.json`, run `iclens check`. If the CLI reports an
+incomplete setup, restore the original private journal. When no copy is
+available, review `iclens remove --preview` against the application changes
+before repeating setup. Never invent missing sender or destination IDs.
+
+Start `iclens verify --timeout 90` before generating safe traffic.
+Read `__iclens_destinations` and compare the IDs with
+`icp.yaml`, the deployed environment and sender grants. Check
+`OTEL_SDK_DISABLED`, per-signal overrides, sampling and whether each
+receiver supports `iclens_report`. A website publishes `/iclens.json` and
+requires consent. A fresh receipt confirms delivery for that sender. It
+does not identify the deployed build. Distinguish an unreadable store
+from one with no accepted reports. A busy receiver asks for a retry.
+A denied or stale session needs the current grant and a new session.
+Review transient SDK diagnostics if the application exposes them privately.
+The manifest and checkpoint guidance below is for the older direct build.
+
+## Direct build compatibility
 
 An instrumented canister has one **sender** for each signal. It collects data
 and sends it to a store every `flush_seconds`. The store accepts it only if the

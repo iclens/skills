@@ -2,7 +2,7 @@
 name: instrument-icp-canister
 description: "Use for icLens instrumentation and coverage checks in Rust and Motoko canisters. Make a temporary connect build permanent, compare and import iclens.yaml files, diagnose iclens check after a method rename or add reply_rules to count business outcomes. Covers iclens init, iclens build, iclens_sdk, __iclensContext and rust_checkpoint. For diagnosis of existing calls use investigate-iclens-application. Exclude general builds and stable memory programming."
 license: Apache-2.0
-compatibility: "Tested with @iclens/cli 0.4.0, Node 24.22.2, icp-cli 1.8.0 and Rust with wasm32-unknown-unknown or Mops with moc 2.0.0"
+compatibility: "Source setup requires @iclens/cli 0.6.0. Older build examples use 0.4.0. Node 24.22.2, icp-cli 1.8.0 and Rust with wasm32-unknown-unknown or Mops with moc 2.0.0."
 metadata:
   title: "Instrument an ICP Canister"
   category: Observability
@@ -12,7 +12,54 @@ metadata:
 
 # Instrument an ICP Canister
 
-## What This Is
+## Start with embedded collection
+
+For new work, confirm CLI 0.6 support and `iclens_report` on each receiver.
+Use `iclens setup CODE --preview`, review the exact edits,
+then apply the approved setup and run `iclens check`. The project's own
+build now includes the iclens-report package. Look for `.iclens-source.json`.
+Keep the normal build and deployment commands. Check the environment in
+`icp.yaml`. A shared `ICLENS_COLLECTOR` may point to Astelon. The
+`ICLENS_METRICS`, `ICLENS_LOGS` and `ICLENS_TRACES` overrides can name
+standalone stores. Use `off` for an individual signal. Keep permissions at
+the receiving store. A console pause can be undone by deployment.
+
+- Refresh checked-in Candid interfaces and bindings after adding or removing
+  the `__iclens_destinations` query. Use the project's own generation task.
+- Build with the application's chosen Cargo features. If the installed CLI
+  supports it, run `iclens check --wasm api=out/api.wasm` using the actual
+  canister name and uncompressed project-relative file. Check the digest
+  and exports. Review `update_not_exported` against the intended feature set.
+  Keep compiler and timer entries in `runtime_updates` separate from business
+  methods. Never enable local fault drills for a public build.
+- Rust uses `iclens_report::start` at init and post-upgrade, the
+  `destinations!` query and `#[iclens_report::update]`. For a Result,
+  `#[iclens_report::update(count_errors)]` records an Err as a failure.
+- Motoko includes the transient `IcLens` mixin and wraps updates in
+  `await* measure`, or uses `Telemetry` with explicit finish on older compilers.
+  Count returned error variants explicitly where the business outcome matters.
+- Use `increment` and `gauge` for bounded business measures, `log` for safe
+  events, `context` and `span` for explicit relationships, and `begin` and
+  `finish` for outgoing call timing. Avoid customer data, credentials and
+  unbounded labels. A trap can roll back observations. Queries are excluded.
+- To link calls in the in-code SDK, agree on a trailing optional carrier and
+  verify the receiving Candid and generated bindings first. Authorize the
+  caller separately. Extract the parent with `Trace.extract` in Motoko or
+  `Context::extract` in Rust. Create a server context, then a child client
+  context for the next hop. Send `Trace.inject(client)` or `client.inject()`.
+  Keep the contexts local across the await. Use `finishWithContext` or
+  `finish_with_context` once per measured RPC with its immediate parent ID.
+  Omit the automatic wrapper on that method to avoid duplicate measurements.
+  Verify stored IDs, one log per completed RPC, and an unsampled control.
+  Business events may add separate logs. Never use trace IDs as permissions.
+- Start `iclens verify` before sending safe traffic after deployment. An upgrade
+  discards unsent buffers. Confirm the next accepted batch. The lightweight
+  sender has no checkpoint or reply-rule file.
+
+The following build-copy instructions apply to projects that explicitly
+use the older direct SDK.
+
+## Direct build compatibility
 
 `iclens build` compiles an instrumented copy of a canister, as `iclens.yaml`
 says. Without any source change it records every supported update call: how

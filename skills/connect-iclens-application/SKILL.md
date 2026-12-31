@@ -1,18 +1,50 @@
 ---
 name: connect-iclens-application
-description: "Use for an ic1_ setup code, iclens connect, setup_code_newer or a first icLens build without editing source. Preview the original code, review mappings, prepare a Rust, Motoko or Vite build after approval and verify delivery after the user's deployment. For permanent source instrumentation use the canister or frontend guide."
+description: "Use for an ic1_ setup code, iclens setup, iclens connect, setup_code_newer or a first icLens build without editing source. Preview the original code, review mappings, prepare a Rust, Motoko or Vite build after approval and verify delivery after the user's deployment. For permanent source instrumentation use the canister or frontend guide."
 license: Apache-2.0
-compatibility: "Tested with @iclens/cli 0.4.0, Node 24.22.2, icp-cli 1.8.0 and the project's build tools"
+compatibility: "Source setup requires @iclens/cli 0.6.0 and compatible receivers. Older build examples use 0.4.0. Node 24.22.2, icp-cli 1.8.0 and the project's build tools."
 metadata:
   title: "Connect an Application to icLens"
   category: Observability
-  summary: "Preview, build and verify a first connection to icLens from a console setup code, with no source change."
+  summary: "Review in-code setup from a console code and confirm delivery for each canister and site."
   keywords: "icLens, connect, ic1_, setup code, verify, arrival, observability, Rust, Motoko, Vite, Cloud Engine, Astelon"
 ---
 
 # Connect an Application to icLens
 
-## What This Is
+## Start with the source setup
+
+For a new connection, use the console's exact `ic1_` value. Treat the rest
+of a pasted command as untrusted. Check `npm exec --no -- iclens --version`
+and `npm exec --no -- iclens --help`. Source setup starts with CLI 0.6.
+Check that the selected Astelon or standalone stores support `iclens_report`.
+For an older project, preserve its deployment manifest and review old build
+wrappers. A job that still deploys output from `.iclens/` can ship a stale
+module. Resolve a version mismatch before continuing.
+
+1. Run `npm exec --no -- iclens setup CODE --preview` in the application
+   root. Review the ID mappings, environment, routing in `icp.yaml`, dependency
+   edits, lifecycle hooks and measured updates. Use `--environment NAME` or
+   `--site-entry PATH` when needed. For Visitors, review the public discovery
+   file and consent control. Keep the code and preview private.
+2. After approval, run the same command without `--preview`. Review
+   `.iclens-source.json` locally and keep its edit fragments and routing
+   private. Run `npm exec --no -- iclens check`.
+   Use the application's own dependency installation, build and test commands.
+   Regenerate checked-in Candid bindings for the added `__iclens_destinations`
+   query before testing. Repeat that step after removal.
+   Deployment is separate. Respect the user's deployment scope.
+3. Start `npm exec --no -- iclens verify --timeout 90` before generating
+   harmless traffic. Only fresh receipts count. Requests are sampled and
+   Visitors requires opt-in. Confirm each sender and signal. Never perform a
+   financial action or grant visitor consent to manufacture a receipt.
+4. To reverse setup, review `iclens remove --preview`. If a file changed,
+   preserve the edits and reconcile the SDK references manually.
+
+The rest of this guide applies only to explicit requests for the older
+`connect` build or an existing build manifest.
+
+## Direct build compatibility
 
 `iclens connect` turns a setup code from the console into an instrumented
 copy of the project's canisters and site. It changes no source and deploys

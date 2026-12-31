@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import test from 'node:test';
 import { inventory } from '../lib/inventory.mjs';
-import { cli, read, root, run, scratch } from '../lib/project.mjs';
+import { cli, read, root, run, scratch, snapshot } from '../lib/project.mjs';
 
 test('examples refuse implicit npm installs and address an explicit network by principal', () => {
   const sources = ['README.md', ...inventory().skills.flatMap(s =>
@@ -24,6 +24,24 @@ test('shell examples parse and icLens options appear in the pinned CLI help', ()
   const catalog = run(dir, process.execPath, [join(root, 'node_modules/@iclens/rum/dist/cli.js'), 'catalog', '--help']);
   assert.equal(catalog.status, 0);
   const top = help([]);
+  // The released CLI remains the authority for all existing build examples.
+  // Check new source commands against the reviewed prerelease help, and
+  // compare the actual SDK build when testing the two projects together.
+  const sourceHelp = read(join(root, 'evaluations/contracts/source-setup-help.txt'));
+  if (process.env.ICLENS_SOURCE_CLI) {
+    const invoke = args => run(dir, process.env.ICLENS_SOURCE_CLI, args, { env: { HOME: dir, PATH: '' } });
+    const before = snapshot(dir);
+    const actual = invoke(['setup', '--help']);
+    assert.equal(actual.status, 0);
+    assert.equal(actual.stdout, sourceHelp);
+    const retired = invoke(['connect', 'ic1_private', '--yes', '--json']);
+    assert.equal(retired.status, 1);
+    const result = JSON.parse(retired.stdout);
+    assert.equal(result.ok, false);
+    assert.match(result.reasons[0].message, /setup CODE --preview/);
+    assert.doesNotMatch(retired.stdout + retired.stderr, /ic1_private/);
+    assert.deepEqual(snapshot(dir), before);
+  }
   const query = help(['query']);
   const engine = help(['engine']);
   for (const skill of inventory().skills) {
@@ -44,6 +62,12 @@ test('shell examples parse and icLens options appear in the pinned CLI help', ()
         const match = /^(?:npm exec (?:--no )?-- )?iclens ([\w-]+)(.*)/.exec(line);
         if (!match || match[1] === '--version') continue;
         const [, command, options] = match;
+        if (command === 'setup' || command === 'remove' || (command === 'check' && options.includes('--wasm')) || (command === 'verify' && options.includes('--timeout'))) {
+          const syntax = sourceHelp.split(/\n| \| (?=verify |remove )/).find(s => s.startsWith('iclens ' + command + ' ') || s.startsWith(command + ' '));
+          assert(syntax, line);
+          for (const [option] of options.split(' -- ')[0].matchAll(/--[\w-]+/g)) assert(syntax.includes(option), line);
+          continue;
+        }
         assert(top.includes(command), line);
         const usage = command === 'query' ? query : command === 'engine' ? engine : top;
         for (const [option] of options.split(' -- ')[0].matchAll(/--[\w-]+/g)) assert(usage.includes(option), line);

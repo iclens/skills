@@ -59,7 +59,13 @@ unknown-field error. A new baseline must preserve that historical check.
    while skills, cases or known corrections are outstanding. A green preflight
    alone cannot qualify a release.
 
-The current rubrics follow CLI 0.4.0, the SDK and the console pinned in
+The source setup examples target CLI 0.6.0. Set `ICLENS_SOURCE_CLI` to
+the absolute path of the candidate binary and run `npm run test:examples`.
+The test compares its actual help to the reviewed example and checks
+that a retired command fails without editing the project. Without the
+binary, only the saved source command syntax is checked.
+
+The historical build rubrics follow CLI 0.4.0, the SDK and the console pinned in
 [versions.json](contracts/versions.json). In particular, pending logs do
 not establish paused indexing, an ordinary unconfirmed read cannot establish
 a missing grant, and the Goals editor accepts 1–1,440 minutes. The 30-minute
@@ -81,7 +87,9 @@ following variables to absolute paths in your shell. Keep those paths local.
 | `ICLENS_DIRECTORY` | Clean [DFINITY IC Skills checkout](https://github.com/dfinity/icskills/tree/b37b675519e0cc25790af0e44a15fd8eaf797d8d) for the comparison skills |
 
 Put Rust 1.99.1 with `wasm32-unknown-unknown`, Mops 3.8.0 and icp 1.8.0 on
-`PATH`. Populate the build caches before running `npm run test:integration`.
+`PATH`. Run `npm run dependencies:traces` in the pinned Console checkout
+to resolve its Veyra registry before the fixture tests copy the vendor path.
+Populate the build caches before running `npm run test:integration`.
 PocketIC needs loopback access. Browser requests are intercepted. Run an
 individual group with e.g. `node --test evaluations/integration/build.test.mjs`.
 Unavailable prerequisites fail their group. Never publish internal source,

@@ -2,7 +2,7 @@
 name: instrument-icp-frontend
 description: "Use when adding icLens browser analytics to an ICP website with @iclens/rum or Vite. Configure consent and approved events, diagnose missing error groups or set up experiments and replay. For existing visit data use investigate-iclens-website."
 license: Apache-2.0
-compatibility: "@iclens/rum 0.3.0 with the Vite entry, Node 24.22.2, Vite 7 or 8, TypeScript; TanStack Router 1.121.34 or later for the React provider"
+compatibility: "CLI 0.6.0 source setup uses @iclens/rum 0.3.1. Manual examples also cover 0.3.0. Node 24.22.2, Vite 7 or 8, TypeScript and TanStack Router 1.121.34 or later for the React provider."
 metadata:
   title: "Instrument an ICP Frontend"
   category: Observability
@@ -11,6 +11,24 @@ metadata:
 ---
 
 # Instrument an ICP Frontend
+
+## Source setup for Visitors
+
+For a console setup code, preview `iclens setup CODE --preview`. If needed,
+select the Vite browser entry with `--site-entry PATH`. The diff adds
+`@iclens/rum/start` with unknown initial consent, a checkbox, disposal on
+hot reload and `public/iclens.json`. Use a single consent owner. If the
+site already has a consent manager, wire its choices to the SDK manually.
+After approved setup use the site's own build. Check the published
+`/iclens.json` against the collector and site ID. Verify zero collector
+requests before consent, a fresh receipt after a test visitor opts in,
+and no further reporting after withdrawal. Avoid a second initialization
+when adding the optional features below.
+
+The generated checkbox starts unchecked on every load. If the site
+already saves a preference, test withdrawal and a reload through its
+own consent manager. Test replay with separate consent. An analytics
+opt-in alone must leave replay off.
 
 ## What This Is
 
