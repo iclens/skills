@@ -1,6 +1,6 @@
 ---
 name: instrument-icp-canister
-description: "Use for icLens instrumentation and coverage checks in Rust and Motoko canisters. Make a temporary connect build permanent, compare and import iclens.yaml files, diagnose iclens check after a method rename or add reply_rules to count business outcomes. Covers iclens init, iclens build, iclens_sdk, __iclensContext and rust_checkpoint. For diagnosis of existing calls use investigate-iclens-application. Exclude general builds and stable memory programming."
+description: "Use for automatic, manual or mixed icLens instrumentation in Rust and Motoko canisters. Check built Wasm, link cross-canister traces and record business outcomes. Diagnose iclens check after a method rename. Covers legacy iclens.yaml, reply_rules, iclens init, iclens build, iclens_sdk, __iclensContext and rust_checkpoint. For diagnosis of existing calls use investigate-iclens-application. Exclude general builds and stable memory programming."
 license: Apache-2.0
 compatibility: "Source setup requires @iclens/cli 0.6.0. Older build examples use 0.4.0. Node 24.22.2, icp-cli 1.8.0 and Rust with wasm32-unknown-unknown or Mops with moc 2.0.0."
 metadata:

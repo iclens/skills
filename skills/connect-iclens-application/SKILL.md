@@ -1,6 +1,6 @@
 ---
 name: connect-iclens-application
-description: "Use for an ic1_ setup code, iclens setup, iclens connect, setup_code_newer or a first icLens build without editing source. Preview the original code, review mappings, prepare a Rust, Motoko or Vite build after approval and verify delivery after the user's deployment. For permanent source instrumentation use the canister or frontend guide."
+description: "Use for an ic1_ setup code, iclens setup, setup_code_newer or a first icLens connection. Preview the Rust, Motoko or Vite source edits, review mappings, apply approved changes and verify delivery after the user's deployment. Use the older iclens connect workflow only for existing build manifests or explicit legacy requests. For custom instrumentation use the canister or frontend guide."
 license: Apache-2.0
 compatibility: "Source setup requires @iclens/cli 0.6.0 and compatible receivers. Older build examples use 0.4.0. Node 24.22.2, icp-cli 1.8.0 and the project's build tools."
 metadata:
