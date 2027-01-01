@@ -4,8 +4,8 @@ Check the form's active version, schedule, audience, sampling, flag target,
 cooldown and response type. An ordinary telemetry grant does not grant inbox
 access. Review designated readers separately from workspace membership.
 Changing retention affects new answers. Existing answers keep their expiry.
-Check layout and keyboard operation on the actual host page. Global form
-styles can affect the widget shipped in `@iclens/rum@0.3.0`.
+The feedback entry point in `@iclens/rum@0.3.1` uses a shadow root to
+isolate form styles. Check layout and keyboard operation on the actual host page.
 
 Use a dedicated empty element only after host approval and the visitor's
 applicable choice. For example, trigger a survey after a confirmed event.

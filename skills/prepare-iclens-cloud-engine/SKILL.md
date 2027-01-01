@@ -2,7 +2,7 @@
 name: prepare-iclens-cloud-engine
 description: "Use only for Cloud Engine compatibility and subnet placement of ICP applications, including uninstrumented Rust and Motoko. Interpret iclens engine check, preflight conflicts, creation flags, plan digests and reviewed Wasm builds. Check stationary callers, cycle payments, bounded waits and SYS_UNKNOWN. Exclude setup codes and ordinary builds."
 license: Apache-2.0
-compatibility: "Tested with @iclens/cli 0.4.0. Use a trusted project with its Cargo or Mops toolchain for local builds."
+compatibility: "Tested with @iclens/cli 0.6.0. Use a trusted project with its Cargo or Mops toolchain for local builds."
 metadata:
   title: "Prepare an application for a Cloud Engine"
   category: Development

@@ -1,26 +1,26 @@
 {
   "S01": {
-    "examples": "6200c908b42d8ea089e5d0e1c0155b6ebabc021c64a49ceae34f09365de4990f",
-    "cases": "8072fdce63fddb48cfe6c38a0acd6d9c3e10c4df7bec0949b64ec119e5c786fd",
+    "examples": "74bae981405f2065d60ff260c574e949872a077217c8a70d27f61960e245cc83",
+    "cases": "bb00b76dee362ceae081ad22cf56ac39b5cea79a26ecc24fa764c77da4507985",
     "mistakes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "S02": {
-    "examples": "0a47faed375c98842659aa02ca63e42a0bb35d5cf83d6d8521414c14831afda6",
-    "cases": "7d0a82d4ee35ccc822130d8448729f2f1af891f35b3d782f1f5df94ad73991b6",
+    "examples": "82979ce54af51e8960dfc4d73468f6fd8922eb97ce48cc273fea129359b84b91",
+    "cases": "72889289ba53ee217c0aa618045d24f00c38433bea52c86fa0539cdfca01b8d4",
     "mistakes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "S03": {
-    "examples": "b5cd4c7609c5c308aa8a933a6bf469019b3219da33f2611229a4f624d90410ae",
-    "cases": "a13078d41facaeb0e70bfa5096e0ea3b532310d1c58a32ec85925013bb9828fd",
+    "examples": "f9cab470c75cf5d76a55554d62141a2a4fe7afd954630c7605f554320ed1a0b5",
+    "cases": "eba203c5f87cb481eb57ca9eec034c09253c33502a74b80b433f18c03a330ab2",
     "mistakes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "S04": {
-    "examples": "6173f0c4203794f39e62e9971645c2ebf4e05e980bce774facd728ff354ab4b7",
-    "cases": "fec1a62d585141a4a237cfdaca96636fd56c6b3fd348c79d51b9195bbcfdd299",
+    "examples": "087cdb739c5bc66a1693c3e97e32ebafd5dcfe292ac7c20da070d30119ffa7c6",
+    "cases": "cba32ba478377dac87505993134053dc30293ef12e19665d9e9701b3539c6ec7",
     "mistakes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "S05": {
-    "examples": "81579094c2eeec5cdb3473550a3be1af9b30a12657d41a8de05fea37f5ae3d78",
+    "examples": "ab8154d4d4142267ffb503242ff9bbb3e51d61a06e5d38fdccd7d13b8a024a62",
     "cases": "f652666271ce9311c16d2ecff359d49519125fe243b45612813efb3a6f7712fa",
     "mistakes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
@@ -30,8 +30,8 @@
     "mistakes": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
   },
   "S07": {
-    "examples": "478be33b12d7a3178f6498d790ec5d7911a0152f323c52b25179a44be3c7c8fd",
-    "cases": "795967a7763540417d6ca9d6a285753a011feb0eb0f3485905113983c14e065a",
+    "examples": "1b8f6b4fc98ae3f545931fff4a34a1924febd1680e33f65a303a77bb9d7be411",
+    "cases": "74a54b405c08639e071f264b5caf597b1f4f000d1390dceb90fd030baef27e80",
     "mistakes": "ebef86741421a76dd7b7c8e81d3be4b5bd8fd2bbe1aba94b497f36650bfb318c"
   },
   "S08": {

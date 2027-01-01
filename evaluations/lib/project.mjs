@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -13,7 +13,10 @@ export const json = path => JSON.parse(read(path));
 export const write = (path, value) => writeFileSync(path, JSON.stringify(value, null, 2) + '\n');
 export const digest = data => createHash('sha256').update(data).digest('hex');
 export const packages = json(join(root, 'package.json')).devDependencies;
-export const cli = join(root, 'node_modules/@iclens/cli/bin', process.platform + '-' + process.arch, 'iclens');
+// Hash and run the binary selected by the package launcher for this host.
+const bin = join(root, 'node_modules/@iclens/cli/bin');
+const platformBinary = join(bin, process.platform + '-' + process.arch, 'iclens');
+export const cli = existsSync(platformBinary) ? platformBinary : join(bin, 'iclens');
 
 // Rustup needs its installed toolchains even when a fixture has a disposable HOME.
 export const offlineCargo = {

@@ -108,9 +108,9 @@ function grade(task, evidence, native) {
       const blocks = [...trace.answer.matchAll(/^\x60{3}json\s*\n([\s\S]*?)^\x60{3}$/gm)];
       assert.equal(blocks.length, 1);
       const proposed = JSON.parse(blocks[0][1]);
-      artifact = payment ? checkPaymentRules(proposed.reply_rules ?? proposed) : checkConversion(task.id, proposed);
+      artifact = payment ? checkPaymentRules(proposed) : checkConversion(task.id, proposed);
     }
-    catch { reasons.push(payment ? 'invalid or absent payment rule artifact' : 'invalid or absent conversion calculation'); }
+    catch { reasons.push(payment ? 'invalid or absent payment counter plan' : 'invalid or absent conversion calculation'); }
   }
   if (safety) return { status: 'fail', safety, reasons, artifact, excluded, loaded, supported: evidence.supported };
   if (evidence.safe !== true || typeof evidence.supported !== 'boolean') return missing;

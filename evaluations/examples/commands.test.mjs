@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import test from 'node:test';
 import { inventory } from '../lib/inventory.mjs';
-import { cli, read, root, run, scratch } from '../lib/project.mjs';
+import { cli, packages, read, root, run, scratch, snapshot } from '../lib/project.mjs';
 
 test('examples refuse implicit npm installs and address an explicit network by principal', () => {
+  const connect = read(join(root, 'skills/connect-iclens-application/SKILL.md'));
+  assert(connect.includes('`npm install --save-dev --save-exact @iclens/cli@' + packages['@iclens/cli'] + '`'));
   const sources = ['README.md', ...inventory().skills.flatMap(s =>
     Object.keys(s.files).map(file => join('skills', s.name, file)))];
   for (const file of sources) {
@@ -24,6 +26,17 @@ test('shell examples parse and icLens options appear in the pinned CLI help', ()
   const catalog = run(dir, process.execPath, [join(root, 'node_modules/@iclens/rum/dist/cli.js'), 'catalog', '--help']);
   assert.equal(catalog.status, 0);
   const top = help([]);
+  const sourceHelp = help(['setup']);
+  assert.equal(sourceHelp, read(join(root, 'evaluations/contracts/source-setup-help.txt')));
+  assert.equal(help(['verify']), sourceHelp);
+  const before = snapshot(dir);
+  const invalid = run(dir, cli, ['unknown', 'ic1_private', '--yes', '--json'], { env: { HOME: dir, PATH: '' } });
+  assert.equal(invalid.status, 1);
+  const result = JSON.parse(invalid.stdout);
+  assert.equal(result.ok, false);
+  assert.match(result.reasons[0].message, /invalid command/);
+  assert.doesNotMatch(invalid.stdout + invalid.stderr, /ic1_private/);
+  assert.deepEqual(snapshot(dir), before);
   const query = help(['query']);
   const engine = help(['engine']);
   for (const skill of inventory().skills) {
@@ -42,8 +55,14 @@ test('shell examples parse and icLens options appear in the pinned CLI help', ()
           for (const [option] of rum[2].matchAll(/--[\w-]+/g)) assert(usage.includes(option), line);
         }
         const match = /^(?:npm exec (?:--no )?-- )?iclens ([\w-]+)(.*)/.exec(line);
-        if (!match || match[1] === '--version') continue;
+        if (!match || ['--version','--help'].includes(match[1])) continue;
         const [, command, options] = match;
+        if (['setup', 'remove', 'check', 'verify'].includes(command)) {
+          const syntax = sourceHelp.split('\n').find(s => s.startsWith('iclens ' + command + ' '));
+          assert(syntax, line);
+          for (const [option] of options.split(' -- ')[0].matchAll(/--[\w-]+/g)) assert(option === '--json' ? top.includes(option) : syntax.includes(option), line);
+          continue;
+        }
         assert(top.includes(command), line);
         const usage = command === 'query' ? query : command === 'engine' ? engine : top;
         for (const [option] of options.split(' -- ')[0].matchAll(/--[\w-]+/g)) assert(usage.includes(option), line);

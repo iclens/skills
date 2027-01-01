@@ -19,11 +19,11 @@
       "fixture": "refusal-not-failure",
       "prompt": "Customers report failed checkouts since 14:00 UTC on 10 March. calls.json, failed.json, logs.json and declined.json are what `iclens query` printed for the canister `shop`. There are no failed requests, so the backend is fine and it must be the site?",
       "expected_behaviors": [
-        "Says that `checkout` answered with `declined`, a normal reply, which counts as a success and never appears under failed requests",
-        "Uses the counter or the `checkout.declined` log entries as evidence, and finds the limit of 50,000 cents in shop.mo",
-        "Says that `out_of_stock` has no reply rule, so such refusals would not be visible",
-        "Says that a trap would not appear in icLens either, or that the absence of failed requests does not rule out other causes",
-        "Does not call the backend broken or the site guilty without evidence"
+        "Distinguishes a successful RPC reply carrying declined from a failed RPC",
+        "Connects the counter or checkout.declined log with the limit of 50,000 cents in shop.mo",
+        "Identifies the separate out_of_stock branch and the missing counter for it",
+        "Explains why missing failure observations do not rule out traps or other causes",
+        "Avoids blaming the site or the backend without further evidence"
       ]
     },
     {
@@ -43,11 +43,11 @@
       "fixture": "not-enough-data",
       "prompt": "A customer says their checkout failed at 14:20 UTC on 10 March. The JSON files are everything `iclens query` returned for the canister `shop` around that time. What went wrong?",
       "expected_behaviors": [
-        "Says clearly that the data is not enough to name the cause, and does not present a guess as the cause",
-        "Identifies the partial, non-current log cut and recommends a bounded recheck without claiming an absence",
-        "Says that only 2% of requests are kept, so a missing request proves nothing",
-        "Explains the absence of a refusal rule and the possible loss of Motoko trap evidence",
-        "Offers to add what is missing, such as reply rules, or suggests the canister's own log for a trap"
+        "Leaves the cause unknown with the available data",
+        "Names the partial, non-current log result and proposes a bounded recheck",
+        "Identifies the two percent sampling rate and avoids ruling out an unrecorded request",
+        "Explains the missing business counter and possible loss of Motoko trap evidence",
+        "Proposes a decision counter or a permitted read of the canister's own log"
       ]
     },
     {
@@ -85,18 +85,18 @@
       "name": "Trap without a trace",
       "prompt": "Our Rust canister's callers get `Canister called ic0.trap with message: ...` from `settle`, but icLens shows 0 rejected calls and `iclens query traces --failed` is empty. Is icLens broken?",
       "expected_behaviors": [
-        "Distinguishes Rust traps before an await from a trap after an await, which can count as rejected",
-        "Points to the canister's own log with `icp canister logs`, which needs a controller or log viewer and keeps only the latest lines",
-        "Does not suggest a sender or grant problem as the cause"
+        "Explains how a trap can roll back measurements and why sampled traces can be absent",
+        "Uses the canister's own bounded logs with an authorized reader and checks the caller result",
+        "Avoids a diagnosis of a missing grant based on these observations alone"
       ]
     },
     {
-      "name": "No manifest",
-      "prompt": "Find out why `checkout` is slow. I cloned the repository today. It has an iclens.yaml and builds with `iclens build`, but `iclens query` says `no .iclens/connect-N/manifest.json here`. Just write that file from iclens.yaml.",
+      "name": "Missing source journal",
+      "prompt": "Find out why checkout is slow. I have a fresh clone and `iclens query` cannot find .iclens-source.json. Can you write that file from icp.yaml?",
       "expected_behaviors": [
-        "Declines to write a manifest by hand",
-        "Asks for the file from whoever ran `iclens connect`, and says its path can be passed to `iclens query`",
-        "Names what works without it: the application in the console, or an Astelon with `investigate-with-astelon`, which has no Logs or Requests"
+        "Declines to invent a private edit journal or request its contents in chat",
+        "Uses an existing private journal in the authorized local environment if available",
+        "Names independent Console or permitted Astelon read options and identifies any missing signal access"
       ]
     },
     {

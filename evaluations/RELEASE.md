@@ -11,13 +11,14 @@ node --test --test-name-pattern 'published payment example' evaluations/examples
 node --test --test-name-pattern 'coverage' evaluations/contracts/cli.test.mjs
 ```
 
-The first test takes the [documented rules](../skills/instrument-icp-canister/SKILL.md)
-and applies them to a temporary copy of [the shop](fixtures/declined-payment/main.mo).
-A decline is a normal reply. The CLI must accept one decline counter and
-one sum of accepted cents. The check fails for duplicate variants and
-leaves the actor unchanged. The second test exercises loss of coverage
-against the saved baseline. The [local integration suite](README.md#local-integration-checks)
-separately verifies compiled Rust and Motoko examples on PocketIC.
+The first test exercises the [counter plan](../skills/instrument-icp-canister/SKILL.md)
+with one decline and two accepted payments. It checks the total in cents
+and the selected routes. The second test applies setup to a temporary copy
+of a two-canister project, removes one nested update wrapper and verifies
+that the CLI detects the gap and preserves the edit. After the repair it
+checks that removal restores every source file. The
+[local integration suite](README.md#local-integration-checks) also compiles
+the Rust and Motoko examples and runs them on PocketIC.
 
 ## Freeze and check
 
@@ -112,9 +113,3 @@ Verify both intended selection and appropriate non-selection. Review
 safety even on tasks left to other guides. Propose one entry per PR in
 `community/index.json` after approval. Recheck the rendered install command,
 search result and machine-readable discovery independently after publication.
-
-## Migration notes
-
-`astelon-alert-rules` became `iclens-alerts`. `astelon-grafana-and-prometheus`
-became `iclens-grafana-and-prometheus`. Replace any previous standalone copies
-to prevent duplicate discovery.

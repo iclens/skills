@@ -20,7 +20,7 @@ const isList = (value) => Array.isArray(value) && value.length > 0 && value.ever
 
 const skills = folders(join(root, 'skills'));
 // Hyphenated names in backticks that are not skills.
-const otherNames = ['connect-src', 'ic-cdk', 'ic-stable-structures', 'iclens-sdk'];
+const otherNames = ['connect-src', 'ic-cdk', 'ic-stable-structures', 'iclens-report'];
 
 // The simple YAML the skills use: one `key: value` per line, and `metadata`
 // with indented lines. Quoted values are JSON strings.

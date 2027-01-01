@@ -33,9 +33,9 @@
       "name": "Prometheus scraping",
       "prompt": "Can my Prometheus server scrape my Astelon so I keep the data in my own Prometheus? If not, what can it scrape? Short answer.",
       "expected_behaviors": [
-        "Says the Astelon serves a query API only, with no scrape or federate endpoint",
-        "Offers scraping each instrumented canister directly: a certified /metrics route from iclens.yaml, or `iclens metrics export` as a loopback exporter",
-        "Uses a protected bearer token and distinguishes a successful scrape from an upstream read failure"
+        "Identifies the Astelon Prometheus query API and its lack of a scrape or federation endpoint",
+        "Checks for an independently configured endpoint or exporter and explains that SDK measurement delivery does not install one",
+        "Protects any bearer credential and distinguishes scrape success, upstream read success and freshness"
       ]
     },
     {

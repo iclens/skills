@@ -31,8 +31,8 @@ current configuration through an authorized review.
 ## Step 1: Find out where the data is
 
 Confirm the selected workspace, application, canister, receiving store and
-reader. Compare the current deployment with `iclens.yaml` or its reviewed
-manifest. A team workspace may read a separate store. Determine management
+reader. Compare the current deployment with `icp.yaml` and its reviewed
+source setup journal. A team workspace may read a separate store. Determine management
 access from the workspace and producer labels from the actual query endpoint.
 If uncertain, ask where the rule will run and which store holds the signal.
 

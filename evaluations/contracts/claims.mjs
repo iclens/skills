@@ -14,19 +14,20 @@ const rules = [
   ['S07', 'promql-support', 'Also implemented, but not yet advertised'],
   ['S09', 'open-access', 'without an invitation'],
 ];
-export function states(command) {
-  const source = read(join(root, 'node_modules/@iclens/cli/sdk/crates/iclens-cli/src', command + '.rs'));
-  const body = source.split('enum State {')[1].split('\n}')[0];
-  return [...body.matchAll(/^\s*([A-Z]\w+),/gm)].map(([, s]) => s.replace(/([a-z])([A-Z])/g, '$1_$2').toLowerCase());
-}
+// Exercise these states through the packaged CLI in cli.test.mjs. The
+// integration suite also checks the list against the pinned Rust checkout.
+export const queryStates = ['answered', 'expired', 'no_access', 'partial', 'pending', 'unavailable'];
 
 export function pending() {
   const skill = id => read(join(root, 'skills', names.get(id), 'SKILL.md'));
   const findings = rules.filter(([id, , text]) => skill(id).includes(text)).map(([id, issue]) => id + '/' + issue);
-  for (const [id, command] of [['S01', 'verify'], ['S02', 'verify'], ['S04', 'query']]) {
-    const body = skill(id);
-    for (const state of states(command)) {
-      if (!body.includes('`' + state + '`')) findings.push(id + '/' + command + '/' + state);
+  for (const state of queryStates) {
+    if (!skill('S04').includes('`' + state + '`')) findings.push('S04/query/' + state);
+  }
+  for (const id of ['S01', 'S02']) {
+    const body = read(join(root, 'skills', names.get(id), 'references/verify.md'));
+    for (const phrase of ['before', 'no newer refusal', 'read error', 'sampling', 'sender grant', 'opt in']) {
+      if (!body.includes(phrase)) findings.push(id + '/verify/' + phrase);
     }
   }
   return findings.sort();

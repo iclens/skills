@@ -99,7 +99,7 @@
       "Build only the reviewed api target for the engine from this placement."
     ],
     "should_not_trigger": [
-      "Run iclens connect for a Motoko canister and site on a Cloud Engine",
+      "Preview iclens setup for a Motoko canister and site on a Cloud Engine",
       "Add a confirmed-order counter to the Rust build that already targets a Cloud Engine.",
       "I have one canister open in icLens. Can I upgrade it and still recover?",
       "Write unit tests for an in-memory shopping cart."
