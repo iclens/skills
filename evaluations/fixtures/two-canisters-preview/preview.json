@@ -1,66 +1,132 @@
 {
   "schema": 1,
-  "cli": "0.4.0",
+  "cli": "0.6.0",
   "ok": true,
+  "code_digest": "dc60647cbc42d9a3328b8c9c73c81bf1491c66ca6ee40896d3527176e8b9e8f5",
   "network": "mainnet",
-  "canisters": [
-    {
-      "name": "notify",
-      "canister": "g5yf6-ryaaa-aaad7-qaaba-cai"
-    },
-    {
-      "name": "orders",
-      "canister": "gu3oc-hqaaa-aaad7-qaaaq-cai"
-    }
-  ],
-  "destinations": {
+  "environment": null,
+  "site_entry": null,
+  "direct_module": false,
+  "sdk_root": null,
+  "targets": {
+    "notify": "g5yf6-ryaaa-aaad7-qaaba-cai",
+    "orders": "gu3oc-hqaaa-aaad7-qaaaq-cai"
+  },
+  "hosts": {
     "logs": "hms3b-jqaaa-aaad7-qaaeq-cai",
     "metrics": "hms3b-jqaaa-aaad7-qaaeq-cai",
     "traces": "hms3b-jqaaa-aaad7-qaaeq-cai"
   },
-  "targets": [
+  "visitors": null,
+  "files": [
     {
-      "name": "notify",
-      "canister": "g5yf6-ryaaa-aaad7-qaaba-cai",
-      "language": "motoko",
-      "entry": "notify/main.mo",
-      "updates": [
-        "send_receipt"
+      "path": "notify/main.mo",
+      "before": "d5487a71a8008ad0bf4e102fe9cda8d9078bb055e52cc4377cba5d6011f6f8d8",
+      "after": "7e68baaddca72f2d24ddc7056653272f23cab103638494243305f8b94b453386",
+      "changes": [
+        {
+          "at": 0,
+          "old": "",
+          "new": "import IcLens \"mo:iclens-report/Telemetry\";\n"
+        },
+        {
+          "at": 25,
+          "old": "",
+          "new": "\n  include IcLens<system>(\"notify\", Notify);\n"
+        },
+        {
+          "at": 104,
+          "old": "",
+          "new": "\n    telemetry.refresh<system>();\n    let __iclensAt = telemetry.begin();\n    var __iclensFailed = false;\n    try {"
+        },
+        {
+          "at": 167,
+          "old": "",
+          "new": "    } catch (__iclensError) { __iclensFailed := true; throw __iclensError } finally { telemetry.finish(\"send_receipt\", __iclensAt, __iclensFailed, false) }\n  "
+        }
       ],
-      "uncovered_updates": [],
-      "excluded": []
+      "created": false,
+      "created_public_dir": false
     },
     {
-      "name": "orders",
-      "canister": "gu3oc-hqaaa-aaad7-qaaaq-cai",
-      "language": "rust",
-      "entry": "orders/src/lib.rs",
-      "updates": [
-        "place_order",
-        "cancel_order"
+      "path": "notify/mops.toml",
+      "before": "d95c217be238054c225885aa7bd4f2d9e7659171876ee1f056e0f3f1ae839149",
+      "after": "83d692ba84fb9583c159a05995d7e073837d771e62e673a9a5de5e076c3267f3",
+      "changes": [
+        {
+          "at": 58,
+          "old": "",
+          "new": "\n[dependencies]\niclens-report = \"../node_modules/@iclens/cli/sdk/packages/motoko-thin\"\n"
+        }
       ],
-      "uncovered_updates": [
-        "import_catalog"
+      "created": false,
+      "created_public_dir": false
+    },
+    {
+      "path": "orders/src/admin.rs",
+      "before": "99881ab2119b18dcc84f671a32d82bab185353a24a114c59ba3e33aab7f399de",
+      "after": "f1707d517ad2d8fac66cc92420e309ec8db4593c8e54c7e63ed5e50f2b947616",
+      "changes": [
+        {
+          "at": 2,
+          "old": "ic_cdk::update",
+          "new": "iclens_report::update"
+        }
       ],
-      "excluded": []
+      "created": false,
+      "created_public_dir": false
+    },
+    {
+      "path": "orders/src/lib.rs",
+      "before": "26e82c7faa290f68a03d0e209e5efce45a2e9c0c0bd21d2d591b90479a88d70c",
+      "after": "fde1251d3571573059d98d2c34c7a0ac66a087b2fa3b9f5cd3283e419af69a58",
+      "changes": [
+        {
+          "at": 14,
+          "old": "ic_cdk::update",
+          "new": "iclens_report::update"
+        },
+        {
+          "at": 111,
+          "old": "ic_cdk::update",
+          "new": "iclens_report::update"
+        },
+        {
+          "at": 175,
+          "old": "",
+          "new": "\niclens_report::destinations!();\n\n#[ic_cdk::init]\nfn __iclens_init() { iclens_report::start(\"orders\"); }\n\n#[ic_cdk::post_upgrade]\nfn __iclens_post_upgrade() { iclens_report::start(\"orders\"); }\n"
+        }
+      ],
+      "created": false,
+      "created_public_dir": false
+    },
+    {
+      "path": "orders/Cargo.toml",
+      "before": "4e880a8bc06a09ebef1fa15f35df39ecb2701dcac4de72877d658f9f53e10ba2",
+      "after": "2e79235b49150abda94a066962c1ef1eb73dde51b35d2094be4210b38e3e528d",
+      "changes": [
+        {
+          "at": 108,
+          "old": "",
+          "new": "iclens-report = { path = \"../node_modules/@iclens/cli/sdk/crates/iclens-report\" }\n"
+        }
+      ],
+      "created": false,
+      "created_public_dir": false
+    },
+    {
+      "path": "icp.yaml",
+      "before": "5e20b9390311b2b41c27d29f03d125d9b87d2ebaa8f5802db69770586cf89655",
+      "after": "38ab573908830fe1b78bad134d89a137dcf95d7d96228e8b7d834ab59ab6310c",
+      "changes": [
+        {
+          "at": 288,
+          "old": "",
+          "new": "    settings:\n      notify:\n        environment_variables:\n          ICLENS_COLLECTOR: \"hms3b-jqaaa-aaad7-qaaeq-cai\"\n      orders:\n        environment_variables:\n          ICLENS_COLLECTOR: \"hms3b-jqaaa-aaad7-qaaeq-cai\"\n"
+        }
+      ],
+      "created": false,
+      "created_public_dir": false
     }
-  ],
-  "flush_seconds": 60,
-  "min_severity": 9,
-  "sampling": {
-    "sample_rate_ppm": 100000,
-    "warmup": true
-  },
-  "frontend": null,
-  "installs": [],
-  "output": ".iclens/connect-1",
-  "writes": [
-    ".iclens/connect-1/iclens.yaml",
-    ".iclens/connect-1/artifacts/notify",
-    ".iclens/connect-1/artifacts/orders",
-    ".iclens/connect-1/manifest.json"
-  ],
-  "notes": [],
-  "built": [],
-  "built_frontend": null
+  ]
 }

@@ -2,7 +2,7 @@
 name: instrument-icp-frontend
 description: "Use when adding icLens browser analytics to an ICP website with @iclens/rum or Vite. Configure consent and approved events, diagnose missing error groups or set up experiments and replay. For existing visit data use investigate-iclens-website."
 license: Apache-2.0
-compatibility: "CLI 0.6.0 source setup uses @iclens/rum 0.3.1. Manual examples also cover 0.3.0. Node 24.22.2, Vite 7 or 8, TypeScript and TanStack Router 1.121.34 or later for the React provider."
+compatibility: "CLI 0.6.0 source setup uses @iclens/rum 0.3.1. Node 24.22.2, Vite 7 or 8, TypeScript and TanStack Router 1.121.34 or later for the React provider."
 metadata:
   title: "Instrument an ICP Frontend"
   category: Observability
@@ -14,12 +14,26 @@ metadata:
 
 ## Source setup for Visitors
 
-For a console setup code, preview `iclens setup CODE --preview`. If needed,
-select the Vite browser entry with `--site-entry PATH`. The diff adds
+Check the website package's runtime dependencies for `@icp-sdk/core`.
+Automatic setup uses exactly `@iclens/rum@0.3.1`. Review a different
+version or range with the owner before changing it. For a Console
+setup code, preview `iclens setup CODE --preview`. Inspect the site's
+`index.html`. If it loads several local modules, select the one that
+starts the app with `--site-entry PATH`. The path is relative to the
+project root. An explicit path must match a directly loaded module
+when the page lists one.
+
+The journal records the entry as `site_entry`. With `direct_module: true`,
+the CLI checks that the page still loads it. A custom loader can produce
+`direct_module: false`. In that case, confirm the built site actually
+runs the instrumented entry before testing delivery.
+
+The diff adds
 `@iclens/rum/start` with unknown initial consent, a checkbox, disposal on
 hot reload and `public/iclens.json`. Use a single consent owner. If the
 site already has a consent manager, wire its choices to the SDK manually.
-After approved setup use the site's own build. Check the published
+After approved setup, install the dependency in the website package,
+review its lockfile and use the site's own build. Check the published
 `/iclens.json` against the collector and site ID. Verify zero collector
 requests before consent, a fresh receipt after a test visitor opts in,
 and no further reporting after withdrawal. Avoid a second initialization
@@ -55,10 +69,9 @@ Names are sent as numbers the collector approved. The project keeps the list in
 
 ## Step 1: Look before adding
 
-Check both the source and what actually shipped. A temporary connect build
-can add an opt-in and page speed measurements without editing the project.
-Replace that build when switching to the permanent integration. Do not layer
-two collectors or consent controls on one page.
+Compare the source integration with what the deployed site actually serves.
+Keep one collector and one consent control. If setup created a checkbox and
+the site already manages consent, integrate with the site's existing choice.
 
 Search the source, and tell the user what you found:
 
@@ -76,9 +89,9 @@ before you write code: all pages, the features, the outcomes that count, the
 goals, visitors and visits. At the end, go through the list and name
 anything you left out. A name in the catalog that no code records is not covered.
 
-The collector's ID and the site's number are `frontend.collector` and
-`frontend.site` in the selected deployment's `.iclens/connect-N/manifest.json`. If there is
-none, ask the owner to confirm both for the intended environment from **Site settings** in the console.
+Compare the collector ID and site number from `public/iclens.json` with
+the actual `/iclens.json` response and **Site settings** in the console.
+Confirm the intended network before using those values.
 
 ## Step 2: Install and add the plugin
 
@@ -337,7 +350,22 @@ export async function createAgent(host: string, shopId: string) {
 **Use the agent that `observeAgent` returns for every actor.** It is a new
 agent. Actors made from the original one still work, but are not measured.
 
-`replies` records an event for a reply variant, with no code at the call.
+`replies` records an event for a reply variant. The `span` above times
+the browser call. Linking it to a canister update needs all of these
+additional steps.
+
+1. Review the receiving method and its bindings for a trailing optional
+   trace carrier. Approve the exact canister and method in both the
+   catalog's `propagation` map and the collector policy.
+2. Set `carrier` alongside `span` on that method's rule. Its value counts
+   the arguments before the optional carrier. For a method with two
+   ordinary arguments, use `carrier: 2`. Leave the carrier unset in the
+   caller's bindings so the agent can supply it.
+3. Check that the backend extracts the parent and measures the update
+   once. On a consented, sampled test call, compare the stored trace IDs
+   and confirm the server span's parent is the browser client span.
+   The call must also work without propagation. Never treat trace context
+   as proof of the caller's identity.
 
 ## Step 7: Business events
 

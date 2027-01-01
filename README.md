@@ -81,7 +81,7 @@ For the public pull request checks, use Node 24.22.2 and Cargo, then run
 
 See the [evaluation guide](evaluations/README.md) for offline checks and
 optional account-backed pilots. The [release checklist](evaluations/RELEASE.md)
-includes a reproducible canister example and migration notes.
+includes a reproducible canister example and the checks for publishing.
 
 ## Contributing
 

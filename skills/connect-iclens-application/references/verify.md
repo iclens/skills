@@ -1,47 +1,38 @@
-# Read connection receipts
+# Verify fresh receipts
 
-Use the manifest from the release under review. CLI 0.4.0 writes a **schema 2**
-connect manifest. A schema 1 project file or JSON response is valid in its own
-context. A schema 1 manifest needs a fresh, reviewed build. Never edit its
-version or transplant fields.
-
-Record the deployment completion time with zone, manifest path, network,
-producer ID, signal, destination and reader. Match the environment to the
-deployment. A mainnet manifest selects `ic` unless an ICP environment or
-network overrides it. For local work explicitly select the intended network.
-Use an existing authorized identity. Replace the example time and placeholders.
+Check the installed canister principal and module hash against the approved
+build. Read the selected network, target IDs and destinations from the
+private `.iclens-source.json` journal. Keep the journal out of public reports.
+The reader needs access to every selected destination. A sender's permission
+to write does not confer access to read.
 
 ```bash
-npm exec --no -- iclens verify MANIFEST --since 2026-01-31T14:05:00Z --json -- --network ic --identity NAME
+npm exec --no -- iclens verify --timeout 90 -- --identity NAME
 ```
 
-An omitted manifest selects the latest numbered connection with a manifest.
-An earlier time can count old data. Keep the original bounds on every retry.
-Check inherited environment settings before reading.
+Start verification **before** the test activity. Replace `NAME` with an
+approved reader. Use a synchronized clock. If the read policy requires
+strict reads, set `ICLENS_STRICT_READS=true` for this invocation. List
+standalone store principals, separated by commas, in
+`ICLENS_STANDALONE_STORES`. Strict reads may cost cycles.
 
-- Ordinary reads can lag. Retry later, or explain that a replicated store
-  check can cost cycles. Only after explicit approval set
-  `ICLENS_STRICT_READS=true` for that invocation with the same arguments.
-  The website uses a separate collector summary query.
-- Use `ICLENS_STANDALONE_STORES` only for confirmed standalone destinations,
-  as comma-separated store principals. Leave embedded stores out. A refusal
-  does not establish topology.
-
-Read `producers` even on exit 1. Report one result per role, ID and signal.
-A site and backend can share a principal. Compare expected and deployed
-module hashes independently of the receipt timestamps.
-
-| State | What to tell the user |
-| --- | --- |
-| `arrived` | Accepted at or after the cutoff. Give the time. A receipt alone cannot identify the sending build, especially for a site. |
-| `older_only` | Acceptance predates the cutoff. Keep the rollout time and check for eligible traffic since then. |
-| `unconfirmed` | An ordinary read could not confirm a receipt or grant. Allow for lag. Leave access and deployment alone. |
-| `never` | No acceptance in the strict-mode result. Check the Performance status timer, eligible updates, sampling or a consenting visit. |
-| `missing_grant` | A strict check found no sender grant. Ask the authorized manager to review that producer and destination. |
-| `refused` | A refusal exists and is newer than any acceptance. Without either timestamp, check `unconfirmed` or `never`. Compare times and inspect sender status before more traffic. |
-| `no_access` | This reader cannot see the answer. Ask for an authorized reader or a console check. Arrival remains unknown. |
-| `unavailable` | Report which read or module check failed. Preserve any visible receipts and the uncertainty. |
-| `not_deployed` | The module differs. Check the release history and any later fixes. Rebuild current source after approval when needed. Never roll back to make the check pass. |
-
-Give a count of confirmed targets, remaining signals and one safe next check.
-Do not declare the whole app connected while any signal remains open.
+- Exercise a safe update for each selected backend. Use only a designated
+  synthetic workload. Keep real funds, messages and account actions out
+  of this check. Default backend sampling selects about 10% of root
+  requests. A few calls can produce no trace. For a controlled replica
+  test, `OTEL_TRACES_SAMPLER=parentbased_always_on` samples new roots
+  while respecting an explicit unsampled parent.
+- For website measurements, let the user opt in. Confirm a fresh site
+  receipt before reloading. The generated checkbox starts unchecked on
+  each load. Check the consent state again after reload. A site receipt
+  does not establish backend delivery from the same canister.
+- A receipt must be new since verification began with no newer refusal.
+  Earlier history cannot establish this. A cumulative metric can refresh
+  while idle. Confirm event values and method counts independently.
+- If the CLI reports missing receipts, check each named pair separately.
+  Review read access, sender grant, selected routes, sampling and disabled
+  signals. Retry an entire fresh window after an approved repair. Distinguish
+  a read error from a successful read showing no new data.
+- A build or receipt alone cannot establish the running release. Record
+  the reviewed and installed module hashes separately. Confirm routing
+  again after changing environment settings or deploying a fresh build.

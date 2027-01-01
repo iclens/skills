@@ -1,13 +1,11 @@
 {
-  "baseline": "8fe5320107d0b87b8a43ae59d9cac119e693c343",
-  "archivedCLI": "0.2.0",
-  "sdk": "449ab61bb45ea537e7960a1bf3b26fe28b18e85a",
-  "console": "8043b48b1bb014475b1365c7f6c3eb30117b4f51",
-  "astelon": "129b01e5bc50e92d703bf5f7db4e9444a6b39725",
-  "ruvitra": "ae831e0bd475efd031a9535a69915d554f37609c",
-  "metra": "50577d69a06df34c38e97b493606304514326db3",
-  "app": "0.1.30",
-  "docs": "0.1.32",
+  "sdk": "4e7f3dd069f26b65c8f7d917ab5872b815d4dab9",
+  "console": "7780d2c763b70b4e170860684c7d2ddc8024a83f",
+  "astelon": "6f1daaba1863998a37e21627778f6b58fa776810",
+  "ruvitra": "89aedb1ee66d994a73ebcff47e827e72171714e5",
+  "metra": "197f98e5e2757088ac0661c2aa035a9237b6ccf7",
+  "app": "0.1.32",
+  "docs": "0.1.37",
   "release": {
     "skills": "1.13.1",
     "claude": "2.1.352",
@@ -22,12 +20,13 @@
     "wasmtime": "48.0.1",
     "mops": "3.8.0",
     "moc": "2.0.0",
+    "reportMoc": "2.3.1",
     "pocketic": "16.1.0",
     "pic": "0.25.0",
     "didc": "0.6.2",
     "promtool": "3.14.0"
   },
-  "icSkills": "b37b675519e0cc25790af0e44a15fd8eaf797d8d",
+  "icSkills": "8bf058eac058ee9152a6fd25a0d3ce270fafa46e",
   "publicSource": "https://github.com/iclens/skills/tree/main/skills/",
   "maintainer": "icLens"
 }

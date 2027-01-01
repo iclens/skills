@@ -26,8 +26,9 @@ npm exec --no -- iclens engine build api --environment staging --network pocketi
 ```
 
 1. Require success. Read `manifest` and `deployable` from this build's JSON.
-   Verify the manifest target, environment, network, `input_digest` and
-   `instrumented`. The `calls` list contains all call findings, including
+   Verify the manifest target, environment, network and `input_digest`.
+   Check any telemetry hooks in the source and verify the actual Wasm
+   exports. The `calls` list contains all call findings, including
    unchanged calls. Read `changes` directly as an integer count of
    adaptations. It has no length.
 2. Hash the file at `result.deployable`. Its hash must equal both

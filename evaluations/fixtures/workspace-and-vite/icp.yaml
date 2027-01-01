@@ -9,3 +9,7 @@ canisters:
       type: "@dfinity/asset-canister@v2.2.1"
       configuration:
         dir: site/public_html
+
+environments:
+  - name: production
+    network: ic

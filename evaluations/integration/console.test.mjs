@@ -64,7 +64,7 @@ test('console labels, roles, Goals boundaries and linked documentation', async (
   const sender = read(join(root, 'skills/check-telemetry-sender/SKILL.md'));
   const path = menu.title + ' › ' + connections.title;
   assert(sender.includes('**' + path + '**'));
-  const grant = json(join(root, 'evaluations/check-telemetry-sender.json')).output_evals.find(t => t.name === 'WaitingForGrant');
+  const grant = json(join(root, 'evaluations/check-telemetry-sender.json')).output_evals.find(t => t.name === 'Unconfirmed sender permissions');
   assert(grant.expected_behaviors.some(text => text.includes(path)));
   assert(!sender.includes('Settings › Data connections'));
 

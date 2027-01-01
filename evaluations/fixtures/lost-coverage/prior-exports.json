@@ -1,0 +1,10 @@
+{
+  "shop": {
+    "exported": [
+      "restock",
+      "sell"
+    ],
+    "runtime_updates": [],
+    "update_not_exported": []
+  }
+}

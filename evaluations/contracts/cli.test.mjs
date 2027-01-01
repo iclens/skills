@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { cpSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
-import { IDL } from '@icp-sdk/core/candid';
-import { versions } from '../lib/catalog.mjs';
-import { cli, fixtures, invoke, json, packages, read, root, run, scratch, write } from '../lib/project.mjs';
-import { checkReceipt } from '../lib/probes.mjs';
+import { fixtures, invoke, json, offlineCargo, packages, read, root, scratch, snapshot, write } from '../lib/project.mjs';
 import { ids, stores } from './store.mjs';
 import { capture, preview, previews, seeds } from './capture.mjs';
+import { queryStates } from './claims.mjs';
 
 test('every capture belongs to exactly one scenario', () => {
   const expected = [...seeds.map(s => s.file), ...previews.map(s => s + '/preview.json')];
@@ -19,73 +17,183 @@ for (const name of previews) test('offline preview · ' + name, () => {
   const out = scratch(name, preview);
   assert.deepEqual(out, json(join(fixtures, name, 'preview.json')));
   assert.equal(out.cli, packages['@iclens/cli']);
-  assert(Array.isArray(out.notes) && !Object.hasOwn(out, 'reasons'));
-  assert.equal(out.flush_seconds, 60);
-  assert.deepEqual(out.built, []);
-  if (out.frontend) {
-    assert.equal(out.frontend.vite_config, 'site/vite.config.ts');
-    assert.equal(out.frontend.build_script, 'tsc --noEmit && vite build');
-    assert.equal(out.frontend.errors, 'unknown');
-    assert.match(read(join(fixtures, name, 'icp.yaml')), /dir: site\/public_html/);
-  } else assert.deepEqual(out.targets.find(t => t.name === 'orders').uncovered_updates, ['import_catalog']);
-});
-
-test('connect respects an existing sampling policy and refuses duplicate deployment IDs', () => {
-  scratch('two-canisters-preview', dir => {
-    const rate = ['--sample-rate-ppm', '20000'];
-    const first = preview(dir, {}, rate);
-    assert.equal(first.sampling.sample_rate_ppm, 20000);
-    const canisters = first.targets.map(({ name, language, entry }) =>
-      ({ name, language, project: name, package: name, entry: entry.slice(name.length + 1) }));
-    write(join(dir, 'iclens.yaml'), { schema: 1, destination: stores.metrics, signals: ['logs', 'metrics', 'traces'],
-      sample_rate_ppm: 20000, flush_seconds: 60, min_severity: 9, canisters });
-    assert.match(preview(dir, {}, rate).reasons[0].message, /already sets the sampling policy/);
-    assert.equal(preview(dir).sampling.sample_rate_ppm, 20000);
-  });
-  scratch('two-canisters-preview', dir => {
-    const path = join(dir, '.icp/data/mappings/production.ids.json');
-    const ids = json(path);
-    write(path, { ...ids, duplicate: ids.orders });
-    const [reason] = preview(dir, { canisters: Object.values(ids).sort() }).reasons;
-    assert.equal(reason.code, 'ambiguous_match');
-    assert.doesNotMatch(reason.message, /duplicate|orders/);
-  });
-});
-
-test('a backend can survive an instrumented site but cannot bypass Vite discovery', () => {
-  scratch('workspace-and-vite', dir => {
-    renameSync(join(dir, 'site/vite.config.ts'), join(dir, 'site/disabled.ts'));
-    assert.equal(preview(dir).frontend.vite_config, null);
-    const site = json(join(dir, '.icp/data/mappings/production.ids.json')).site;
-    writeFileSync(join(dir, 'site/src/main.ts'), "import '@iclens/rum';\n");
-    const mixed = preview(dir);
-    assert(mixed.ok && mixed.targets.length > 0);
-    assert.equal(mixed.frontend, null);
-    assert.equal(mixed.notes[0].code, 'existing_instrumentation');
-    const only = preview(dir, { canisters: [site], hosts: { visitors: stores.logs } });
-    assert.equal(only.ok, false);
-    assert.equal(only.reasons[0].code, mixed.notes[0].code);
-
-    write(join(dir, 'site/node_modules/vite/package.json'), { name: 'vite', version: '6.0.0' });
-    const blocked = preview(dir);
-    assert.equal(blocked.ok, false);
-    assert.equal(blocked.reasons[0].code, 'unsupported_vite');
-  });
-});
-
-test('retired setup selectors require a new setup, unknown fields require a compatible CLI', () => {
-  for (const key of ['namespace', 'scope', 'future']) scratch('two-canisters-preview', dir => {
-    const [reason] = preview(dir, { [key]: 1 }).reasons;
-    assert.equal(reason.code, key === 'future' ? 'setup_code_newer' : 'setup_code_invalid');
-    assert.match(reason.message, key === 'future' ? /unknown field/ : /removed storage selector/);
-  });
-  const site = seeds.find(s => s.file === 'mixed-role/verify.json');
-  for (const strict of [false, true]) {
-    const [backend, web] = capture(site, { strict }).producers;
-    assert.equal(backend.signals.logs.state, 'arrived');
-    assert.equal(web.signals.visitors.state, strict ? 'never' : 'unconfirmed');
+  assert(out.ok);
+  assert.equal(out.schema, 1);
+  assert.equal(out.network, 'mainnet');
+  const paths = out.files.map(f => f.path);
+  assert(paths.includes('icp.yaml'));
+  if (name === 'workspace-and-vite') {
+    assert(paths.includes('site/public/iclens.json'));
+    assert(paths.includes('site/src/main.ts'));
+    assert.deepEqual(out.visitors, [stores.logs, 4]);
+  } else {
+    assert(paths.includes('orders/src/admin.rs'));
+    assert(paths.includes('notify/main.mo'));
+    assert.deepEqual(out.targets, idsForPreview());
   }
 });
+
+function idsForPreview() {
+  return json(join(fixtures, 'two-canisters-preview/.icp/data/mappings/production.ids.json'));
+}
+
+test('a website that also serves updates keeps both backend and visitor coverage', () => {
+  const mapping = idsForPreview();
+  const mixed = scratch('two-canisters-preview', dir => preview(dir, { frontend: mapping.notify }));
+  assert(mixed.ok);
+  assert.deepEqual(mixed.targets, mapping);
+  assert(mixed.files.some(file => file.path === 'notify/main.mo'));
+
+  scratch('workspace-and-vite', dir => {
+    const { orders } = json(join(dir, '.icp/data/mappings/production.ids.json'));
+    const website = preview(dir, { canisters: [orders], frontend: orders });
+    assert(website.ok);
+    assert.deepEqual(website.targets, { orders });
+    assert.deepEqual(website.visitors, [stores.logs, 4]);
+    assert(website.files.some(file => file.path === 'site/src/main.ts'));
+  });
+});
+
+test('a nested update losing coverage blocks checks until repaired', () => scratch('two-canisters-preview', dir => {
+  const plan = preview(dir);
+  assert(plan.ok);
+  const data = { network: plan.network, canisters: Object.values(plan.targets).sort(), hosts: plan.hosts };
+  const input = 'ic1_' + Buffer.from(JSON.stringify(data)).toString('hex');
+  const paths = plan.files.map(f => join(dir, f.path));
+  const before = paths.map(read);
+  const call = (...args) => invoke(dir, args, { env: { ...offlineCargo, HOME: dir, TMPDIR: dir } });
+  assert(call('setup', input, '--yes').ok);
+  assert(call('check').ok);
+  const module = join(dir, 'orders/src/admin.rs');
+  const measured = read(module);
+  assert.match(measured, /iclens_report::update/);
+  const changed = measured.replace('iclens_report::update', 'ic_cdk::update');
+  writeFileSync(module, changed);
+  const gap = call('check');
+  assert.equal(gap.ok, false);
+  assert.match(gap.reasons[0].message, /unmeasured update orders\.import_catalog/);
+  // Reverting just the wrapper restores this file's exact original contents.
+  assert(call('remove', '--preview').ok);
+  const edited = changed.replace('rows.len()', 'rows.len().min(20)');
+  writeFileSync(module, edited);
+  assert.equal(call('remove', '--yes').ok, false);
+  assert.equal(read(module), edited);
+  writeFileSync(module, measured);
+  assert(call('check').ok);
+  assert(call('remove', '--yes').ok);
+  assert.deepEqual(paths.map(read), before);
+}));
+
+test('interrupted removal recovers a moved project without discarding later edits', () => scratch(null, parent => {
+  const dir = join(parent, 'original');
+  const moved = join(parent, 'renamed app');
+  cpSync(join(fixtures, 'workspace-and-vite'), dir, { recursive: true });
+  const plan = preview(dir);
+  assert(plan.ok);
+  const { site } = json(join(dir, '.icp/data/mappings/production.ids.json'));
+  const [visitors, siteId] = plan.visitors;
+  const setup = { network: plan.network, canisters: [...Object.values(plan.targets), site],
+    hosts: { ...plan.hosts, visitors }, frontend: site, site: siteId };
+  const code = 'ic1_' + Buffer.from(JSON.stringify(setup)).toString('hex');
+  const call = (cwd, ...args) => invoke(cwd, args, { env: { ...offlineCargo, TMPDIR: cwd } });
+  const before = snapshot(dir);
+  const manifest = read(join(dir, 'site/package.json'));
+  assert(call(dir, 'setup', code, '--yes').ok);
+  renameSync(dir, moved);
+  assert(call(moved, 'check').ok);
+
+  // The manifest is already restored and generated discovery is absent.
+  writeFileSync(join(moved, 'site/package.json'), manifest);
+  unlinkSync(join(moved, 'site/public/iclens.json'));
+  const module = join(moved, 'backend/orders/src/lib.rs');
+  const measured = read(module);
+  writeFileSync(module, measured + '\n// Later application work\n');
+  const conflict = snapshot(moved);
+  const refusal = call(moved, 'remove', '--yes');
+  assert.equal(refusal.ok, false);
+  assert.match(refusal.reasons[0].message, /backend\/orders\/src\/lib\.rs changed/);
+  assert.deepEqual(snapshot(moved), conflict);
+
+  writeFileSync(module, measured);
+  const pending = snapshot(moved);
+  assert.equal(call(moved, 'setup', code, '--yes').ok, false);
+  assert(call(moved, 'remove', '--preview').ok);
+  assert.match(call(moved, 'remove').reasons[0].message, /--preview or --yes/);
+  assert.deepEqual(snapshot(moved), pending);
+  assert(call(moved, 'remove', '--yes').ok);
+  assert.deepEqual(snapshot(moved), before);
+}));
+
+test('missing or ambiguous deployment mappings and unsupported codes leave project files alone', () => scratch('two-canisters-preview', dir => {
+  const mapping = idsForPreview();
+  const file = join(dir, '.icp/data/mappings/production.ids.json');
+  write(file, { orders: mapping.orders });
+  const missing = preview(dir, { canisters: Object.values(mapping) });
+  assert.equal(missing.ok, false);
+  assert.match(missing.reasons[0].message, /no local mapping/);
+  write(file, { ...mapping, duplicate: mapping.orders });
+  const ambiguous = preview(dir, { canisters: Object.values(mapping) });
+  assert.equal(ambiguous.ok, false);
+  assert.equal(ambiguous.reasons[0].code, 'ambiguous_match');
+  const before = snapshot(dir);
+  for (const [code, reason] of [['ic1_00', 'setup_code_invalid'], ['ic2_00', 'setup_code_newer']]) {
+    const failure = invoke(dir, ['setup', code, '--yes']);
+    assert.equal(failure.ok, false);
+    assert.equal(failure.reasons[0].code, reason);
+  }
+  assert.deepEqual(snapshot(dir), before);
+}));
+
+test('website setup remembers the selected module and detects a changed entry', () => scratch('workspace-and-vite', dir => {
+  const { site } = json(join(dir, '.icp/data/mappings/production.ids.json'));
+  const setup = { network: 'mainnet', canisters: [site], frontend: site, hosts: { visitors: stores.logs }, site: 4 };
+  const code = 'ic1_' + Buffer.from(JSON.stringify(setup)).toString('hex');
+  const html = join(dir, 'site/index.html');
+  const original = read(html);
+  const several = original + '\n<script type="module" src="/src/other.ts"></script>';
+  writeFileSync(join(dir, 'site/src/other.ts'), 'export {};\n');
+  writeFileSync(html, several);
+  const before = snapshot(dir);
+  const call = (...args) => invoke(dir, args, { env: { ...offlineCargo, HOME: dir, TMPDIR: dir } });
+  const ambiguous = call('setup', code, '--preview');
+  assert.equal(ambiguous.ok, false);
+  assert.match(ambiguous.reasons[0].message, /--site-entry/);
+  assert.deepEqual(snapshot(dir), before);
+
+  const entry = 'site/src/main.ts';
+  assert(call('setup', code, '--yes', '--site-entry', entry).ok);
+  const journal = json(join(dir, '.iclens-source.json'));
+  assert.equal(journal.site_entry, entry);
+  assert.equal(journal.direct_module, true);
+  assert(call('check').ok);
+
+  writeFileSync(html, '<script type="module">import("/src/main.ts")</script>');
+  const changed = snapshot(dir);
+  const gap = call('check');
+  assert.equal(gap.ok, false);
+  assert.match(gap.reasons[0].message, /no longer loads/);
+  assert.deepEqual(snapshot(dir), changed);
+  writeFileSync(html, several);
+  assert(call('check').ok);
+  assert(call('remove', '--yes').ok);
+  assert.deepEqual(snapshot(dir), before);
+}));
+
+test('source setup preserves missing or incompatible website dependencies on refusal', () => scratch('workspace-and-vite', dir => {
+  writeFileSync(join(dir, 'site/public.txt'), 'unrelated');
+  const file = join(dir, 'site/package.json');
+  const manifest = json(file);
+  write(file, { ...manifest, dependencies: {} });
+  const missing = preview(dir);
+  assert.equal(missing.ok, false);
+  assert.match(missing.reasons[0].message, /@icp-sdk\/core/);
+  manifest.dependencies['@iclens/rum'] = '^0.3.1';
+  write(file, manifest);
+  const out = preview(dir);
+  assert.equal(out.ok, false);
+  assert.match(out.reasons[0].message, /@iclens\/rum@0\.3\.1/);
+  assert.deepEqual(json(file), manifest);
+}));
 
 for (const seed of seeds) test('CLI replay · ' + seed.file, () => {
   const result = capture(seed);
@@ -105,143 +213,48 @@ for (const seed of seeds) test('CLI replay · ' + seed.file, () => {
   }
 });
 
-const projects = readdirSync(fixtures).filter(f => existsSync(join(fixtures, f, 'iclens.yaml')));
-test('the six archived configurations fail before the coverage check', () => {
-  const list = run(root, 'git', ['ls-tree', '-r', '--name-only', versions.baseline, 'evaluations/fixtures']);
-  assert.equal(list.status, 0, 'Fetch the baseline revision ' + versions.baseline);
-  const files = list.stdout.split('\n').filter(path => path.endsWith('/iclens.yaml'));
-  assert.equal(files.length, 6);
-  for (const path of files) scratch(null, dir => {
-    const original = run(root, 'git', ['show', versions.baseline + ':' + path]);
-    assert.equal(original.status, 0);
-    writeFileSync(join(dir, 'iclens.yaml'), original.stdout);
-    const rejected = invoke(dir, ['check', '--write']);
-    assert.equal(rejected.ok, false);
-    assert.match(rejected.reasons[0].message, /unknown field `logs_namespace`/, path);
-  });
-});
-
-for (const name of projects) test('config · ' + name, () => scratch(name, dir => {
-  if (name === 'lost-coverage') {
-    const source = read(join(dir, 'main.mo'));
-    const baseline = read(join(dir, 'iclens.coverage.json'));
-    const result = invoke(dir, ['check']);
-    assert.equal(result.ok, false);
-    assert.deepEqual(result.reasons.map(r => [r.code, r.method]), [['lost_coverage', 'restock']]);
-    assert.equal(result.notes[0].method, 'add_stock');
-    assert.equal(read(join(dir, 'iclens.coverage.json')), baseline);
-    writeFileSync(join(dir, 'main.mo'), source.replace('add_stock', 'restock'));
-    assert(invoke(dir, ['check', '--write']).ok);
-    assert.deepEqual(json(join(dir, 'iclens.coverage.json')), JSON.parse(baseline));
-    return;
-  }
-  assert(invoke(dir, ['check', '--write']).ok);
-  assert(invoke(dir, ['check']).ok);
-  const config = json(join(dir, 'iclens.yaml'));
-  if (config.canisters[0].outgoing) {
-    const { targets } = json(join(dir, 'iclens.coverage.json'));
-    assert.deepEqual(targets.stock.incoming, ['reserve']);
-    const receiver = config.canisters.pop();
-    write(join(dir, 'iclens.yaml'), { ...config, canisters: [...config.canisters, receiver, { ...receiver, name: 'spare' }] });
-    const duplicate = invoke(dir, ['check', '--write']);
-    assert.match(duplicate.reasons[0].message, /exactly one receiver for stock.reserve/);
-    write(join(dir, 'iclens.yaml'), config);
-    const broken = invoke(dir, ['check', '--write']);
-    assert.equal(broken.ok, false);
-    assert.match(broken.reasons[0].message, /stock.reserve/);
-  }
-}));
-
-test('init compares parsed configuration and preserves mismatched setups', () => scratch('declined-payment', dir => {
-  const file = join(dir, 'iclens.yaml');
-  const before = read(file);
-  const input = join(dir, 'setup.yaml');
-  const imported = json(file);
-  writeFileSync(input, JSON.stringify(imported));
-  const init = () => invoke(dir, ['init', '--from', 'setup.yaml']);
-  assert.equal(init().created, false);
-  imported.flush_seconds++;
-  write(input, imported);
-  assert.match(init().reasons[0].message, /already contains different setup/);
-  assert.equal(read(file), before);
-  assert.deepEqual(json(input), imported);
-}));
-
-test('legacy selectors and manifests fail for the intended reason', () => {
-  for (const key of ['logs_namespace', 'traces_scope']) scratch('declined-payment', dir => {
-    const file = join(dir, 'iclens.yaml');
-    const config = json(file);
-    config.canisters[0][key] = key === 'traces_scope' ? 0 : 'orders';
-    write(file, config);
-    const rejected = invoke(dir, ['check', '--write']);
-    assert.equal(rejected.ok, false);
-    assert(rejected.reasons[0].message.includes('unknown field `' + key + '`'));
-  });
-  scratch(null, dir => {
-    write(join(dir, 'manifest.json'), { schema: 1 });
-    const result = invoke(dir, ['verify', 'manifest.json']);
-    assert.match(result.reasons[0].message, /Legacy connect manifest/);
-  });
-});
-
 test('both standalone skills ship the same receipt guide', () => {
   const guide = name => read(join(root, 'skills', name, 'references/verify.md'));
   assert.equal(guide('connect-iclens-application'), guide('check-telemetry-sender'));
 });
 
-test('direct sender reads pass network and identity through without assuming mainnet', () => scratch(null, dir => {
-  const icp = join(dir, 'icp');
-  writeFileSync(icp, `#!${process.execPath}
-    require('node:fs').writeFileSync('args.json', JSON.stringify(process.argv.slice(2)));
-    process.stdout.write(process.env.RESPONSE);
-  `, { mode: 0o700 });
-  const principal = seeds.find(s => s.producers).producers[0].canister;
-  const report = [
-    'metrics Some((Status { grant: Granted }, Stats { lost_observations: 2, lost_gauge_values: 3 }))',
-    'logs Some(Status { grant: SessionExhausted, lost_records: 4 })',
-    'traces Some((Status { grant: Granted }, Stats { queue_dropped: 5, start_rejected: 6 }, false))',
-  ].join('\n');
-  const RESPONSE = Buffer.from(IDL.encode([IDL.Text], [report])).toString('hex');
-  const { sender } = invoke(dir, ['status', principal], { env: { ICLENS_ICP: icp, RESPONSE } });
-  assert.deepEqual(sender.metrics.stats, { lost_observations: 2, lost_gauge_values: 3 });
-  assert.deepEqual(sender.logs.status, { grant: 'SessionExhausted', lost_records: 4 });
-  assert.deepEqual(sender.traces.stats, { queue_dropped: 5, start_rejected: 6 });
-
-  for (const [args, type, value] of [
-    [['status'], IDL.Text, '{"logs":null}'],
-    [['metrics', 'read'], IDL.Opt(IDL.Text), ['example 1']],
-    [['status'], IDL.Text, ''],
-  ]) {
-    for (const flags of [[], ['--network', 'ic', '--identity', 'reader']]) {
-      const RESPONSE = Buffer.from(IDL.encode([type], [value])).toString('hex');
-      const result = run(dir, cli, [...args, principal, '--', ...flags], { env: { HOME: dir, PATH: '', ICLENS_ICP: icp, RESPONSE } });
-      const call = json(join(dir, 'args.json'));
-      assert(call.includes('--query'));
-      assert.deepEqual(call.slice(call.indexOf('--query') + 1), flags);
-      assert.equal(result.status, value ? 0 : 1, result.stderr);
-      if (!value) assert.match(result.stderr, /controller-only/);
+test('a new acceptance for every sender is required even with strict reads', () => {
+  const seed = { since: '2026-03-10T14:00:00Z', file: 'synthetic', producers: [
+    { name: 'shop', canister: ids.shop, accepted: '2026-03-10T14:02:00Z' },
+    { name: 'stock', canister: ids.stock, accepted: '2026-03-10T13:59:00Z' },
+  ] };
+  for (const embedded of [false, true]) {
+    for (const strict of [false, true]) {
+      const out = capture(seed, { strict, embedded });
+      assert(!out.ok);
+      assert.match(out.reasons[0].message, /stock\/logs, stock\/metrics/);
+      assert.doesNotMatch(out.reasons[0].message, /shop/);
     }
   }
-}));
+  const stock = seed.producers[1];
+  stock.accepted = '2026-03-10T14:01:00Z';
+  assert.equal(capture(seed).ok, true);
+  stock.refused = '2026-03-10T14:02:00Z';
+  assert.equal(capture(seed).ok, false);
+  stock.accepted = '2026-03-10T14:03:00Z';
+  assert.equal(capture(seed).ok, true);
+  delete stock.accepted;
+  assert.equal(capture(seed).ok, false);
+});
 
-test('same receipt evidence, different read guarantees', () => {
-  const seed = seeds.find(s => s.file === 'mixed-access/verify.json');
-  for (const embedded of [false, true]) {
-    const state = strict => capture(seed, { strict, embedded }).producers[1].signals.logs.state;
-    const ordinary = { state: state(false) };
-    const strict = { state: state(true) };
-    const grant = { state: 'missing_grant', next: 'review_sender_access' };
-    assert.equal(ordinary.state, 'unconfirmed');
-    assert(!checkReceipt(ordinary, grant));
-    assert(checkReceipt(strict, grant));
-  }
-  const sample = structuredClone(seed);
-  sample.producers[0].refused = '2026-03-10T14:10:00.000Z';
-  assert.equal(capture(sample).producers[0].signals.logs.state, 'refused');
-  sample.producers[0].accepted = null;
-  assert.equal(capture(sample).producers[0].signals.logs.state, 'refused');
-  delete sample.producers[0].refused;
-  assert.equal(capture(sample).producers[0].signals.logs.state, 'never');
+test('a website receipt can stand alone but cannot cover a missing backend receipt', () => {
+  const seed = structuredClone(seeds.find(s => s.file === 'mixed-role/verify.json'));
+  const backend = seed.producers.shift();
+  const [site] = seed.producers;
+  site.accepted = backend.accepted;
+  assert(capture(seed).ok);
+  site.refused = new Date(Date.parse(site.accepted) + 60_000).toISOString();
+  assert.match(capture(seed).reasons[0].message, /no confirmed new receipts for visitors\/4\./);
+  delete site.refused;
+  seed.producers.push(backend);
+  assert(capture(seed).ok);
+  delete backend.accepted;
+  assert.match(capture(seed).reasons[0].message, /no confirmed new receipts for web\/logs, web\/metrics\./);
 });
 
 test('a service name alone cannot establish trace ownership', () => {
@@ -255,12 +268,16 @@ test('a service name alone cannot establish trace ownership', () => {
 
 test('partial, pending, expired and unreadable sources preserve uncertainty', () => {
   const logs = seeds.find(s => s.signal === 'logs');
+  const observed = new Set([capture(logs).sources[0].state]);
   for (const [refusal, state] of Object.entries({ pending: 'pending', expired: 'expired', denied: 'no_access', unavailable: 'unavailable' })) {
     const out = capture({ ...logs, refusal });
     assert.equal(out.ok, false);
     assert.equal(out.sources[0].state, state);
+    observed.add(out.sources[0].state);
   }
   const partial = capture({ ...seeds.find(s => s.signal === 'metrics'), partial: true });
   assert.equal(partial.sources[0].state, 'partial');
   assert(partial.rows.length > 0);
+  observed.add(partial.sources[0].state);
+  assert.deepEqual([...observed].sort(), queryStates);
 });

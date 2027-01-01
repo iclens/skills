@@ -6,7 +6,7 @@ import { active, catalog, ecosystem, handoffs, loadCases, routes, versions } fro
 import { inventory, reviewed } from '../lib/inventory.mjs';
 import { cpSync } from 'node:fs';
 import { evaluations, json, read, root, scratch, snapshot } from '../lib/project.mjs';
-import { pending, states } from '../contracts/claims.mjs';
+import { pending } from '../contracts/claims.mjs';
 
 test('all suites, rubric IDs and original trigger labels reconcile', () => {
   const cases = loadCases();
@@ -63,8 +63,6 @@ test('every command, example and criterion is reviewed and numbered mistakes hav
   }
 });
 
-test('CLI states are exhaustive and active skills have no outstanding migration failures', () => {
-  assert.deepEqual(states('verify').sort(), ['arrived','missing_grant','never','no_access','not_deployed','older_only','refused','unavailable','unconfirmed']);
-  assert.deepEqual(states('query').sort(), ['answered','expired','no_access','partial','pending','unavailable']);
+test('active skills explain every query state and the current receipt checks', () => {
   assert.deepEqual(pending(), []);
 });

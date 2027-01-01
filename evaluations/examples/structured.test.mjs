@@ -6,12 +6,15 @@ import { blocks, canister } from '../lib/examples.mjs';
 import { read, root } from '../lib/project.mjs';
 import { checkPaymentRules } from '../lib/probes.mjs';
 
-test('the published payment example passes the same CLI probe as an agent answer', () => {
-  const [rules, failed] = blocks(canister, 'json');
-  checkPaymentRules(JSON.parse(rules));
-  assert.deepEqual(JSON.parse(failed), { method: 'pay', variant: 'Err', failed: true });
-  const recipe = parse(blocks(canister, 'yaml')[0]);
-  assert.deepEqual(recipe.canisters[0].build.steps[0].commands, ['npm exec --no -- iclens build shop']);
+test('the published payment example distinguishes declines, accepted cents and routing', () => {
+  const [plan] = blocks(canister, 'json');
+  assert.deepEqual(checkPaymentRules(JSON.parse(plan)), { payments_declined: 1, payments_accepted_cents: 250 });
+  const [env] = parse(blocks(canister, 'yaml')[0]).environments;
+  assert.equal(env.network, 'local');
+  const routes = env.settings.shop.environment_variables;
+  assert.equal(routes.ICLENS_TRACES, 'off');
+  assert.equal(routes.ICLENS_LOGS, 'LUMERA_ID');
+  assert.equal(routes.ICLENS_COLLECTOR, 'WORKSPACE_ID');
 });
 
 test('the OQL examples select a bounded workspace, fleet and time range', () => {
@@ -33,13 +36,13 @@ test('the OQL examples select a bounded workspace, fleet and time range', () => 
 
 test('Grafana, Prometheus and alert examples use protected credentials and known series', () => {
   const grafana = 'iclens-grafana-and-prometheus';
-  const [config, host, prometheus] = blocks(grafana, 'yaml').map(code => parse(code));
+  const [config, prometheus] = blocks(grafana, 'yaml').map(code => parse(code));
   const [data] = config.datasources;
   assert.equal(data.jsonData.httpHeaderName1, 'Authorization');
   assert.equal(data.secureJsonData.httpHeaderValue1, 'Bearer ${ICLENS_READER_CREDENTIAL}');
   assert.equal(data.url, 'https://<astelon-id>.raw.icp0.io/metrics');
   const [job] = prometheus.scrape_configs;
-  assert.equal(job.metrics_path, host.metrics.scrape.path);
+  assert.equal(job.metrics_path, '/metrics');
   assert(job.authorization.credentials_file && !job.authorization.credentials);
   const [promql] = blocks(grafana, 'promql');
   const [rule] = blocks('iclens-alerts', 'candid');
@@ -50,6 +53,12 @@ test('Grafana, Prometheus and alert examples use protected credentials and known
   assert.match(promql, /sum by \(le, rpc_method\)/);
   const names = new Set(read(join(root, 'node_modules/@iclens/cli/sdk/tools/metric-names.tsv'))
     .split('\n').map(line => line.split('\t')[3]));
+  const monitored = ['iclens_canister_estimated_freeze_seconds', 'iclens_canister_consumed_cycles_total'];
+  for (const metric of monitored) {
+    assert(!names.has(metric), 'Platform readings are independent of SDK reports');
+    assert(promql.includes(metric + '{canister_id="<id>",source="monitor"}'));
+    names.add(metric);
+  }
   for (const [series] of (promql + rule).matchAll(/\b(?:rpc_(?:server|client)_call|iclens_canister)_\w+/g)) {
     assert(names.has(series) || names.has(series.replace(/_(bucket|count)$/, '')), series);
   }

@@ -3,6 +3,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { cli, json, offlineCargo, read, run, scratch, write } from '../lib/project.mjs';
+import { preview } from './capture.mjs';
 import { stores } from './store.mjs';
 
 test('source-only success cannot clear a conflicting engine placement', () => scratch('two-canisters-preview', dir => {
@@ -46,17 +47,12 @@ test('external Motoko packages remain open without an approval ID', () => scratc
   assert(!finding.review_id && !finding.read_id);
 }));
 
-test('custom Rust replies block instrumentation even with an exclusion', () => scratch('two-canisters-preview', dir => {
+test('custom Rust replies require explicit instrumentation', () => scratch('two-canisters-preview', dir => {
   const source = join(dir, 'orders/src/lib.rs');
   writeFileSync(source, read(source).replace('ic_cdk::update', 'ic_cdk::update(manual_reply = true)'));
-  write(join(dir, 'iclens.yaml'), {
-    schema: 1, destination: stores.metrics, signals: ['metrics'], flush_seconds: 15, min_severity: 9,
-    canisters: [{ name: 'orders', language: 'rust', project: 'orders', entry: 'src/lib.rs',
-      package: 'orders', exclude: ['place_order'] }],
-  });
-  const r = run(dir, cli, ['check', '--write', '--json'], { env: { ...offlineCargo, HOME: dir } });
-  assert.equal(r.status, 1, r.stdout);
-  assert.match(r.stdout + r.stderr, /manual instrumentation adapter/);
+  const r = preview(dir);
+  assert(!r.ok);
+  assert.match(r.reasons[0].message, /instrument manual replies explicitly/);
 }));
 
 function project(check) {

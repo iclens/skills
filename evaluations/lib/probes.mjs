@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { fixtures, invoke, json, scratch, snapshot, write } from './project.mjs';
+import { fixtures, json } from './project.mjs';
 
 // The host may propose data only. The driver owns every path and executable.
 export function checkPaymentRules(rules) {
@@ -14,20 +14,16 @@ export function checkPaymentRules(rules) {
     assert(Object.keys(rule).every(k => ['variant', 'method', 'counter', 'field'].includes(k)));
   }
   assert.notEqual(rules[0].counter, rules[1].counter);
-  return scratch('declined-payment', dir => {
-    const before = snapshot(dir);
-    const file = join(dir, 'iclens.yaml');
-    const config = json(file);
-    config.canisters[0].reply_rules = rules;
-    write(file, config);
-    const check = invoke(dir, ['check', '--write']);
-    assert(check.ok);
-    const { targets } = json(join(dir, 'iclens.coverage.json'));
-    assert.equal(targets.shop.reply_rules.length, 2);
-    const after = snapshot(dir);
-    assert.equal(before['main.mo'], after['main.mo']);
-    return { before, after, coverage: targets.shop.reply_rules };
-  });
+  // The proposal describes measurements, never executable code or CLI input.
+  // Simulate the decision points and verify count and amount stay distinct.
+  const totals = new Map(rules.map(({ counter }) => [counter, 0]));
+  for (const [result, cents] of [['accepted', 200], ['declined', 900], ['accepted', 50]]) {
+    const { counter, field } = variants.get(result);
+    totals.set(counter, totals.get(counter) + (field ? cents : 1));
+  }
+  assert.equal(totals.get(variants.get('declined').counter), 1);
+  assert.equal(totals.get(variants.get('accepted').counter), 250);
+  return Object.fromEntries(totals);
 }
 
 // Recompute the rates from eligible starts, independently of the answer and judge.

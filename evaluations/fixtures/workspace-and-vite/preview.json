@@ -1,62 +1,118 @@
 {
   "schema": 1,
-  "cli": "0.4.0",
+  "cli": "0.6.0",
   "ok": true,
+  "code_digest": "25983fadeef0eaf2b60897821355068e1325cf94dabc13efc9e3295dd851d52e",
   "network": "mainnet",
-  "canisters": [
+  "environment": null,
+  "site_entry": "site/src/main.ts",
+  "direct_module": true,
+  "sdk_root": null,
+  "targets": {
+    "orders": "gp6sh-5iaaa-aaad7-qaaca-cai"
+  },
+  "hosts": {
+    "logs": "gu3oc-hqaaa-aaad7-qaaaq-cai",
+    "metrics": "hms3b-jqaaa-aaad7-qaaeq-cai"
+  },
+  "visitors": [
+    "hfrq5-7yaaa-aaad7-qaafa-cai",
+    4
+  ],
+  "files": [
     {
-      "name": "site",
-      "canister": "gi7ut-qqaaa-aaad7-qaacq-cai"
+      "path": "site/package.json",
+      "before": "cae8fc212c821ca0f7613f22be6602ace17001f5b8315221cb4d2a93ccd1d58f",
+      "after": "d3256b806a5f8f0a3582b83146f8536ed574db9a3d62daa17dfc876f1a131efd",
+      "changes": [
+        {
+          "at": 140,
+          "old": "",
+          "new": "\n    \"@iclens/rum\": \"0.3.1\","
+        }
+      ],
+      "created": false,
+      "created_public_dir": false
     },
     {
-      "name": "orders",
-      "canister": "gp6sh-5iaaa-aaad7-qaaca-cai"
-    }
-  ],
-  "destinations": {
-    "logs": "gu3oc-hqaaa-aaad7-qaaaq-cai",
-    "metrics": "hms3b-jqaaa-aaad7-qaaeq-cai",
-    "visitors": "hfrq5-7yaaa-aaad7-qaafa-cai"
-  },
-  "targets": [
-    {
-      "name": "orders",
-      "canister": "gp6sh-5iaaa-aaad7-qaaca-cai",
-      "language": "rust",
-      "entry": "backend/orders/src/lib.rs",
-      "updates": [
-        "place_order",
-        "ping"
+      "path": "site/src/main.ts",
+      "before": "3f8d1a6edbe356ca36af97a5d4e38c80f4d2b0eac98c51702ee2cee813373588",
+      "after": "9e2c577a59795d706392abb0b421bf8d0a6e884372429250106d18249470c13a",
+      "changes": [
+        {
+          "at": 87,
+          "old": "",
+          "new": "\nimport { init as iclensInit } from \"@iclens/rum/start\";\nconst iclensSite = iclensInit({\n  site: { collectorId: \"hfrq5-7yaaa-aaad7-qaafa-cai\", app: 4 },\n  consent: \"unknown\",\n});\nconst iclensConsent = document.createElement(\"input\");\niclensConsent.type = \"checkbox\";\niclensConsent.checked = false;\niclensConsent.addEventListener(\"change\", () => {\n  void iclensSite.setTrackingConsent(iclensConsent.checked ? \"granted\" : \"denied\");\n});\nconst iclensLabel = document.createElement(\"label\");\niclensLabel.append(iclensConsent, \" Share page performance measurements with this site\");\ndocument.body.append(iclensLabel);\nif (import.meta.hot) import.meta.hot.dispose(() => {\n  iclensSite.dispose();\n  iclensLabel.remove();\n});\n"
+        }
       ],
-      "uncovered_updates": [],
-      "excluded": []
+      "created": false,
+      "created_public_dir": false
+    },
+    {
+      "path": "site/public/iclens.json",
+      "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after": "b18f542d27f0d9c69ec53f7c58a311fd31bd3b83b9573484b2b0756a4e8d23e4",
+      "changes": [
+        {
+          "at": 0,
+          "old": "",
+          "new": "{\"site\":4,\"visitors\":\"hfrq5-7yaaa-aaad7-qaafa-cai\"}\n"
+        }
+      ],
+      "created": true,
+      "created_public_dir": true
+    },
+    {
+      "path": "backend/orders/src/lib.rs",
+      "before": "0bfc4f274998641c8ee15b72c45030a482cb5ac361264db55b517227da125580",
+      "after": "bbda45439b07b16b2e38e75aade971dd7a8b33c6846786169ec0767e1845ee46",
+      "changes": [
+        {
+          "at": 2,
+          "old": "ic_cdk::update",
+          "new": "iclens_report::update"
+        },
+        {
+          "at": 99,
+          "old": "ic_cdk::update",
+          "new": "iclens_report::update"
+        },
+        {
+          "at": 155,
+          "old": "",
+          "new": "\niclens_report::destinations!();\n\n#[ic_cdk::init]\nfn __iclens_init() { iclens_report::start(\"orders\"); }\n\n#[ic_cdk::post_upgrade]\nfn __iclens_post_upgrade() { iclens_report::start(\"orders\"); }\n"
+        }
+      ],
+      "created": false,
+      "created_public_dir": false
+    },
+    {
+      "path": "backend/orders/Cargo.toml",
+      "before": "4e880a8bc06a09ebef1fa15f35df39ecb2701dcac4de72877d658f9f53e10ba2",
+      "after": "984d408f080a4a39c2658191193f802edb1807508654f5ebafae87995902b60f",
+      "changes": [
+        {
+          "at": 108,
+          "old": "",
+          "new": "iclens-report = { path = \"../../node_modules/@iclens/cli/sdk/crates/iclens-report\" }\n"
+        }
+      ],
+      "created": false,
+      "created_public_dir": false
+    },
+    {
+      "path": "icp.yaml",
+      "before": "68524918b84bc82d030abe220501242e6eb1c84387f9f82e9bcef3b879c45781",
+      "after": "60fb44bfb613cc8ac9b3c6885809ff6ad72dae3e1080ff7889a95abf0e9e3a36",
+      "changes": [
+        {
+          "at": 295,
+          "old": "",
+          "new": "    settings:\n      orders:\n        environment_variables:\n          ICLENS_LOGS: \"gu3oc-hqaaa-aaad7-qaaaq-cai\"\n          ICLENS_METRICS: \"hms3b-jqaaa-aaad7-qaaeq-cai\"\n"
+        }
+      ],
+      "created": false,
+      "created_public_dir": false
     }
-  ],
-  "flush_seconds": 60,
-  "min_severity": 9,
-  "sampling": null,
-  "frontend": {
-    "name": "site",
-    "canister": "gi7ut-qqaaa-aaad7-qaacq-cai",
-    "entry": "site/src/main.ts",
-    "site": 4,
-    "vite_config": "site/vite.config.ts",
-    "build_script": "tsc --noEmit && vite build",
-    "errors": "unknown"
-  },
-  "installs": [
-    "@iclens/rum@0.3.0",
-    "@icp-sdk/core@6.1.1"
-  ],
-  "output": ".iclens/connect-1",
-  "writes": [
-    ".iclens/connect-1/iclens.yaml",
-    ".iclens/connect-1/artifacts/orders",
-    ".iclens/connect-1/browser-tools",
-    ".iclens/connect-1/site",
-    ".iclens/connect-1/manifest.json"
-  ],
-  "notes": [],
-  "built": [],
-  "built_frontend": null
+  ]
 }

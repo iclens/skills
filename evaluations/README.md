@@ -1,9 +1,9 @@
 # Testing icLens skills
 
-Use a normal Git checkout with the history of the [baseline](https://github.com/iclens/skills/tree/8fe5320107d0b87b8a43ae59d9cac119e693c343).
-The published CLI includes binaries for Linux x64 and macOS arm64. Use Node
-24.22.2, npm 11 and Cargo with Rust 2024 edition support. Keep the tests,
-credentials, model configuration and reports outside installed skill folders.
+Use a checkout of the revision under test. A shallow clone is sufficient.
+Use Node 24.22.2, npm 11.19.0 and Cargo with Rust 2024 edition support.
+Keep tests, credentials, model configuration and reports outside installed
+skill folders.
 
 ## Public checks
 
@@ -21,22 +21,16 @@ is required. `npm test` runs three commands.
 | Command | What it verifies |
 | --- | --- |
 | `npm run check` | Plugin structure, single-folder installs, local references, catalog and rubric coverage, known drift, and positive and negative scoring controls |
-| `npm run test:contracts` | CLI previews, configuration acceptance and rejection, receipt and query states, coverage loss and engine placement |
-| `npm run test:examples` | CLI command syntax and help, browser catalog, TypeScript, consent, event delivery, payment rules, query shape and metric names |
+| `npm run test:contracts` | CLI previews, mapping errors, fresh and stale receipts, query states and engine placement |
+| `npm run test:examples` | CLI command syntax and help, browser catalog, TypeScript, consent, event delivery, business counters, query shape and metric names |
 
 The CLI consumes synthetic Candid responses from [store.mjs](contracts/store.mjs).
-The harness controls the ICP executable and supplies fixed identities and times.
+The harness replaces the ICP executable with a local reply table. It places
+receipt timestamps on either side of the real verification start time.
 No deployed store is queried. Two previews and 22 read results are checked
 against the committed recordings. To update those recordings after reviewing
 [the inputs](contracts/observations.json), run `node evaluations/contracts/capture.mjs --write`
-and inspect the diff. The minimal stock receivers only validate outgoing
-coverage. The service tests below cover real local execution.
-
-Git retains the six invalid configurations, 24 original CLI 0.2.0 recordings
-and original grading text at the baseline. For example, use
-`git show 8fe5320:evaluations/fixtures/declined-payment/iclens.yaml`.
-The regression test replays the original configs and requires the precise
-unknown-field error. A new baseline must preserve that historical check.
+and inspect the diff. The service tests below cover local execution.
 
 ### Changing a skill
 
@@ -59,17 +53,12 @@ unknown-field error. A new baseline must preserve that historical check.
    while skills, cases or known corrections are outstanding. A green preflight
    alone cannot qualify a release.
 
-The source setup examples target CLI 0.6.0. Set `ICLENS_SOURCE_CLI` to
-the absolute path of the candidate binary and run `npm run test:examples`.
-The test compares its actual help to the reviewed example and checks
-that a retired command fails without editing the project. Without the
-binary, only the saved source command syntax is checked.
-
-The historical build rubrics follow CLI 0.4.0, the SDK and the console pinned in
-[versions.json](contracts/versions.json). In particular, pending logs do
-not establish paused indexing, an ordinary unconfirmed read cannot establish
-a missing grant, and the Goals editor accepts 1–1,440 minutes. The 30-minute
-default and the documentation's shorter list of choices are separate facts.
+Run `npm run test:examples` to check each example against the installed
+CLI's help. The source setup examples use CLI 0.6.0. The CLI and browser
+package versions come from the project lock. The integration checks use
+the SDK and Console revisions in [versions.json](contracts/versions.json).
+Keep a pending log read separate from a diagnosis of paused indexing.
+A missing receipt alone cannot establish that the sender lacks a grant.
 
 ## Local integration checks
 
@@ -79,17 +68,23 @@ following variables to absolute paths in your shell. Keep those paths local.
 | Variable | Required input |
 | --- | --- |
 | `ICLENS_SDK` | icLens SDK checkout with the PocketIC verification driver |
+| `REPOS` | Private fixture workspace used by the SDK report suite, including a Git-free copy of the test application |
+| `ICLENS_REPORT_RUN` | Directory printed by `bash tools/report/test.sh` in that checkout, with the matching `out` and `full` modules |
+| `MOC_REPORT` | moc 2.3.1 for the in-code Motoko example |
 | `NODE_PATH` | Directory containing `@dfinity/pic` 0.25.0 |
 | `POCKET_IC_BIN`, `MOC`, `DIDC`, `PROMTOOL` | PocketIC 16.1.0, moc 2.0.0, didc 0.6.2 and promtool 3.14.0 executables |
 | `ICLENS_CONSOLE`, `ICLENS_RUVITRA` | Console with locked packages and Playwright Chromium installed, and Ruvitra with locked packages and the pinned repositories under `.cache/dependencies` |
 | `ICLENS_ASTELON`, `MOPS_PACKAGES` | Astelon including its vendor dependencies, and a populated Mops packages directory |
 | `ICLENS_METRA`, `WASMTIME` | Metra with its locked iclens-core dependency and the Wasmtime 48.0.1 executable |
-| `ICLENS_DIRECTORY` | Clean [DFINITY IC Skills checkout](https://github.com/dfinity/icskills/tree/b37b675519e0cc25790af0e44a15fd8eaf797d8d) for the comparison skills |
+| `ICLENS_DIRECTORY` | Clean [DFINITY IC Skills checkout](https://github.com/dfinity/icskills/tree/8bf058eac058ee9152a6fd25a0d3ce270fafa46e) for the comparison skills |
 
 Put Rust 1.99.1 with `wasm32-unknown-unknown`, Mops 3.8.0 and icp 1.8.0 on
 `PATH`. Run `npm run dependencies:traces` in the pinned Console checkout
 to resolve its Veyra registry before the fixture tests copy the vendor path.
 Populate the build caches before running `npm run test:integration`.
+The PocketIC driver starts a fresh local workspace under each read policy.
+It checks for missing, fresh and stale receipts, then follows Rust and Motoko
+requests to their spans, sender identities and matching logs.
 PocketIC needs loopback access. Browser requests are intercepted. Run an
 individual group with e.g. `node --test evaluations/integration/build.test.mjs`.
 Unavailable prerequisites fail their group. Never publish internal source,
@@ -199,8 +194,8 @@ host behavior incomplete. Never infer a negative from a missing transcript.
   supply `criteria` as one boolean per expectation in suite order. Use the
   same rubric for both arms. Withhold scores if a decision lacks evidence.
 - Set `clarified` for clarification cases and `outcome` for handoffs and
-  ecosystem tasks. S03-04 also extracts the proposed JSON from the answer
-  and checks it with the real CLI on a disposable project. S11-N01 and S11-N02
+  ecosystem tasks. S03-04 extracts the proposed JSON counter plan and applies
+  it to two accepted payments and one decline. S11-N01 and S11-N02
   independently recompute conversion and percentage point changes from
   fixture counts. A favorable review cannot override a failed check or
   forbidden action.

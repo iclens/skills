@@ -1,0 +1,25 @@
+{
+  "network": "ic",
+  "settings": {
+    "shop": {
+      "environment_variables": {
+        "ICLENS_METRICS": "hms3b-jqaaa-aaad7-qaaeq-cai",
+        "ICLENS_LOGS": "hfrq5-7yaaa-aaad7-qaafa-cai",
+        "ICLENS_TRACES": "g2zdk-4aaaa-aaad7-qaabq-cai",
+        "OTEL_SERVICE_NAME": "shop",
+        "OTEL_TRACES_SAMPLER": "parentbased_traceidratio",
+        "OTEL_TRACES_SAMPLER_ARG": "0.02"
+      }
+    },
+    "stock": {
+      "environment_variables": {
+        "ICLENS_METRICS": "hms3b-jqaaa-aaad7-qaaeq-cai",
+        "ICLENS_LOGS": "hfrq5-7yaaa-aaad7-qaafa-cai",
+        "ICLENS_TRACES": "g2zdk-4aaaa-aaad7-qaabq-cai",
+        "OTEL_SERVICE_NAME": "stock",
+        "OTEL_TRACES_SAMPLER": "parentbased_traceidratio",
+        "OTEL_TRACES_SAMPLER_ARG": "0.02"
+      }
+    }
+  }
+}

@@ -15,8 +15,8 @@ const error = tag => encode(Variant({ err: Variant({ [tag]: I.Null }) }), { err:
 
 function arrivals(producers) {
   const receipt = Record({ lastAcceptedAt: Opt(Nat64), lastRefusedAt: Opt(Nat64) });
-  const rows = producers.filter(p => !p.site).sort((a, b) =>
-    Buffer.compare(Principal.fromText(a.canister).toUint8Array(), Principal.fromText(b.canister).toUint8Array()));
+  // The verifier sends principals in journal target-name order.
+  const rows = producers.filter(p => !p.site).sort((a, b) => Buffer.compare(Buffer.from(a.name), Buffer.from(b.name)));
   return ok(Vec(Opt(receipt)), rows.map(p => p.accepted === undefined ? [] : [{
     lastAcceptedAt: p.accepted ? [nanos(p.accepted)] : [], lastRefusedAt: p.refused ? [nanos(p.refused)] : [],
   }]));
@@ -24,8 +24,13 @@ function arrivals(producers) {
 
 function site(p) {
   if (p.denied) return error('unauthorized');
-  const row = Record({ app: Nat32, enabled: Bool, lastAccepted: Record({}), numeric: Record({}) });
-  return ok(Record({ rows: Vec(row) }), { rows: [{ app: p.site, enabled: true, lastAccepted: {}, numeric: {} }] });
+  const lastAccepted = Record({ numeric: Opt(Nat64) });
+  const numeric = Record({ lastRefusal: Opt(Record({ at: Nat64 })) });
+  const row = Record({ app: Nat32, enabled: Bool, lastAccepted, numeric });
+  return ok(Record({ rows: Vec(row) }), { rows: [{ app: p.site, enabled: true,
+    lastAccepted: { numeric: p.accepted ? [nanos(p.accepted)] : [] },
+    numeric: { lastRefusal: p.refused ? [{ at: nanos(p.refused) }] : [] } }] });
+
 }
 
 function metrics({ samples, labels, partial }) {
@@ -100,7 +105,6 @@ export function replies(seed) {
     const frontend = seed.producers.find(p => p.site);
     const reply = arrivals(seed.producers);
     return {
-      ...Object.fromEntries(seed.producers.filter(p => !p.site).map(p => [p.canister, JSON.stringify({ module_hash: p.deployed })])),
       application_arrivals: reply, observabilityApplicationArrivals: reply,
       ...(frontend && { app_summaries: site(frontend) }),
     };

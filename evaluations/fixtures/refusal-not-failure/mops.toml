@@ -2,5 +2,9 @@
 shop = "shop.mo"
 stock = "stock.mo"
 
+[dependencies]
+core = "2.6.2"
+iclens-report = "../../../node_modules/@iclens/cli/sdk/packages/motoko-thin"
+
 [toolchain]
-moc = "2.0.0"
+moc = "2.3.1"

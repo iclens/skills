@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "cli": "0.4.0",
+  "cli": "0.6.0",
   "ok": false,
   "signal": "logs",
-  "manifest": ".iclens/connect-1/manifest.json",
+  "manifest": ".iclens-source.json",
   "network": "mainnet",
   "window": {
     "since": "2026-03-10T14:10:00.000Z",

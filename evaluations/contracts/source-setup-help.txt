@@ -1,2 +1,4 @@
 iclens setup CODE [--environment NAME] [--site-entry PATH] [--sdk-root DIR] [--preview | --yes]
-iclens check [--wasm NAME=FILE]... | verify [--timeout SECONDS] | remove [--preview | --yes]
+iclens check [--wasm NAME=FILE]...
+iclens verify [--timeout SECONDS] [-- ICP options]
+iclens remove [--preview | --yes]

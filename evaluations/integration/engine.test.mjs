@@ -11,6 +11,7 @@ test('reviewed engine builds preserve both SDK probes, interfaces and ordinary a
   assert(ICLENS_SDK);
   assert.equal(run(ICLENS_SDK, 'git', ['rev-parse', 'HEAD']).stdout.trim(), versions.sdk);
   const probes = join(ICLENS_SDK, 'tools/engine');
+  copyFileSync(join(probes, 'iclens.yaml'), join(dir, 'iclens.yaml'));
   const projects = [
     ['rustprobe', 'Cargo.toml', 'lib.rs', 'resolved.Cargo.lock'],
     ['motoprobe', 'mops.toml', 'main.mo', 'canister.most'],
@@ -43,12 +44,15 @@ test('reviewed engine builds preserve both SDK probes, interfaces and ordinary a
     const folder = dirname(file);
     assert.equal(manifest.target, name);
     assert.equal(manifest.input_digest, plan.digest);
-    assert.equal(manifest.instrumented, false);
+    assert.equal(manifest.network, placement.network);
+    assert.equal(manifest.environment, placement.environment);
     assert.equal(resolve(dir, result.deployable), join(folder, manifest.deployable));
     for (const [file, hash] of Object.entries(manifest.artifacts)) assert.equal(digest(readFileSync(join(folder, file))), hash);
     assert.equal(result.sha256, manifest.artifacts[manifest.deployable]);
     const wasm = new WebAssembly.Module(readFileSync(join(folder, 'canister.wasm')));
-    return { manifest, wasm, exports: WebAssembly.Module.exports(wasm) };
+    const exports = WebAssembly.Module.exports(wasm);
+    assert(!exports.some(e => e.name === 'canister_query __iclens_destinations'));
+    return { manifest, wasm, exports };
   }
   write(path, placement);
   const ordinary = engine(0, 'plan');

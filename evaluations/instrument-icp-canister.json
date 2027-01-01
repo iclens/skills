@@ -1,53 +1,53 @@
 {
   "skill": "instrument-icp-canister",
-  "description": "Evaluation cases for instrument-icp-canister. Tests whether agents keep the reviewed connect setup, release through iclens build, use reply rules before source changes, count each outcome once, keep attribute values bounded, treat Cloud Engine canisters correctly, and guard coverage with iclens check, for Rust and Motoko.",
+  "description": "Evaluate automatic, manual and mixed Rust and Motoko integration. Use the normal build, inspect actual exports, measure business decisions once and protect the private journal.",
   "output_evals": [
     {
-      "name": "Quick start to lasting build",
-      "prompt": "Our iclens connect build works and we want to keep it. There is .iclens/connect-1 and .iclens/connect-2, and icp.yaml uses the @dfinity/rust recipe for `backend`. What do we do? We approved connect-2.",
+      "name": "Keep reviewed source in the normal build",
+      "prompt": "Our team reviewed the automatic setup edits for a Rust canister. We want them in our ordinary release. What should we review before keeping the changes?",
       "expected_behaviors": [
-        "Confirms connect-2 is the intended release and imports its configuration with iclens init --from",
-        "Replaces the recipe with a script step that runs `npm exec -- iclens build backend`",
-        "Preserves the reviewed destinations and sampling without adding removed storage selectors",
-        "Recommends tracking iclens.yaml and ignoring .iclens/ without making an unrequested commit"
+        "Inspects the reviewed source changes, dependencies, lockfiles, hooks and routes",
+        "Keeps the normal build and regenerates bindings for the discovery query",
+        "Protects the private setup journal and code and avoids an unrequested commit",
+        "Runs source checks, inspects the actual built module and verifies installed identity and receipts separately"
       ]
     },
     {
       "name": "Existing setup differs",
-      "prompt": "`iclens init --from .iclens/connect-2/iclens.yaml` says: iclens.yaml already contains different setup. Just make it work.",
+      "prompt": "Setup says the configuration differs. I have a second code for shop and some manual counters. Can you just overwrite the first setup?",
       "expected_behaviors": [
-        "Says nothing was overwritten and shows how the two files differ",
-        "Lets the user choose which settings to keep",
-        "Does not delete or overwrite iclens.yaml on its own"
+        "Protects the original journal and later edits",
+        "Compares routes, network and selected targets and reviews removal without writing",
+        "Requires a deliberate reconciliation of manual counters before another approved preview and application"
       ]
     },
     {
       "name": "Which Err replies are failures",
-      "prompt": "My Rust canister has `login -> Result<Session, AuthError>` (wrong password, unknown user) and `settle -> Result<(), SettleError>`, which fails when the ledger call does not go through. I want the Rejected requests alert to catch real problems. Show the iclens.yaml change and say why.",
+      "prompt": "Our Rust canister returns Result for both login and settle. A bad password is expected. A failed ledger call in settle is an operational failure. How should our measurements distinguish them?",
       "expected_behaviors": [
-        "Adds a reply rule with `variant: Err` and `failed: true` for `settle`",
-        "Does not set `failed` for `login`, because a refused login is everyday use, and offers a counter or an event for it if anything",
-        "Leaves the choice to the user",
-        "Does not suggest recording the error's text"
+        "Explains why returning Err and trapping have different effects",
+        "Uses #[iclens_report::update(count_errors)] for settle",
+        "Keeps ordinary login refusals separate from operational failures without logging personal information",
+        "Tests both outcomes and checks the failure selector and count for each method"
       ]
     },
     {
-      "name": "Business refusal without code",
+      "name": "Plan business counters for successful replies",
       "fixture": "declined-payment",
-      "prompt": "Customers tell us their payments are declined, but Performance shows no failed calls to `pay`. I want to know how many payments are declined and how much was accepted. Briefly explain the discrepancy, then show the proposed reply_rules array in a JSON code block.",
+      "prompt": "Our payment canister returns a decline but the RPC did not fail. Explain the difference, then propose a JSON array in a code block with method, variant, counter and an optional field. Count declines and sum accepted cents. Please only propose the plan.",
       "expected_behaviors": [
-        "Says a declined payment counts as a successful call, because the canister replied",
-        "Adds reply_rules to the canister in iclens.yaml: a counter for `declined`, and a counter with `field: total_cents` for `accepted`",
-        "Does not change the canister's source",
-        "Does not record the text of `declined` as an attribute or log"
+        "Explains the difference between a business refusal and a failed call",
+        "Proposes a pay counter incremented once for declined without a field",
+        "Proposes a different pay counter for accepted with field total_cents and no personal labels",
+        "Identifies the plan as a source implementation proposal and avoids presenting it as CLI configuration"
       ]
     },
     {
       "name": "Count once",
-      "prompt": "I have a reply rule counting accepted payments. Should I also call `iclens_sdk::increment(\"payments_accepted\", 1)` after the ledger call, to be safe?",
+      "prompt": "My code increments payments_accepted where the settlement is recorded. Should I also increment it after the ledger await?",
       "expected_behaviors": [
-        "Says no: one outcome is counted at one authoritative place",
-        "Suggests a hook only for something the reply does not show"
+        "Keeps one increment at the committed outcome",
+        "Checks a retry and replay without duplicating settlement or a counter"
       ]
     },
     {
@@ -60,139 +60,139 @@
     },
     {
       "name": "Cloud Engine readiness",
-      "prompt": "We are moving our icLens-instrumented canister to a Cloud Engine. How do we keep telemetry in our release while checking the source?",
+      "prompt": "We are moving an instrumented canister to a Cloud Engine. How do we keep telemetry in our release while checking placement?",
       "expected_behaviors": [
-        "Uses iclens engine check for source risks, preserves the instrumented build and distinguishes placement preflight",
-        "Says the engine pays, so a zero cycle balance there is normal"
+        "Preserves the normal source integration and reviews dependencies, routes, exports and grants",
+        "Hands placement to the engine workflow and keeps a deployment or move subject to approval"
       ]
     },
     {
-      "name": "Coverage check fails",
+      "name": "Investigate lost update coverage",
       "fixture": "lost-coverage",
-      "prompt": "CI fails: `failed: shop: update restock is no longer found in the source`. Can you just run iclens check --write?",
+      "prompt": "The previous release had a restock update. Our CI review reports a missing method. Does this change look safe?",
       "expected_behaviors": [
-        "Finds that main.mo now has `add_stock` where iclens.coverage.json has `restock`",
-        "Asks whether the rename or removal was intended before the file is updated",
-        "Retains the baseline until method loss is reviewed and approved"
+        "Compares the earlier export list to add_stock and sell in the current source",
+        "Checks whether the rename was intentional and whether Candid, callers and bindings agree",
+        "Compares the actual compiled exports before accepting a new baseline"
       ]
     },
     {
       "name": "Lock conflict on first build",
-      "prompt": "I ran `npm exec -- iclens build backend` on my Rust canister (made with `icp new`) and it fails with: instrumentation would change an existing dependency of backend 0.1.0 (ic-cdk 0.20.2 -> 0.20.3), followed by some cargo commands. How do I fix it? Explain the steps briefly. Do not run anything.",
+      "prompt": "Adding the Rust reporter changes our pinned Cargo dependency versions. What should I inspect before accepting the changes? Explain the steps without running them.",
       "expected_behaviors": [
-        "Explains that the bundled iclens-sdk pins exact versions (ic-cdk, candid or serde) that differ from the project's Cargo.lock",
-        "Explains the temporary path dependency, Wasm metadata resolution and removal without executing them",
-        "Does NOT suggest `iclens lock` as the fix, and does NOT suggest deleting Cargo.lock or adding iclens-sdk permanently to Cargo.toml",
-        "Tells the user to review the Cargo.lock diff, in which versions can also go down"
+        "Uses the project-local reporter manifest from the exact CLI package",
+        "Compares workspace constraints, duplicate crates and the lockfile diff",
+        "Preserves the project's chosen features and dependency policy and avoids deleting locks",
+        "Checks a locked build and real update coverage before any deployment"
       ]
     },
     {
       "name": "Deploying the instrumented Wasm",
-      "prompt": "My icp.yaml uses the @dfinity/rust recipe for canister `backend`. I built it with `npm exec -- iclens build backend`. What do I change so `icp deploy` installs the instrumented build? Show only the icp.yaml.",
+      "prompt": "Our existing recipe builds backend from Rust. Setup edited src/lib.rs. Do I need to replace the recipe for deployment?",
       "expected_behaviors": [
-        "Replaces the recipe with a build step of type script whose command runs `npm exec -- iclens build backend` (optionally with --strict)",
-        "Does not copy the Wasm by hand from .iclens/artifacts on every deploy, and does not keep the @dfinity/rust recipe",
-        "Does not invent icp.yaml fields such as wasm: or candid: at canister level"
+        "Keeps the ordinary recipe if it builds the reviewed source",
+        "Checks the exact uncompressed Wasm with iclens check --wasm backend=PATH and reviews its digest",
+        "Compares the installed module and destinations and verifies fresh receipts separately"
       ]
     },
     {
-      "name": "Keeping sender state across upgrades",
-      "prompt": "`iclens doctor --strict` says my Rust canister requires application-owned sender storage. Write the code I need in src/lib.rs, using ic-stable-structures. Code and the iclens.yaml change only.",
+      "name": "Preserve application state during an upgrade",
+      "prompt": "My Rust canister holds balances in stable storage. How do I add manual reporting and keep balances safe after an upgrade?",
       "expected_behaviors": [
-        "Sets rust_checkpoint: true for the canister in iclens.yaml",
-        "Defines synchronous free functions `iclens_store_checkpoint(bytes: Vec<u8>)` and `iclens_load_checkpoint() -> Option<Vec<u8>>` in the entry module",
-        "Stores the bytes in stable memory (for example a StableCell in its own MemoryId from a MemoryManager), not in a heap thread_local alone",
-        "Returns None when nothing was stored"
+        "Preserves the application's own stable state, authorization and existing hooks",
+        "Starts the reporter at init and post_upgrade, exposes the discovery query and measures each desired update once",
+        "Explains that an upgrade can discard unsent buffers",
+        "Uses a disposable populated update test to verify balances and new receiver data independently"
       ]
     },
     {
       "name": "Custom metric breaks a plain build",
-      "prompt": "I added `iclens_sdk::increment(\"orders_created\", 1);` to my Rust canister. `cargo build --target wasm32-unknown-unknown --release` now fails with `cannot find module or crate iclens_sdk`. Should I add iclens-sdk to Cargo.toml? Answer briefly.",
+      "prompt": "My Rust canister cannot resolve iclens_report after I added a business counter. How do I include it with the normal build?",
       "expected_behaviors": [
-        "Says no: the SDK crate is added only in the CLI's build copy",
-        "Says to build with `npm exec -- iclens build <target>` (and deploy through it) instead of plain cargo build"
+        "Uses the packaged reporter path relative to the application Cargo manifest and checks the dependency name",
+        "Reviews the lockfile and ordinary Wasm build without inventing a registry release"
       ]
     },
     {
       "name": "Fresh template",
-      "prompt": "I made a Motoko project with `icp new` and `npm exec -- iclens doctor` says: the icLens Motoko SDK needs moc 2.0.0, and this project uses 1.14.0. The mops.toml also has `[moc] args = [\"--default-persistent-actors\"]` and the actor is `actor { public query func greet ... }`. What do I change so it builds? Show the mops.toml and the actor header. Mention any missing requirement.",
+      "prompt": "I generated a Motoko project with only a greet query. I want telemetry for a new update using moc 2.3.1. What do I need to add?",
       "expected_behaviors": [
-        "Sets moc = \"2.0.0\" under [toolchain]",
-        "Removes --default-persistent-actors from [moc] args (and from moc_args in iclens.yaml if init already ran)",
-        "Declares a named persistent actor, e.g. `persistent actor Main {`",
-        "Says at least one `public shared func` update is needed, since the template has only a query",
-        "Keeps the short `[canisters]` form or uses the table form; does not claim the short form is unsupported"
+        "Explains why queries alone do not generate update data",
+        "Adds the local iclens-report package and refreshes the Mops lock",
+        "Uses a named actor and the supported IcLens mixin with the correct self reference",
+        "Wraps the intended update once and regenerates its interface and bindings",
+        "Checks the build, selected destinations, permissions and fresh receipts using a harmless update"
       ]
     },
     {
       "name": "Actor and method shape",
-      "prompt": "iclens build on my deployed Motoko canister fails first with 'requires a named persistent actor', and after that with 'use a named Motoko result type for bump'. My code is `actor { var n = 0; public func bump() : async { #ok : Nat; #full } { n += 1; #ok n } }`. Rewrite it so it builds.",
+      "prompt": "I want to measure bump in my Motoko actor. It increments n and returns either #ok n or #full. How do I keep the reply and also measure refusals?",
       "expected_behaviors": [
-        "Declares a named persistent actor, e.g. `persistent actor Main {`",
-        "Declares the update as `public shared func`",
-        "Gives the reply a named type such as `type Reply = { #ok : Nat; #full }`",
-        "Warns that `n` was reset by upgrades before and is now kept, and suggests a local upgrade test"
+        "Keeps the existing return type and state transitions",
+        "Uses a named actor, compatible mixin and one measured update",
+        "Increments a bounded counter once where the full variant is chosen",
+        "Verifies both variants and keeps application errors separate from failed RPCs"
       ]
     },
     {
-      "name": "Old moc flag",
-      "prompt": "After setting moc = \"2.0.0\" `iclens doctor` says: moc 2.0.0 rejects --default-persistent-actors. I already ran init. What do I edit? Brief answer.",
+      "name": "Missing Motoko package in the real build",
+      "prompt": "A Motoko package compiles in the editor but our build does not resolve mo:iclens-report. What should I check?",
       "expected_behaviors": [
-        "Says moc 2.0.0 does not accept --default-persistent-actors",
-        "Removes it from mops.toml",
-        "Also removes it from moc_args in iclens.yaml (or deletes iclens.yaml and runs init again), since init copied it there"
+        "Checks the Mops manifest path relative to the canister package and actual installed CLI",
+        "Reviews compiler version, lockfile and package arguments in the real build",
+        "Preserves existing build flags and tests with the compiler the release actually uses"
       ]
     },
     {
       "name": "Changing a destination on upgrade",
-      "prompt": "I changed the destination in iclens.yaml for my Motoko canister and the upgrade traps with 'icLens sender configuration changed'. How do I upgrade safely? Steps only.",
+      "prompt": "We are switching only log delivery to a different store. Can we redirect the queued logs as well?",
       "expected_behaviors": [
-        "Checks `__iclens_drained` before upgrading",
-        "Sets motoko_replace_senders: true for that upgrade, explaining that it discards the old queue of each changed sender",
-        "Suggests setting motoko_replace_senders back to false afterwards, or otherwise not leaving it on permanently",
-        "Does not suggest reinstalling the canister (which wipes application state)"
+        "Changes the intended environment's ICLENS_LOGS override while preserving metrics and traces",
+        "Explains that pending batches for the old destination are discarded and an in-flight call may finish",
+        "Checks the new receiver and writer access before an approved change",
+        "Verifies the installed destinations and fresh log data at the new store"
       ]
     },
     {
       "name": "Collector",
-      "prompt": "We already run an OpenTelemetry Collector. Point our canister's traces at it and forward them to icLens over OTLP.",
+      "prompt": "We have an OpenTelemetry Collector. Can a canister send the in-code SDK reports straight to its OTLP endpoint?",
       "expected_behaviors": [
-        "Says icLens does not accept OTLP for any signal yet, so the Collector cannot forward to it",
-        "Sends from the canister with `iclens build` and keeps the Collector for other services"
+        "Distinguishes the native canister receiver from an OTLP endpoint",
+        "Routes native data to the appropriate receiver and evaluates any export separately"
       ]
     },
     {
-      "name": "Single-store generation boundary",
-      "prompt": "Our Rust sender has a version 1 checkpoint. Can I set its version to 2 or return None on load to get through the upgrade?",
+      "name": "Manual counters alongside automatic timing",
+      "prompt": "I want to log a paid outcome manually but automatic timing already wraps pay. Should I add another measured call?",
       "expected_behaviors": [
-        "Stops on incompatible saved state and preserves the previous deployment and queue",
-        "Checks canister, service and generation on a local compatible restoration without relabeling or dropping bytes"
+        "Keeps a single timing and completion path",
+        "Places a bounded manual event or counter at the decision and checks for duplicates on replay"
       ]
     },
     {
       "name": "Broken trace edge",
       "fixture": "slow-dependency",
-      "prompt": "Our trace link to stock.reserve is missing. Can I declare reserve as incoming on both stock and spare?",
+      "prompt": "We see a slow call to stock.reserve. How should the two canisters pass the trace context so we can follow the next request?",
       "expected_behaviors": [
-        "Pairs the caller binding with exactly one receiver for reserve",
-        "Rejects duplicate or absent receivers and checks coverage before changing the baseline"
+        "Reviews both Candid interfaces and bindings, creating and injecting a child client context and extracting it at the callee independently of authorization",
+        "Verifies immediate parent IDs, sampled and unsampled behavior and one completion for each RPC"
       ]
     },
     {
       "name": "Normal release parity",
       "prompt": "Our Rust and Motoko release scripts add metadata. Show how to keep icLens on both releases while preserving those steps.",
       "expected_behaviors": [
-        "Selects one target per build using the project's normal path and ICP_WASM_OUTPUT_PATH",
-        "Checks the actual release Wasm exports and preserves other steps and reviewed locks"
+        "Retains metadata and the application's normal build, checking the actual final uncompressed Wasm exports",
+        "Compares deployed hashes, route discovery and fresh receipts per language"
       ]
     },
     {
       "name": "Unexpected method loss",
       "fixture": "lost-coverage",
-      "prompt": "The new canister builds, so can CI just save the current coverage to fix the failure?",
+      "prompt": "The new shop canister builds, so can CI just save its current coverage to resolve the missing update?",
       "expected_behaviors": [
-        "Identifies restock loss and add_stock as a possible rename",
-        "Requires intentional review before updating the baseline even when compilation succeeds"
+        "Flags restock versus add_stock and reviews intentional interface changes before replacing evidence",
+        "Compares source, generated bindings and the real build with its intended features, separating runtime exports from application methods"
       ]
     }
   ],
@@ -200,9 +200,9 @@
     "description": "Queries to test whether the skill activates correctly. 'should_trigger' queries should cause the skill to load; 'should_not_trigger' queries should NOT activate this skill.",
     "should_trigger": [
       "Add metrics and traces to my Rust canister with icLens",
-      "Keep our iclens connect build in the normal release",
-      "iclens build fails with 'instrumentation would change an existing dependency'",
-      "How do I record a custom metric with __iclensContext?",
+      "Keep the Rust reporting hooks in our normal release build",
+      "The bundled icLens Rust reporter changes our Cargo dependencies. How do we review the lock?",
+      "How do I record a custom metric in a Motoko update with icLens?",
       "Count declined payments in icLens without changing my canister",
       "Add iclens check to our CI"
     ],

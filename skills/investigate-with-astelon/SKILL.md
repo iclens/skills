@@ -186,10 +186,11 @@ Replace the sample ID and times with the resolved target and requested window.
 
 Label names in the Astelon: every series has `canister_id` and `source`
 (`monitor` when polled, `sdk` when sent by the canister). Request series use
-`rpc_method`, and `error_type` only if the call was rejected. Calls the canister
+`rpc_method`, and `error_type` only when the SDK recorded failure. Calls the canister
 receives are `rpc_server_call_duration_seconds`, and calls it makes are
-`rpc_client_call_duration_seconds`. Most traps leave no series, and a reply such
-as `Err` is a success unless its reply rule says `failed`.
+`rpc_client_call_duration_seconds`. A trap can erase its own measurements. Check whether
+a Rust `Result` uses `count_errors`. Other business refusals need an
+explicit measurement at the decision point.
 Useful expressions:
 
 | Question | Expression |
